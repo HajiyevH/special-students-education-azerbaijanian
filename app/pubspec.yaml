@@ -1,0 +1,73 @@
+name: aac_app
+description: "Offline AAC app for Azerbaijani-speaking autistic children"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI
+  cupertino_icons: ^1.0.8
+
+  # State Management
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # Database
+  drift: ^2.22.1
+  sqlite3_flutter_libs: ^0.5.28
+  path_provider: ^2.1.5
+  path: ^1.9.1
+
+  # Audio
+  just_audio: ^0.9.42
+  record: ^6.2.0
+
+  # File/Media
+  image_picker: ^1.1.2
+  archive: ^4.0.2
+  share_plus: ^10.1.4
+  file_picker: ^8.1.6
+
+  # Utilities
+  uuid: ^4.5.1
+  intl: ^0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  drift_dev: ^2.22.1
+  build_runner: ^2.4.14
+  riverpod_generator: ^2.6.3
+  riverpod_lint: ^2.6.3
+  custom_lint: ^0.7.5
+  mocktail: ^1.0.4
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/symbols/
+    - assets/symbols/core/
+    - assets/symbols/food/
+    - assets/symbols/drinks/
+    - assets/symbols/toys/
+    - assets/symbols/actions/
+    - assets/symbols/feelings/
+    - assets/symbols/people/
+    - assets/symbols/places/
+    - assets/audio/
+    - assets/audio/core/
+    - assets/audio/food/
+    - assets/audio/drinks/
+    - assets/audio/toys/
+    - assets/audio/actions/
+    - assets/audio/feelings/
+    - assets/audio/people/
+    - assets/audio/places/
+    - assets/data/

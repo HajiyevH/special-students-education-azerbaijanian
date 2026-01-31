@@ -1,0 +1,123 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+
+import '../../domain/entities/card.dart' as domain;
+import '../../domain/entities/category.dart' as domain;
+import '../database/app_database.dart';
+
+/// Service to import seed data from JSON on first run
+class SeedImporter {
+  final AppDatabase _database;
+  final AssetBundle _assetBundle;
+
+  /// Default asset path for seed data
+  static const String defaultSeedPath = 'assets/data/seed.json';
+
+  SeedImporter({
+    required AppDatabase database,
+    AssetBundle? assetBundle,
+  })  : _database = database,
+        _assetBundle = assetBundle ?? rootBundle;
+
+  /// Check if seed data has already been imported
+  Future<bool> needsSeeding() async {
+    final hasCategories = await _database.categoryDao.hasAny();
+    return !hasCategories;
+  }
+
+  /// Import seed data from the default asset path
+  /// Returns true if data was imported, false if already seeded
+  Future<bool> importIfNeeded({String? seedPath}) async {
+    if (!await needsSeeding()) {
+      return false;
+    }
+
+    await importFromAsset(seedPath ?? defaultSeedPath);
+    return true;
+  }
+
+  /// Import seed data from a specific asset path
+  Future<void> importFromAsset(String assetPath) async {
+    final jsonString = await _assetBundle.loadString(assetPath);
+    await importFromJson(jsonString);
+  }
+
+  /// Import seed data from a JSON string
+  Future<void> importFromJson(String jsonString) async {
+    final data = json.decode(jsonString) as Map<String, dynamic>;
+    
+    final categoriesJson = data['categories'] as List<dynamic>;
+    final cardsJson = data['cards'] as List<dynamic>;
+    
+    final now = DateTime.now();
+    
+    // Parse categories
+    final categories = categoriesJson.map((c) {
+      final map = c as Map<String, dynamic>;
+      return domain.Category(
+        id: map['id'] as String,
+        nameAz: map['name_az'] as String,
+        sortOrder: map['sort_order'] as int,
+        isHidden: map['is_hidden'] as bool,
+        createdAt: now,
+        updatedAt: now,
+      );
+    }).toList();
+
+    // Parse cards
+    final cards = cardsJson.map((c) {
+      final map = c as Map<String, dynamic>;
+      final imageUri = map['image_uri'] as String?;
+      final audioUri = map['audio_uri'] as String?;
+      
+      return domain.AacCard(
+        id: map['id'] as String,
+        categoryId: map['category_id'] as String,
+        labelAz: map['label_az'] as String,
+        imageUri: imageUri?.isEmpty ?? true ? null : imageUri,
+        audioUri: audioUri?.isEmpty ?? true ? null : audioUri,
+        isHidden: map['is_hidden'] as bool,
+        sortOrder: map['sort_order'] as int,
+        createdAt: now,
+        updatedAt: now,
+      );
+    }).toList();
+
+    // Insert into database (categories first due to foreign key)
+    await _database.categoryDao.insertAll(categories);
+    await _database.cardDao.insertAll(cards);
+  }
+
+  /// Get seed data statistics for debugging
+  Future<SeedStats> getSeedStats() async {
+    final categoryDao = _database.categoryDao;
+    final cardDao = _database.cardDao;
+    
+    final categories = await categoryDao.getAll();
+    final cards = await cardDao.getAll();
+    
+    return SeedStats(
+      categoryCount: categories.length,
+      cardCount: cards.length,
+      isSeeded: categories.isNotEmpty,
+    );
+  }
+}
+
+/// Statistics about seed data
+class SeedStats {
+  final int categoryCount;
+  final int cardCount;
+  final bool isSeeded;
+
+  const SeedStats({
+    required this.categoryCount,
+    required this.cardCount,
+    required this.isSeeded,
+  });
+
+  @override
+  String toString() =>
+      'SeedStats(categories: $categoryCount, cards: $cardCount, seeded: $isSeeded)';
+}

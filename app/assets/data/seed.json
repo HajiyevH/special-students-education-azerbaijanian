@@ -1,0 +1,689 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-01-31T00:00:00Z",
+  "categories": [
+    {
+      "id": "cat-001-food",
+      "name_az": "Yemək",
+      "sort_order": 0,
+      "is_hidden": false
+    },
+    {
+      "id": "cat-002-drinks",
+      "name_az": "İçkilər",
+      "sort_order": 1,
+      "is_hidden": false
+    },
+    {
+      "id": "cat-003-toys",
+      "name_az": "Oyuncaqlar",
+      "sort_order": 2,
+      "is_hidden": false
+    },
+    {
+      "id": "cat-004-actions",
+      "name_az": "Hərəkətlər",
+      "sort_order": 3,
+      "is_hidden": false
+    },
+    {
+      "id": "cat-005-feelings",
+      "name_az": "Hisslər",
+      "sort_order": 4,
+      "is_hidden": false
+    },
+    {
+      "id": "cat-006-people",
+      "name_az": "İnsanlar",
+      "sort_order": 5,
+      "is_hidden": false
+    },
+    {
+      "id": "cat-007-places",
+      "name_az": "Yerlər",
+      "sort_order": 6,
+      "is_hidden": false
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-001-apple",
+      "category_id": "cat-001-food",
+      "label_az": "Alma",
+      "image_uri": "asset://symbols/food/apple.png",
+      "audio_uri": "asset://audio/food/apple.wav",
+      "is_hidden": false,
+      "sort_order": 0
+    },
+    {
+      "id": "card-002-bread",
+      "category_id": "cat-001-food",
+      "label_az": "Çörək",
+      "image_uri": "asset://symbols/food/bread.png",
+      "audio_uri": "asset://audio/food/bread.wav",
+      "is_hidden": false,
+      "sort_order": 1
+    },
+    {
+      "id": "card-003-banana",
+      "category_id": "cat-001-food",
+      "label_az": "Banan",
+      "image_uri": "asset://symbols/food/banana.png",
+      "audio_uri": "asset://audio/food/banana.wav",
+      "is_hidden": false,
+      "sort_order": 2
+    },
+    {
+      "id": "card-004-cookie",
+      "category_id": "cat-001-food",
+      "label_az": "Peçenye",
+      "image_uri": "asset://symbols/food/cookie.png",
+      "audio_uri": "asset://audio/food/cookie.wav",
+      "is_hidden": false,
+      "sort_order": 3
+    },
+    {
+      "id": "card-005-rice",
+      "category_id": "cat-001-food",
+      "label_az": "Düyü",
+      "image_uri": "asset://symbols/food/rice.png",
+      "audio_uri": "asset://audio/food/rice.wav",
+      "is_hidden": false,
+      "sort_order": 4
+    },
+    {
+      "id": "card-006-cheese",
+      "category_id": "cat-001-food",
+      "label_az": "Pendir",
+      "image_uri": "asset://symbols/food/cheese.png",
+      "audio_uri": "asset://audio/food/cheese.wav",
+      "is_hidden": false,
+      "sort_order": 5
+    },
+    {
+      "id": "card-007-egg",
+      "category_id": "cat-001-food",
+      "label_az": "Yumurta",
+      "image_uri": "asset://symbols/food/egg.png",
+      "audio_uri": "asset://audio/food/egg.wav",
+      "is_hidden": false,
+      "sort_order": 6
+    },
+    {
+      "id": "card-008-soup",
+      "category_id": "cat-001-food",
+      "label_az": "Şorba",
+      "image_uri": "asset://symbols/food/soup.png",
+      "audio_uri": "asset://audio/food/soup.wav",
+      "is_hidden": false,
+      "sort_order": 7
+    },
+    {
+      "id": "card-009-meat",
+      "category_id": "cat-001-food",
+      "label_az": "Ət",
+      "image_uri": "asset://symbols/food/meat.png",
+      "audio_uri": "asset://audio/food/meat.wav",
+      "is_hidden": false,
+      "sort_order": 8
+    },
+    {
+      "id": "card-010-more-food",
+      "category_id": "cat-001-food",
+      "label_az": "Daha çox",
+      "image_uri": "asset://symbols/core/more.png",
+      "audio_uri": "asset://audio/core/more.wav",
+      "is_hidden": false,
+      "sort_order": 9
+    },
+    {
+      "id": "card-011-water",
+      "category_id": "cat-002-drinks",
+      "label_az": "Su",
+      "image_uri": "asset://symbols/drinks/water.png",
+      "audio_uri": "asset://audio/drinks/water.wav",
+      "is_hidden": false,
+      "sort_order": 0
+    },
+    {
+      "id": "card-012-juice",
+      "category_id": "cat-002-drinks",
+      "label_az": "Şirə",
+      "image_uri": "asset://symbols/drinks/juice.png",
+      "audio_uri": "asset://audio/drinks/juice.wav",
+      "is_hidden": false,
+      "sort_order": 1
+    },
+    {
+      "id": "card-013-milk",
+      "category_id": "cat-002-drinks",
+      "label_az": "Süd",
+      "image_uri": "asset://symbols/drinks/milk.png",
+      "audio_uri": "asset://audio/drinks/milk.wav",
+      "is_hidden": false,
+      "sort_order": 2
+    },
+    {
+      "id": "card-014-tea",
+      "category_id": "cat-002-drinks",
+      "label_az": "Çay",
+      "image_uri": "asset://symbols/drinks/tea.png",
+      "audio_uri": "asset://audio/drinks/tea.wav",
+      "is_hidden": false,
+      "sort_order": 3
+    },
+    {
+      "id": "card-015-compote",
+      "category_id": "cat-002-drinks",
+      "label_az": "Kompot",
+      "image_uri": "asset://symbols/drinks/compote.png",
+      "audio_uri": "asset://audio/drinks/compote.wav",
+      "is_hidden": false,
+      "sort_order": 4
+    },
+    {
+      "id": "card-016-ayran",
+      "category_id": "cat-002-drinks",
+      "label_az": "Ayran",
+      "image_uri": "asset://symbols/drinks/ayran.png",
+      "audio_uri": "asset://audio/drinks/ayran.wav",
+      "is_hidden": false,
+      "sort_order": 5
+    },
+    {
+      "id": "card-017-lemonade",
+      "category_id": "cat-002-drinks",
+      "label_az": "Limonad",
+      "image_uri": "asset://symbols/drinks/lemonade.png",
+      "audio_uri": "asset://audio/drinks/lemonade.wav",
+      "is_hidden": false,
+      "sort_order": 6
+    },
+    {
+      "id": "card-018-hot-chocolate",
+      "category_id": "cat-002-drinks",
+      "label_az": "İsti şokolad",
+      "image_uri": "asset://symbols/drinks/hot_chocolate.png",
+      "audio_uri": "asset://audio/drinks/hot_chocolate.wav",
+      "is_hidden": false,
+      "sort_order": 7
+    },
+    {
+      "id": "card-019-yogurt",
+      "category_id": "cat-002-drinks",
+      "label_az": "Qatıq",
+      "image_uri": "asset://symbols/drinks/yogurt.png",
+      "audio_uri": "asset://audio/drinks/yogurt.wav",
+      "is_hidden": false,
+      "sort_order": 8
+    },
+    {
+      "id": "card-020-more-drinks",
+      "category_id": "cat-002-drinks",
+      "label_az": "Daha çox",
+      "image_uri": "asset://symbols/core/more.png",
+      "audio_uri": "asset://audio/core/more.wav",
+      "is_hidden": false,
+      "sort_order": 9
+    },
+    {
+      "id": "card-021-ball",
+      "category_id": "cat-003-toys",
+      "label_az": "Top",
+      "image_uri": "asset://symbols/toys/ball.png",
+      "audio_uri": "asset://audio/toys/ball.wav",
+      "is_hidden": false,
+      "sort_order": 0
+    },
+    {
+      "id": "card-022-doll",
+      "category_id": "cat-003-toys",
+      "label_az": "Gəlincik",
+      "image_uri": "asset://symbols/toys/doll.png",
+      "audio_uri": "asset://audio/toys/doll.wav",
+      "is_hidden": false,
+      "sort_order": 1
+    },
+    {
+      "id": "card-023-car",
+      "category_id": "cat-003-toys",
+      "label_az": "Maşın",
+      "image_uri": "asset://symbols/toys/car.png",
+      "audio_uri": "asset://audio/toys/car.wav",
+      "is_hidden": false,
+      "sort_order": 2
+    },
+    {
+      "id": "card-024-blocks",
+      "category_id": "cat-003-toys",
+      "label_az": "Kubiklər",
+      "image_uri": "asset://symbols/toys/blocks.png",
+      "audio_uri": "asset://audio/toys/blocks.wav",
+      "is_hidden": false,
+      "sort_order": 3
+    },
+    {
+      "id": "card-025-puzzle",
+      "category_id": "cat-003-toys",
+      "label_az": "Pazl",
+      "image_uri": "asset://symbols/toys/puzzle.png",
+      "audio_uri": "asset://audio/toys/puzzle.wav",
+      "is_hidden": false,
+      "sort_order": 4
+    },
+    {
+      "id": "card-026-book",
+      "category_id": "cat-003-toys",
+      "label_az": "Kitab",
+      "image_uri": "asset://symbols/toys/book.png",
+      "audio_uri": "asset://audio/toys/book.wav",
+      "is_hidden": false,
+      "sort_order": 5
+    },
+    {
+      "id": "card-027-crayons",
+      "category_id": "cat-003-toys",
+      "label_az": "Karandaşlar",
+      "image_uri": "asset://symbols/toys/crayons.png",
+      "audio_uri": "asset://audio/toys/crayons.wav",
+      "is_hidden": false,
+      "sort_order": 6
+    },
+    {
+      "id": "card-028-playdough",
+      "category_id": "cat-003-toys",
+      "label_az": "Plastilin",
+      "image_uri": "asset://symbols/toys/playdough.png",
+      "audio_uri": "asset://audio/toys/playdough.wav",
+      "is_hidden": false,
+      "sort_order": 7
+    },
+    {
+      "id": "card-029-tablet",
+      "category_id": "cat-003-toys",
+      "label_az": "Planşet",
+      "image_uri": "asset://symbols/toys/tablet.png",
+      "audio_uri": "asset://audio/toys/tablet.wav",
+      "is_hidden": false,
+      "sort_order": 8
+    },
+    {
+      "id": "card-030-bubbles",
+      "category_id": "cat-003-toys",
+      "label_az": "Köpüklər",
+      "image_uri": "asset://symbols/toys/bubbles.png",
+      "audio_uri": "asset://audio/toys/bubbles.wav",
+      "is_hidden": false,
+      "sort_order": 9
+    },
+    {
+      "id": "card-031-want",
+      "category_id": "cat-004-actions",
+      "label_az": "İstəyirəm",
+      "image_uri": "asset://symbols/actions/want.png",
+      "audio_uri": "asset://audio/actions/want.wav",
+      "is_hidden": false,
+      "sort_order": 0
+    },
+    {
+      "id": "card-032-help",
+      "category_id": "cat-004-actions",
+      "label_az": "Kömək et",
+      "image_uri": "asset://symbols/actions/help.png",
+      "audio_uri": "asset://audio/actions/help.wav",
+      "is_hidden": false,
+      "sort_order": 1
+    },
+    {
+      "id": "card-033-stop",
+      "category_id": "cat-004-actions",
+      "label_az": "Dayan",
+      "image_uri": "asset://symbols/actions/stop.png",
+      "audio_uri": "asset://audio/actions/stop.wav",
+      "is_hidden": false,
+      "sort_order": 2
+    },
+    {
+      "id": "card-034-go",
+      "category_id": "cat-004-actions",
+      "label_az": "Get",
+      "image_uri": "asset://symbols/actions/go.png",
+      "audio_uri": "asset://audio/actions/go.wav",
+      "is_hidden": false,
+      "sort_order": 3
+    },
+    {
+      "id": "card-035-finished",
+      "category_id": "cat-004-actions",
+      "label_az": "Bitdi",
+      "image_uri": "asset://symbols/actions/finished.png",
+      "audio_uri": "asset://audio/actions/finished.wav",
+      "is_hidden": false,
+      "sort_order": 4
+    },
+    {
+      "id": "card-036-play",
+      "category_id": "cat-004-actions",
+      "label_az": "Oyna",
+      "image_uri": "asset://symbols/actions/play.png",
+      "audio_uri": "asset://audio/actions/play.wav",
+      "is_hidden": false,
+      "sort_order": 5
+    },
+    {
+      "id": "card-037-eat",
+      "category_id": "cat-004-actions",
+      "label_az": "Ye",
+      "image_uri": "asset://symbols/actions/eat.png",
+      "audio_uri": "asset://audio/actions/eat.wav",
+      "is_hidden": false,
+      "sort_order": 6
+    },
+    {
+      "id": "card-038-drink",
+      "category_id": "cat-004-actions",
+      "label_az": "İç",
+      "image_uri": "asset://symbols/actions/drink.png",
+      "audio_uri": "asset://audio/actions/drink.wav",
+      "is_hidden": false,
+      "sort_order": 7
+    },
+    {
+      "id": "card-039-sleep",
+      "category_id": "cat-004-actions",
+      "label_az": "Yat",
+      "image_uri": "asset://symbols/actions/sleep.png",
+      "audio_uri": "asset://audio/actions/sleep.wav",
+      "is_hidden": false,
+      "sort_order": 8
+    },
+    {
+      "id": "card-040-look",
+      "category_id": "cat-004-actions",
+      "label_az": "Bax",
+      "image_uri": "asset://symbols/actions/look.png",
+      "audio_uri": "asset://audio/actions/look.wav",
+      "is_hidden": false,
+      "sort_order": 9
+    },
+    {
+      "id": "card-041-happy",
+      "category_id": "cat-005-feelings",
+      "label_az": "Xoşbəxt",
+      "image_uri": "asset://symbols/feelings/happy.png",
+      "audio_uri": "asset://audio/feelings/happy.wav",
+      "is_hidden": false,
+      "sort_order": 0
+    },
+    {
+      "id": "card-042-sad",
+      "category_id": "cat-005-feelings",
+      "label_az": "Kədərli",
+      "image_uri": "asset://symbols/feelings/sad.png",
+      "audio_uri": "asset://audio/feelings/sad.wav",
+      "is_hidden": false,
+      "sort_order": 1
+    },
+    {
+      "id": "card-043-angry",
+      "category_id": "cat-005-feelings",
+      "label_az": "Qəzəbli",
+      "image_uri": "asset://symbols/feelings/angry.png",
+      "audio_uri": "asset://audio/feelings/angry.wav",
+      "is_hidden": false,
+      "sort_order": 2
+    },
+    {
+      "id": "card-044-scared",
+      "category_id": "cat-005-feelings",
+      "label_az": "Qorxmuş",
+      "image_uri": "asset://symbols/feelings/scared.png",
+      "audio_uri": "asset://audio/feelings/scared.wav",
+      "is_hidden": false,
+      "sort_order": 3
+    },
+    {
+      "id": "card-045-tired",
+      "category_id": "cat-005-feelings",
+      "label_az": "Yorğun",
+      "image_uri": "asset://symbols/feelings/tired.png",
+      "audio_uri": "asset://audio/feelings/tired.wav",
+      "is_hidden": false,
+      "sort_order": 4
+    },
+    {
+      "id": "card-046-sick",
+      "category_id": "cat-005-feelings",
+      "label_az": "Xəstə",
+      "image_uri": "asset://symbols/feelings/sick.png",
+      "audio_uri": "asset://audio/feelings/sick.wav",
+      "is_hidden": false,
+      "sort_order": 5
+    },
+    {
+      "id": "card-047-hungry",
+      "category_id": "cat-005-feelings",
+      "label_az": "Ac",
+      "image_uri": "asset://symbols/feelings/hungry.png",
+      "audio_uri": "asset://audio/feelings/hungry.wav",
+      "is_hidden": false,
+      "sort_order": 6
+    },
+    {
+      "id": "card-048-thirsty",
+      "category_id": "cat-005-feelings",
+      "label_az": "Susuz",
+      "image_uri": "asset://symbols/feelings/thirsty.png",
+      "audio_uri": "asset://audio/feelings/thirsty.wav",
+      "is_hidden": false,
+      "sort_order": 7
+    },
+    {
+      "id": "card-049-yes",
+      "category_id": "cat-005-feelings",
+      "label_az": "Bəli",
+      "image_uri": "asset://symbols/core/yes.png",
+      "audio_uri": "asset://audio/core/yes.wav",
+      "is_hidden": false,
+      "sort_order": 8
+    },
+    {
+      "id": "card-050-no",
+      "category_id": "cat-005-feelings",
+      "label_az": "Xeyr",
+      "image_uri": "asset://symbols/core/no.png",
+      "audio_uri": "asset://audio/core/no.wav",
+      "is_hidden": false,
+      "sort_order": 9
+    },
+    {
+      "id": "card-051-mom",
+      "category_id": "cat-006-people",
+      "label_az": "Ana",
+      "image_uri": "asset://symbols/people/mom.png",
+      "audio_uri": "asset://audio/people/mom.wav",
+      "is_hidden": false,
+      "sort_order": 0
+    },
+    {
+      "id": "card-052-dad",
+      "category_id": "cat-006-people",
+      "label_az": "Ata",
+      "image_uri": "asset://symbols/people/dad.png",
+      "audio_uri": "asset://audio/people/dad.wav",
+      "is_hidden": false,
+      "sort_order": 1
+    },
+    {
+      "id": "card-053-teacher",
+      "category_id": "cat-006-people",
+      "label_az": "Müəllim",
+      "image_uri": "asset://symbols/people/teacher.png",
+      "audio_uri": "asset://audio/people/teacher.wav",
+      "is_hidden": false,
+      "sort_order": 2
+    },
+    {
+      "id": "card-054-friend",
+      "category_id": "cat-006-people",
+      "label_az": "Dost",
+      "image_uri": "asset://symbols/people/friend.png",
+      "audio_uri": "asset://audio/people/friend.wav",
+      "is_hidden": false,
+      "sort_order": 3
+    },
+    {
+      "id": "card-055-grandma",
+      "category_id": "cat-006-people",
+      "label_az": "Nənə",
+      "image_uri": "asset://symbols/people/grandma.png",
+      "audio_uri": "asset://audio/people/grandma.wav",
+      "is_hidden": false,
+      "sort_order": 4
+    },
+    {
+      "id": "card-056-grandpa",
+      "category_id": "cat-006-people",
+      "label_az": "Baba",
+      "image_uri": "asset://symbols/people/grandpa.png",
+      "audio_uri": "asset://audio/people/grandpa.wav",
+      "is_hidden": false,
+      "sort_order": 5
+    },
+    {
+      "id": "card-057-sibling",
+      "category_id": "cat-006-people",
+      "label_az": "Qardaş/Bacı",
+      "image_uri": "asset://symbols/people/sibling.png",
+      "audio_uri": "asset://audio/people/sibling.wav",
+      "is_hidden": false,
+      "sort_order": 6
+    },
+    {
+      "id": "card-058-doctor",
+      "category_id": "cat-006-people",
+      "label_az": "Həkim",
+      "image_uri": "asset://symbols/people/doctor.png",
+      "audio_uri": "asset://audio/people/doctor.wav",
+      "is_hidden": false,
+      "sort_order": 7
+    },
+    {
+      "id": "card-059-therapist",
+      "category_id": "cat-006-people",
+      "label_az": "Terapevt",
+      "image_uri": "asset://symbols/people/therapist.png",
+      "audio_uri": "asset://audio/people/therapist.wav",
+      "is_hidden": false,
+      "sort_order": 8
+    },
+    {
+      "id": "card-060-me",
+      "category_id": "cat-006-people",
+      "label_az": "Mən",
+      "image_uri": "asset://symbols/people/me.png",
+      "audio_uri": "asset://audio/people/me.wav",
+      "is_hidden": false,
+      "sort_order": 9
+    },
+    {
+      "id": "card-061-school",
+      "category_id": "cat-007-places",
+      "label_az": "Məktəb",
+      "image_uri": "asset://symbols/places/school.png",
+      "audio_uri": "asset://audio/places/school.wav",
+      "is_hidden": false,
+      "sort_order": 0
+    },
+    {
+      "id": "card-062-home",
+      "category_id": "cat-007-places",
+      "label_az": "Ev",
+      "image_uri": "asset://symbols/places/home.png",
+      "audio_uri": "asset://audio/places/home.wav",
+      "is_hidden": false,
+      "sort_order": 1
+    },
+    {
+      "id": "card-063-bathroom",
+      "category_id": "cat-007-places",
+      "label_az": "Tualet",
+      "image_uri": "asset://symbols/places/bathroom.png",
+      "audio_uri": "asset://audio/places/bathroom.wav",
+      "is_hidden": false,
+      "sort_order": 2
+    },
+    {
+      "id": "card-064-kitchen",
+      "category_id": "cat-007-places",
+      "label_az": "Mətbəx",
+      "image_uri": "asset://symbols/places/kitchen.png",
+      "audio_uri": "asset://audio/places/kitchen.wav",
+      "is_hidden": false,
+      "sort_order": 3
+    },
+    {
+      "id": "card-065-bedroom",
+      "category_id": "cat-007-places",
+      "label_az": "Yataq otağı",
+      "image_uri": "asset://symbols/places/bedroom.png",
+      "audio_uri": "asset://audio/places/bedroom.wav",
+      "is_hidden": false,
+      "sort_order": 4
+    },
+    {
+      "id": "card-066-playground",
+      "category_id": "cat-007-places",
+      "label_az": "Oyun meydançası",
+      "image_uri": "asset://symbols/places/playground.png",
+      "audio_uri": "asset://audio/places/playground.wav",
+      "is_hidden": false,
+      "sort_order": 5
+    },
+    {
+      "id": "card-067-car-place",
+      "category_id": "cat-007-places",
+      "label_az": "Avtomobil",
+      "image_uri": "asset://symbols/places/car.png",
+      "audio_uri": "asset://audio/places/car.wav",
+      "is_hidden": false,
+      "sort_order": 6
+    },
+    {
+      "id": "card-068-store",
+      "category_id": "cat-007-places",
+      "label_az": "Mağaza",
+      "image_uri": "asset://symbols/places/store.png",
+      "audio_uri": "asset://audio/places/store.wav",
+      "is_hidden": false,
+      "sort_order": 7
+    },
+    {
+      "id": "card-069-park",
+      "category_id": "cat-007-places",
+      "label_az": "Park",
+      "image_uri": "asset://symbols/places/park.png",
+      "audio_uri": "asset://audio/places/park.wav",
+      "is_hidden": false,
+      "sort_order": 8
+    },
+    {
+      "id": "card-070-outside",
+      "category_id": "cat-007-places",
+      "label_az": "Bayırda",
+      "image_uri": "asset://symbols/places/outside.png",
+      "audio_uri": "asset://audio/places/outside.wav",
+      "is_hidden": false,
+      "sort_order": 9
+    }
+  ],
+  "app_settings": {
+    "grid_size": 12,
+    "animations_enabled": true,
+    "language_mode": "az",
+    "base_phrase_1_text": "İstəyirəm",
+    "base_phrase_1_audio_uri": "asset://audio/isteyirem.wav",
+    "base_phrase_2_text": "Mənə kömək et",
+    "base_phrase_2_audio_uri": "asset://audio/mene_komek_et.wav"
+  }
+}
