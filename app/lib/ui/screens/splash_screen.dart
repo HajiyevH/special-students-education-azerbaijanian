@@ -67,7 +67,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             ),
             const SizedBox(height: 24),
             Text(
-              'AAC Azərbaycan',
+              'Səsim',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 8),
