@@ -22,10 +22,12 @@ cd "$(dirname "$0")/app"
 
 # Step 1: Check for connected iPhone
 echo -e "${BLUE}Step 1: Checking for connected iPhone...${NC}"
-DEVICE_ID=$(flutter devices | grep -i "iphone" | grep -v "wireless" | awk '{print $5}')
 
-if [ -z "$DEVICE_ID" ]; then
-    echo -e "${RED}❌ No iPhone connected via cable!${NC}"
+# Get list of devices and find any iOS device (physical iPhone, not simulator)
+DEVICE_LINE=$(flutter devices 2>/dev/null | grep -i "ios" | grep -v "Simulator" | head -1)
+
+if [ -z "$DEVICE_LINE" ]; then
+    echo -e "${RED}❌ No iPhone connected!${NC}"
     echo ""
     echo "Please:"
     echo "  1. Connect your iPhone via USB cable"
@@ -33,6 +35,18 @@ if [ -z "$DEVICE_ID" ]; then
     echo "  3. Trust this computer if prompted"
     echo "  4. Ensure Developer Mode is enabled (Settings > Privacy & Security > Developer Mode)"
     echo ""
+    echo "Available devices:"
+    flutter devices
+    exit 1
+fi
+
+# Extract device ID - it's the second field after the bullet (•)
+# Format: "Device Name (type) • DEVICE_ID • platform • version"
+DEVICE_ID=$(echo "$DEVICE_LINE" | awk -F'•' '{print $2}' | xargs)
+
+if [ -z "$DEVICE_ID" ]; then
+    echo -e "${RED}❌ Could not extract device ID${NC}"
+    echo "Device line: $DEVICE_LINE"
     exit 1
 fi
 
