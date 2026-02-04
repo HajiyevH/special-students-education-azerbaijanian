@@ -182,22 +182,13 @@
       "sort_order": 4
     },
     {
-      "id": "card-016-ayran",
-      "category_id": "cat-002-drinks",
-      "label_az": "Ayran",
-      "image_uri": "asset://symbols/drinks/ayran.png",
-      "audio_uri": "asset://audio/drinks/ayran.wav",
-      "is_hidden": false,
-      "sort_order": 5
-    },
-    {
       "id": "card-017-lemonade",
       "category_id": "cat-002-drinks",
       "label_az": "Limonad",
       "image_uri": "asset://symbols/drinks/lemonade.png",
       "audio_uri": "asset://audio/drinks/lemonade.wav",
       "is_hidden": false,
-      "sort_order": 6
+      "sort_order": 5
     },
     {
       "id": "card-018-hot-chocolate",
@@ -206,7 +197,7 @@
       "image_uri": "asset://symbols/drinks/hot_chocolate.png",
       "audio_uri": "asset://audio/drinks/hot_chocolate.wav",
       "is_hidden": false,
-      "sort_order": 7
+      "sort_order": 6
     },
     {
       "id": "card-019-yogurt",
@@ -215,7 +206,7 @@
       "image_uri": "asset://symbols/drinks/yogurt.png",
       "audio_uri": "asset://audio/drinks/yogurt.wav",
       "is_hidden": false,
-      "sort_order": 8
+      "sort_order": 7
     },
     {
       "id": "card-020-more-drinks",
@@ -224,7 +215,7 @@
       "image_uri": "asset://symbols/core/more.png",
       "audio_uri": "asset://audio/core/more.wav",
       "is_hidden": false,
-      "sort_order": 9
+      "sort_order": 8
     },
     {
       "id": "card-021-ball",
@@ -353,22 +344,13 @@
       "sort_order": 3
     },
     {
-      "id": "card-035-finished",
-      "category_id": "cat-004-actions",
-      "label_az": "Bitdi",
-      "image_uri": "asset://symbols/actions/finished.png",
-      "audio_uri": "asset://audio/actions/finished.wav",
-      "is_hidden": false,
-      "sort_order": 4
-    },
-    {
       "id": "card-036-play",
       "category_id": "cat-004-actions",
       "label_az": "Oyna",
       "image_uri": "asset://symbols/actions/play.png",
       "audio_uri": "asset://audio/actions/play.wav",
       "is_hidden": false,
-      "sort_order": 5
+      "sort_order": 4
     },
     {
       "id": "card-037-eat",
@@ -377,7 +359,7 @@
       "image_uri": "asset://symbols/actions/eat.png",
       "audio_uri": "asset://audio/actions/eat.wav",
       "is_hidden": false,
-      "sort_order": 6
+      "sort_order": 5
     },
     {
       "id": "card-038-drink",
@@ -386,7 +368,7 @@
       "image_uri": "asset://symbols/actions/drink.png",
       "audio_uri": "asset://audio/actions/drink.wav",
       "is_hidden": false,
-      "sort_order": 7
+      "sort_order": 6
     },
     {
       "id": "card-039-sleep",
@@ -395,7 +377,7 @@
       "image_uri": "asset://symbols/actions/sleep.png",
       "audio_uri": "asset://audio/actions/sleep.wav",
       "is_hidden": false,
-      "sort_order": 8
+      "sort_order": 7
     },
     {
       "id": "card-040-look",
@@ -404,7 +386,7 @@
       "image_uri": "asset://symbols/actions/look.png",
       "audio_uri": "asset://audio/actions/look.wav",
       "is_hidden": false,
-      "sort_order": 9
+      "sort_order": 8
     },
     {
       "id": "card-041-happy",
@@ -551,31 +533,13 @@
       "sort_order": 5
     },
     {
-      "id": "card-057-sibling",
-      "category_id": "cat-006-people",
-      "label_az": "Qardaş/Bacı",
-      "image_uri": "asset://symbols/people/sibling.png",
-      "audio_uri": "asset://audio/people/sibling.wav",
-      "is_hidden": false,
-      "sort_order": 6
-    },
-    {
       "id": "card-058-doctor",
       "category_id": "cat-006-people",
       "label_az": "Həkim",
       "image_uri": "asset://symbols/people/doctor.png",
       "audio_uri": "asset://audio/people/doctor.wav",
       "is_hidden": false,
-      "sort_order": 7
-    },
-    {
-      "id": "card-059-therapist",
-      "category_id": "cat-006-people",
-      "label_az": "Terapevt",
-      "image_uri": "asset://symbols/people/therapist.png",
-      "audio_uri": "asset://audio/people/therapist.wav",
-      "is_hidden": false,
-      "sort_order": 8
+      "sort_order": 6
     },
     {
       "id": "card-060-me",
@@ -584,7 +548,7 @@
       "image_uri": "asset://symbols/people/me.png",
       "audio_uri": "asset://audio/people/me.wav",
       "is_hidden": false,
-      "sort_order": 9
+      "sort_order": 7
     },
     {
       "id": "card-061-school",

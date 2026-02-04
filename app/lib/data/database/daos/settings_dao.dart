@@ -71,14 +71,25 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
 
   /// Convert database row to domain entity
   AppSettings _rowToEntity(AppSettingsTableData row) {
+    // Fix legacy .m4a extensions to .wav (migration fix)
+    var phrase1Audio = row.basePhrase1AudioUri;
+    var phrase2Audio = row.basePhrase2AudioUri;
+    if (phrase1Audio.endsWith('.m4a')) {
+      phrase1Audio = phrase1Audio.replaceAll('.m4a', '.wav');
+    }
+    if (phrase2Audio.endsWith('.m4a')) {
+      phrase2Audio = phrase2Audio.replaceAll('.m4a', '.wav');
+    }
+    
     return AppSettings(
       gridSize: row.gridSize,
       animationsEnabled: row.animationsEnabled,
+      showLabels: row.showLabels,
       languageMode: row.languageMode,
       basePhrase1Text: row.basePhrase1Text,
-      basePhrase1AudioUri: row.basePhrase1AudioUri,
+      basePhrase1AudioUri: phrase1Audio,
       basePhrase2Text: row.basePhrase2Text,
-      basePhrase2AudioUri: row.basePhrase2AudioUri,
+      basePhrase2AudioUri: phrase2Audio,
     );
   }
 
@@ -87,6 +98,7 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
     return AppSettingsTableCompanion(
       gridSize: Value(entity.gridSize),
       animationsEnabled: Value(entity.animationsEnabled),
+      showLabels: Value(entity.showLabels),
       languageMode: Value(entity.languageMode),
       basePhrase1Text: Value(entity.basePhrase1Text),
       basePhrase1AudioUri: Value(entity.basePhrase1AudioUri),

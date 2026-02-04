@@ -1032,7 +1032,7 @@ class $AppSettingsTableTable extends AppSettingsTable
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(12),
+    defaultValue: const Constant(3),
   );
   static const VerificationMeta _animationsEnabledMeta = const VerificationMeta(
     'animationsEnabled',
@@ -1046,6 +1046,21 @@ class $AppSettingsTableTable extends AppSettingsTable
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'CHECK ("animations_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _showLabelsMeta = const VerificationMeta(
+    'showLabels',
+  );
+  @override
+  late final GeneratedColumn<bool> showLabels = GeneratedColumn<bool>(
+    'show_labels',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("show_labels" IN (0, 1))',
     ),
     defaultValue: const Constant(true),
   );
@@ -1083,7 +1098,7 @@ class $AppSettingsTableTable extends AppSettingsTable
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: false,
-        defaultValue: const Constant('asset://audio/isteyirem.m4a'),
+        defaultValue: const Constant('asset://audio/isteyirem.wav'),
       );
   static const VerificationMeta _basePhrase2TextMeta = const VerificationMeta(
     'basePhrase2Text',
@@ -1107,13 +1122,14 @@ class $AppSettingsTableTable extends AppSettingsTable
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: false,
-        defaultValue: const Constant('asset://audio/mene_komek_et.m4a'),
+        defaultValue: const Constant('asset://audio/mene_komek_et.wav'),
       );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     gridSize,
     animationsEnabled,
+    showLabels,
     languageMode,
     basePhrase1Text,
     basePhrase1AudioUri,
@@ -1148,6 +1164,12 @@ class $AppSettingsTableTable extends AppSettingsTable
           data['animations_enabled']!,
           _animationsEnabledMeta,
         ),
+      );
+    }
+    if (data.containsKey('show_labels')) {
+      context.handle(
+        _showLabelsMeta,
+        showLabels.isAcceptableOrUnknown(data['show_labels']!, _showLabelsMeta),
       );
     }
     if (data.containsKey('language_mode')) {
@@ -1216,6 +1238,10 @@ class $AppSettingsTableTable extends AppSettingsTable
         DriftSqlType.bool,
         data['${effectivePrefix}animations_enabled'],
       )!,
+      showLabels: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}show_labels'],
+      )!,
       languageMode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}language_mode'],
@@ -1250,11 +1276,14 @@ class AppSettingsTableData extends DataClass
   /// Auto-increment ID (always 1)
   final int id;
 
-  /// Grid size for card display (6, 12, or 20)
+  /// Grid size for card display (2-6 columns)
   final int gridSize;
 
   /// Whether animations are enabled
   final bool animationsEnabled;
+
+  /// Whether to show labels on cards
+  final bool showLabels;
 
   /// Language mode (always 'az' for MVP)
   final String languageMode;
@@ -1274,6 +1303,7 @@ class AppSettingsTableData extends DataClass
     required this.id,
     required this.gridSize,
     required this.animationsEnabled,
+    required this.showLabels,
     required this.languageMode,
     required this.basePhrase1Text,
     required this.basePhrase1AudioUri,
@@ -1286,6 +1316,7 @@ class AppSettingsTableData extends DataClass
     map['id'] = Variable<int>(id);
     map['grid_size'] = Variable<int>(gridSize);
     map['animations_enabled'] = Variable<bool>(animationsEnabled);
+    map['show_labels'] = Variable<bool>(showLabels);
     map['language_mode'] = Variable<String>(languageMode);
     map['base_phrase1_text'] = Variable<String>(basePhrase1Text);
     map['base_phrase1_audio_uri'] = Variable<String>(basePhrase1AudioUri);
@@ -1299,6 +1330,7 @@ class AppSettingsTableData extends DataClass
       id: Value(id),
       gridSize: Value(gridSize),
       animationsEnabled: Value(animationsEnabled),
+      showLabels: Value(showLabels),
       languageMode: Value(languageMode),
       basePhrase1Text: Value(basePhrase1Text),
       basePhrase1AudioUri: Value(basePhrase1AudioUri),
@@ -1316,6 +1348,7 @@ class AppSettingsTableData extends DataClass
       id: serializer.fromJson<int>(json['id']),
       gridSize: serializer.fromJson<int>(json['gridSize']),
       animationsEnabled: serializer.fromJson<bool>(json['animationsEnabled']),
+      showLabels: serializer.fromJson<bool>(json['showLabels']),
       languageMode: serializer.fromJson<String>(json['languageMode']),
       basePhrase1Text: serializer.fromJson<String>(json['basePhrase1Text']),
       basePhrase1AudioUri: serializer.fromJson<String>(
@@ -1334,6 +1367,7 @@ class AppSettingsTableData extends DataClass
       'id': serializer.toJson<int>(id),
       'gridSize': serializer.toJson<int>(gridSize),
       'animationsEnabled': serializer.toJson<bool>(animationsEnabled),
+      'showLabels': serializer.toJson<bool>(showLabels),
       'languageMode': serializer.toJson<String>(languageMode),
       'basePhrase1Text': serializer.toJson<String>(basePhrase1Text),
       'basePhrase1AudioUri': serializer.toJson<String>(basePhrase1AudioUri),
@@ -1346,6 +1380,7 @@ class AppSettingsTableData extends DataClass
     int? id,
     int? gridSize,
     bool? animationsEnabled,
+    bool? showLabels,
     String? languageMode,
     String? basePhrase1Text,
     String? basePhrase1AudioUri,
@@ -1355,6 +1390,7 @@ class AppSettingsTableData extends DataClass
     id: id ?? this.id,
     gridSize: gridSize ?? this.gridSize,
     animationsEnabled: animationsEnabled ?? this.animationsEnabled,
+    showLabels: showLabels ?? this.showLabels,
     languageMode: languageMode ?? this.languageMode,
     basePhrase1Text: basePhrase1Text ?? this.basePhrase1Text,
     basePhrase1AudioUri: basePhrase1AudioUri ?? this.basePhrase1AudioUri,
@@ -1368,6 +1404,9 @@ class AppSettingsTableData extends DataClass
       animationsEnabled: data.animationsEnabled.present
           ? data.animationsEnabled.value
           : this.animationsEnabled,
+      showLabels: data.showLabels.present
+          ? data.showLabels.value
+          : this.showLabels,
       languageMode: data.languageMode.present
           ? data.languageMode.value
           : this.languageMode,
@@ -1392,6 +1431,7 @@ class AppSettingsTableData extends DataClass
           ..write('id: $id, ')
           ..write('gridSize: $gridSize, ')
           ..write('animationsEnabled: $animationsEnabled, ')
+          ..write('showLabels: $showLabels, ')
           ..write('languageMode: $languageMode, ')
           ..write('basePhrase1Text: $basePhrase1Text, ')
           ..write('basePhrase1AudioUri: $basePhrase1AudioUri, ')
@@ -1406,6 +1446,7 @@ class AppSettingsTableData extends DataClass
     id,
     gridSize,
     animationsEnabled,
+    showLabels,
     languageMode,
     basePhrase1Text,
     basePhrase1AudioUri,
@@ -1419,6 +1460,7 @@ class AppSettingsTableData extends DataClass
           other.id == this.id &&
           other.gridSize == this.gridSize &&
           other.animationsEnabled == this.animationsEnabled &&
+          other.showLabels == this.showLabels &&
           other.languageMode == this.languageMode &&
           other.basePhrase1Text == this.basePhrase1Text &&
           other.basePhrase1AudioUri == this.basePhrase1AudioUri &&
@@ -1430,6 +1472,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
   final Value<int> id;
   final Value<int> gridSize;
   final Value<bool> animationsEnabled;
+  final Value<bool> showLabels;
   final Value<String> languageMode;
   final Value<String> basePhrase1Text;
   final Value<String> basePhrase1AudioUri;
@@ -1439,6 +1482,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
     this.id = const Value.absent(),
     this.gridSize = const Value.absent(),
     this.animationsEnabled = const Value.absent(),
+    this.showLabels = const Value.absent(),
     this.languageMode = const Value.absent(),
     this.basePhrase1Text = const Value.absent(),
     this.basePhrase1AudioUri = const Value.absent(),
@@ -1449,6 +1493,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
     this.id = const Value.absent(),
     this.gridSize = const Value.absent(),
     this.animationsEnabled = const Value.absent(),
+    this.showLabels = const Value.absent(),
     this.languageMode = const Value.absent(),
     this.basePhrase1Text = const Value.absent(),
     this.basePhrase1AudioUri = const Value.absent(),
@@ -1459,6 +1504,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
     Expression<int>? id,
     Expression<int>? gridSize,
     Expression<bool>? animationsEnabled,
+    Expression<bool>? showLabels,
     Expression<String>? languageMode,
     Expression<String>? basePhrase1Text,
     Expression<String>? basePhrase1AudioUri,
@@ -1469,6 +1515,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
       if (id != null) 'id': id,
       if (gridSize != null) 'grid_size': gridSize,
       if (animationsEnabled != null) 'animations_enabled': animationsEnabled,
+      if (showLabels != null) 'show_labels': showLabels,
       if (languageMode != null) 'language_mode': languageMode,
       if (basePhrase1Text != null) 'base_phrase1_text': basePhrase1Text,
       if (basePhrase1AudioUri != null)
@@ -1483,6 +1530,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
     Value<int>? id,
     Value<int>? gridSize,
     Value<bool>? animationsEnabled,
+    Value<bool>? showLabels,
     Value<String>? languageMode,
     Value<String>? basePhrase1Text,
     Value<String>? basePhrase1AudioUri,
@@ -1493,6 +1541,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
       id: id ?? this.id,
       gridSize: gridSize ?? this.gridSize,
       animationsEnabled: animationsEnabled ?? this.animationsEnabled,
+      showLabels: showLabels ?? this.showLabels,
       languageMode: languageMode ?? this.languageMode,
       basePhrase1Text: basePhrase1Text ?? this.basePhrase1Text,
       basePhrase1AudioUri: basePhrase1AudioUri ?? this.basePhrase1AudioUri,
@@ -1512,6 +1561,9 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
     }
     if (animationsEnabled.present) {
       map['animations_enabled'] = Variable<bool>(animationsEnabled.value);
+    }
+    if (showLabels.present) {
+      map['show_labels'] = Variable<bool>(showLabels.value);
     }
     if (languageMode.present) {
       map['language_mode'] = Variable<String>(languageMode.value);
@@ -1541,6 +1593,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
           ..write('id: $id, ')
           ..write('gridSize: $gridSize, ')
           ..write('animationsEnabled: $animationsEnabled, ')
+          ..write('showLabels: $showLabels, ')
           ..write('languageMode: $languageMode, ')
           ..write('basePhrase1Text: $basePhrase1Text, ')
           ..write('basePhrase1AudioUri: $basePhrase1AudioUri, ')
@@ -2281,6 +2334,7 @@ typedef $$AppSettingsTableTableCreateCompanionBuilder =
       Value<int> id,
       Value<int> gridSize,
       Value<bool> animationsEnabled,
+      Value<bool> showLabels,
       Value<String> languageMode,
       Value<String> basePhrase1Text,
       Value<String> basePhrase1AudioUri,
@@ -2292,6 +2346,7 @@ typedef $$AppSettingsTableTableUpdateCompanionBuilder =
       Value<int> id,
       Value<int> gridSize,
       Value<bool> animationsEnabled,
+      Value<bool> showLabels,
       Value<String> languageMode,
       Value<String> basePhrase1Text,
       Value<String> basePhrase1AudioUri,
@@ -2320,6 +2375,11 @@ class $$AppSettingsTableTableFilterComposer
 
   ColumnFilters<bool> get animationsEnabled => $composableBuilder(
     column: $table.animationsEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get showLabels => $composableBuilder(
+    column: $table.showLabels,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2373,6 +2433,11 @@ class $$AppSettingsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get showLabels => $composableBuilder(
+    column: $table.showLabels,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get languageMode => $composableBuilder(
     column: $table.languageMode,
     builder: (column) => ColumnOrderings(column),
@@ -2416,6 +2481,11 @@ class $$AppSettingsTableTableAnnotationComposer
 
   GeneratedColumn<bool> get animationsEnabled => $composableBuilder(
     column: $table.animationsEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get showLabels => $composableBuilder(
+    column: $table.showLabels,
     builder: (column) => column,
   );
 
@@ -2485,6 +2555,7 @@ class $$AppSettingsTableTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> gridSize = const Value.absent(),
                 Value<bool> animationsEnabled = const Value.absent(),
+                Value<bool> showLabels = const Value.absent(),
                 Value<String> languageMode = const Value.absent(),
                 Value<String> basePhrase1Text = const Value.absent(),
                 Value<String> basePhrase1AudioUri = const Value.absent(),
@@ -2494,6 +2565,7 @@ class $$AppSettingsTableTableTableManager
                 id: id,
                 gridSize: gridSize,
                 animationsEnabled: animationsEnabled,
+                showLabels: showLabels,
                 languageMode: languageMode,
                 basePhrase1Text: basePhrase1Text,
                 basePhrase1AudioUri: basePhrase1AudioUri,
@@ -2505,6 +2577,7 @@ class $$AppSettingsTableTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> gridSize = const Value.absent(),
                 Value<bool> animationsEnabled = const Value.absent(),
+                Value<bool> showLabels = const Value.absent(),
                 Value<String> languageMode = const Value.absent(),
                 Value<String> basePhrase1Text = const Value.absent(),
                 Value<String> basePhrase1AudioUri = const Value.absent(),
@@ -2514,6 +2587,7 @@ class $$AppSettingsTableTableTableManager
                 id: id,
                 gridSize: gridSize,
                 animationsEnabled: animationsEnabled,
+                showLabels: showLabels,
                 languageMode: languageMode,
                 basePhrase1Text: basePhrase1Text,
                 basePhrase1AudioUri: basePhrase1AudioUri,

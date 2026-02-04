@@ -77,7 +77,7 @@ void main() {
       
       // Get first emission (defaults)
       final first = await stream.first;
-      expect(first.gridSize, equals(12));
+      expect(first.gridSize, equals(3));
       
       // Update settings
       await dao.updateSettings(const AppSettings(gridSize: 6));
@@ -90,7 +90,7 @@ void main() {
     });
 
     test('AppSettings.defaults should have correct values', () {
-      expect(AppSettings.defaults.gridSize, equals(12));
+      expect(AppSettings.defaults.gridSize, equals(3));
       expect(AppSettings.defaults.animationsEnabled, isTrue);
       expect(AppSettings.defaults.languageMode, equals('az'));
       expect(AppSettings.defaults.basePhrase1Text, equals('İstəyirəm'));
@@ -98,11 +98,11 @@ void main() {
     });
 
     test('AppSettings copyWith should work correctly', () {
-      const original = AppSettings(gridSize: 12);
-      final copied = original.copyWith(gridSize: 20);
+      const original = AppSettings(gridSize: 3);
+      final copied = original.copyWith(gridSize: 6);
       
-      expect(original.gridSize, equals(12));
-      expect(copied.gridSize, equals(20));
+      expect(original.gridSize, equals(3));
+      expect(copied.gridSize, equals(6));
       expect(copied.animationsEnabled, equals(original.animationsEnabled));
     });
   });

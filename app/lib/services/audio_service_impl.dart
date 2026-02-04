@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:record/record.dart';
@@ -38,10 +39,12 @@ class AudioServiceImpl implements AudioService {
       }
       
       await _player.play();
-    } on PlatformException {
-      // Asset not found - ignore silently in production
-    } catch (_) {
-      // Other errors - ignore silently in production
+    } on PlatformException catch (e) {
+      // Asset not found - log for debugging
+      debugPrint('Audio asset not found: $uri - Error: $e');
+    } catch (e) {
+      // Other errors - log for debugging
+      debugPrint('Audio playback error for $uri: $e');
     }
   }
 
@@ -57,8 +60,8 @@ class AudioServiceImpl implements AudioService {
         (state) => state.processingState == ProcessingState.completed,
       );
       
-      // Small gap between clips
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      // Small gap between clips for natural speech flow
+      await Future<void>.delayed(const Duration(milliseconds: 50));
     }
   }
 

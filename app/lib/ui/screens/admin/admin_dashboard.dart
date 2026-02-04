@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../domain/entities/category.dart' as domain;
+import '../../providers/app_providers.dart';
 import 'backup_restore_screen.dart';
+import 'card_list_screen.dart';
+import 'category_list_screen.dart';
 import 'settings_screen.dart';
 
 /// Admin dashboard screen
@@ -20,10 +25,7 @@ class AdminDashboard extends StatelessWidget {
             icon: Icons.grid_view,
             title: 'Kartlar',
             subtitle: 'Kartları əlavə et və redaktə et',
-            onTap: () {
-              // TODO: Navigate to CardListScreen
-              _showComingSoon(context, 'Kartlar');
-            },
+            onTap: () => _showCategoryPicker(context),
           ),
           const SizedBox(height: 12),
           _AdminTile(
@@ -31,8 +33,11 @@ class AdminDashboard extends StatelessWidget {
             title: 'Kateqoriyalar',
             subtitle: 'Kateqoriyaları idarə et',
             onTap: () {
-              // TODO: Navigate to CategoryListScreen
-              _showComingSoon(context, 'Kateqoriyalar');
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CategoryListScreen(),
+                ),
+              );
             },
           ),
           const SizedBox(height: 12),
@@ -66,12 +71,73 @@ class AdminDashboard extends StatelessWidget {
     );
   }
 
-  void _showComingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature - Tezliklə...'),
-        duration: const Duration(seconds: 1),
+  void _showCategoryPicker(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => const _CategoryPickerDialog(),
+    );
+  }
+}
+
+/// Dialog to pick a category before editing cards
+class _CategoryPickerDialog extends ConsumerWidget {
+  const _CategoryPickerDialog();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final categoriesAsync = ref.watch(allCategoriesProvider);
+
+    return AlertDialog(
+      title: const Text('Kateqoriya Seç'),
+      content: categoriesAsync.when(
+        data: (categories) {
+          if (categories.isEmpty) {
+            return const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Heç bir kateqoriya yoxdur'),
+            );
+          }
+
+          return SizedBox(
+            width: double.maxFinite,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: categories.length,
+              itemBuilder: (context, index) {
+                final category = categories[index];
+                return ListTile(
+                  title: Text(category.nameAz),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CardListScreen(
+                          categoryId: category.id,
+                          categoryName: category.nameAz,
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          );
+        },
+        loading: () => const Padding(
+          padding: EdgeInsets.all(16),
+          child: CircularProgressIndicator(),
+        ),
+        error: (error, _) => Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text('Xəta: $error'),
+        ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Ləğv et'),
+        ),
+      ],
     );
   }
 }

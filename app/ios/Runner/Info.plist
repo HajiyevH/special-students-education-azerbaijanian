@@ -45,5 +45,7 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Bu tətbiq audio qeyd etmək üçün mikrofon icazəsi tələb edir</string>
 </dict>
 </plist>

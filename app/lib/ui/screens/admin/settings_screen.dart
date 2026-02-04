@@ -14,6 +14,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late int _gridSize;
   late bool _animationsEnabled;
+  late bool _showLabels;
   bool _isLoading = true;
   bool _hasChanges = false;
 
@@ -24,21 +25,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _loadSettings() async {
-    final settings = await ref.read(appSettingsProvider.future);
+    final settingsRepo = ref.read(settingsRepositoryProvider);
+    final settings = await settingsRepo.get();
     setState(() {
-      _gridSize = settings.gridSize;
+      // Clamp gridSize to valid slider range (2-6) to prevent crash
+      _gridSize = settings.gridSize.clamp(2, 6);
       _animationsEnabled = settings.animationsEnabled;
+      _showLabels = settings.showLabels;
       _isLoading = false;
     });
   }
 
   Future<void> _saveSettings() async {
-    final settings = await ref.read(appSettingsProvider.future);
     final settingsRepo = ref.read(settingsRepositoryProvider);
+    final settings = await settingsRepo.get();
     
     final updated = settings.copyWith(
       gridSize: _gridSize,
       animationsEnabled: _animationsEnabled,
+      showLabels: _showLabels,
     );
     
     await settingsRepo.update(updated);
@@ -167,6 +172,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           
+          const SizedBox(height: 16),
+          
+          // Show labels toggle
+          Card(
+            child: SwitchListTile(
+              title: const Text('Etiketləri göstər'),
+              subtitle: const Text('Kartlarda mətn etiketlərini göstər'),
+              value: _showLabels,
+              onChanged: (value) {
+                setState(() {
+                  _showLabels = value;
+                  _hasChanges = true;
+                });
+              },
+            ),
+          ),
+          
           const SizedBox(height: 24),
           
           // Info Section
@@ -250,15 +272,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Parametrləri sıfırla?'),
+        title: const Text('Təsdiq'),
         content: const Text(
-          'Bütün parametrlər ilkin vəziyyətə qaytarılacaq. '
-          'Bu əməliyyatı geri almaq mümkün deyil.',
+          'Bütün parametrlər ilkin vəziyyətə qaytarılacaq. Davam etmək istəyirsiniz?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Ləğv et'),
+            child: const Text('Xeyr'),
           ),
           TextButton(
             onPressed: () async {
@@ -266,7 +287,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               await _resetSettings();
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Sıfırla'),
+            child: const Text('Bəli'),
           ),
         ],
       ),

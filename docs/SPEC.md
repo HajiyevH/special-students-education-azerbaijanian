@@ -193,30 +193,130 @@ Import:
 - on failure, do not corrupt existing installation
 
 ## 11. Screens
+
+### 11.0 SplashScreen (Startup)
+- Purpose: Initialize app, open DB, seed if first run
+- Shows: App logo/name briefly
+- Behavior:
+  1. Open database connection
+  2. Check if categories exist; if not, import seed data
+  3. Load AppSettings
+  4. Navigate to HomeScreen
+- Duration: <2 seconds target
+
 ### 11.1 HomeScreen (Categories)
-- category tiles
-- admin button
+- Purpose: Entry point for Child Mode; category selection
+- Layout:
+  - Grid of large category tiles (responsive: 2-3 columns)
+  - Each tile shows: category icon/image + name_az
+  - Hidden categories not shown in Child Mode
+- Navigation:
+  - Tap category tile → CategoryScreen (Board)
+  - Admin button (gear icon, top-right) → AdminDashboard
+- Empty state: "Kateqoriya yoxdur" if all hidden
 
 ### 11.2 CategoryScreen (Board)
-- sticky sentence bar:
-  - base phrase selector (İstəyirəm / Mənə kömək et)
-  - tokens list
-  - Speak, Clear, Backspace
-- card grid
-- back navigation
+- Purpose: Main communication interface; tap cards to speak
+- Layout (top to bottom):
+  1. **Back button** (top-left) → returns to HomeScreen
+  2. **Sentence Bar** (sticky top):
+     - Base phrase dropdown: "İstəyirəm" / "Mənə kömək et"
+     - Token chips row (horizontally scrollable)
+     - Action buttons: Speak (▶), Clear (🗑), Backspace (⌫)
+  3. **Card Grid** (scrollable):
+     - Grid size from AppSettings (6/12/20)
+     - Each card: image + optional label_az below
+     - Hidden cards not rendered
+- Interactions:
+  - Tap card → play audio immediately + highlight feedback
+  - Long-press card (optional) → add to sentence bar as token
+  - Tap Speak → AudioService.playSequence([basePhraseAudio, ...tokenAudios])
+  - Tap Clear → remove all tokens
+  - Tap Backspace → remove last token
+- Empty state: "Bu kateqoriyada kart yoxdur"
 
 ### 11.3 AdminDashboard
-- list categories
-- manage cards
-- backup/restore
-- settings (grid size, animations)
+- Purpose: Central hub for all admin functions
+- Layout: List/grid of admin options:
+  - **Cards** → CardListScreen
+  - **Categories** → CategoryListScreen
+  - **Backup & Restore** → BackupRestoreScreen
+  - **Settings** → SettingsScreen
+- Navigation: Back button → HomeScreen
 
-### 11.4 CardEditor
-- label_az text field
-- image picker (gallery/camera) and symbol picker (optional)
-- audio recorder + playback
-- is_hidden toggle
-- save
+### 11.4 CategoryListScreen (Admin)
+- Purpose: Manage categories (add, edit, reorder, hide)
+- Layout:
+  - Reorderable list of categories
+  - Each row: drag handle, category name, edit button, visibility toggle
+  - FAB: Add new category
+- Actions:
+  - Drag to reorder → updates sort_order
+  - Edit → inline edit or modal for name_az
+  - Toggle visibility → updates is_hidden
+  - Add → create new category with default name
+
+### 11.5 CardListScreen (Admin)
+- Purpose: Browse and manage all cards
+- Layout:
+  - Category filter dropdown (top)
+  - List/grid of cards in selected category
+  - Each card: thumbnail, label_az, edit button
+  - FAB: Add new card
+- Actions:
+  - Tap card → CardEditorScreen (edit mode)
+  - FAB → CardEditorScreen (create mode)
+
+### 11.6 CardEditorScreen
+- Purpose: Create or edit a single card
+- Layout (scrollable form):
+  1. **Category selector** (dropdown)
+  2. **Label** text field (label_az)
+  3. **Image section**:
+     - Current image preview (or placeholder)
+     - Buttons: "Gallery", "Camera", "Browse Symbols"
+  4. **Audio section**:
+     - Record button (🎙) → starts/stops recording
+     - Play button (▶) → preview recorded audio
+     - Status: "Səs yoxdur" if empty
+  5. **Hidden toggle** (switch)
+  6. **Action buttons**: Save, Cancel
+- Validation:
+  - label_az required
+  - image optional but recommended
+  - audio optional (staff can record later)
+- Save behavior:
+  - Write image to images/{cardId}.jpg
+  - Write audio to audio/{cardId}.m4a
+  - Upsert card in DB
+
+### 11.7 BackupRestoreScreen
+- Purpose: Export/import full app state
+- Layout:
+  - **Export section**:
+    - "Export Backup" button
+    - Description: "Bütün məlumatları ZIP faylına ixrac edin"
+  - **Import section**:
+    - "Import Backup" button
+    - Warning: "Mövcud məlumatlar əvəz olunacaq!"
+- Export flow:
+  1. Show progress indicator
+  2. Create zip with JSON + media
+  3. Open share sheet / save to Files
+- Import flow:
+  1. File picker for .zip
+  2. Validate structure
+  3. Confirm dialog
+  4. Apply atomically
+  5. Restart/reload app state
+
+### 11.8 SettingsScreen
+- Purpose: Configure app behavior
+- Layout:
+  - **Grid size**: Radio/segmented control (6 / 12 / 20)
+  - **Animations**: Toggle switch
+  - **Show labels on cards**: Toggle switch (optional)
+- All changes persist to AppSettings immediately
 
 ## 12. Error Handling
 - missing audio: show “Səs yoxdur”
@@ -224,17 +324,103 @@ Import:
 - backup import errors: validate zip structure before applying
 
 ## 13. Testing & Acceptance Criteria
-Child Mode:
-- tapping card plays correct audio
-- phrase speak plays base phrase + tokens in order
-- hidden cards not shown
 
-Admin Mode:
-- add/edit works
-- backup export/import restores complete state on a clean install
+### Unit Test Coverage
+- Repositories: CRUD operations for Category, Card, Settings
+- AudioService: play(), playSequence() with valid/invalid URIs
+- FileService: saveImage(), saveAudio(), file path resolution
+- BackupService: export creates valid zip, import restores state
 
-Offline:
-- all features work without internet after install
+### Widget Test Coverage
+- HomeScreen: renders categories, navigates on tap
+- CategoryScreen: sentence bar interactions, card grid rendering
+- CardEditorScreen: form validation, save flow
+
+### Integration Test Scenarios
+
+#### Child Mode
+| Scenario | Expected |
+|----------|----------|
+| Tap card with audio | Audio plays, card highlights |
+| Tap card without audio | Shows "Səs yoxdur", no crash |
+| Build phrase (3 tokens) + Speak | Plays base phrase + 3 audios in sequence |
+
+### Phase 2: Organization Features
+- **Organization model**: Schools/centers as accounts
+- **License keys**: Unlock features per organization
+- **User accounts**: Optional login for therapists
+- **Content packs**: Downloadable themed vocabulary sets
+
+### Phase 3: Cloud Sync
+- **Cloud backup**: Sync to user's cloud storage
+- **Cross-device sync**: Real-time sync for organizations
+- **Shared content**: Organization-wide card libraries
+
+### Phase 4: Advanced Features
+- **Server-side TTS**: Generate audio with caching
+- **Analytics dashboard**: Usage patterns (opt-in)
+- **AI recommendations**: Suggest cards based on usage
+- **Multiple languages**: Extend beyond Azerbaijani
+
+### Why MVP Architecture Supports Scaling
+| MVP Design Choice | Future Benefit |
+|-------------------|----------------|
+| UUID for all entities | Easy cloud sync, no ID conflicts |
+| Deterministic media paths | Simple cloud storage mapping |
+| JSON seed/backup format | Content pack distribution |
+| Clean layer separation | Add network layer without UI changes |
+| Settings table | Feature flags for licensing |
+
+## 16. Success Definition
+
+### MVP Success Metrics
+A therapist can:
+1. ✅ Install app on Android/iOS tablet (no network required)
+2. ✅ Set up a custom board in <10 minutes
+3. ✅ Record their own Azerbaijani voice for cards
+4. ✅ Child can request needs immediately via tap-to-speak
+5. ✅ Export config and import on another device
+
+### What "Perfect MVP" Looks Like
+- **Zero crashes** during a therapy session
+- **<2 second startup** on mid-range devices
+- **100% offline** after initial install
+- **Simple enough** that non-technical staff can configure
+- **Calm enough** that sensitive children aren't overwhelmedoxdur" |
+
+#### Admin Mode
+| Scenario | Expected |
+|----------|----------|
+| Add card with image + audio | Card appears in category |
+| Edit card label | Label updates in grid |
+| Hide card | Card disappears from Child Mode |
+| Reorder categories | New order persists after restart |
+| Export backup | Valid .zip created with JSON + media |
+| Import backup on fresh install | Full state restored |
+
+#### Offline Behavior
+| Scenario | Expected |
+|----------|----------|
+| First launch (no network) | Seed data loads, app functional |
+| All features without network | 100% functional |
+| Airplane mode after use | No degradation |
+
+### Real-World Acceptance Scenario
+**"Therapist Setup Test"** (manual QA):
+1. Install app on fresh device (no network)
+2. Open Admin Mode
+3. Create new category "Məktəb" (School)
+4. Add 3 cards with gallery images
+5. Record Azerbaijani audio for each card
+6. Switch to Child Mode
+7. Navigate to "Məktəb", tap each card → audio plays
+8. Build phrase: "İstəyirəm" + card1 + card2
+9. Tap Speak → plays full sequence
+10. Export backup to Files
+11. Install on second device, import backup
+12. Verify all content matches
+
+**Success criteria**: Steps 1-12 complete in <15 minutes, zero crashes
 
 ## 14. Repository Structure
 - docs/SPEC.md

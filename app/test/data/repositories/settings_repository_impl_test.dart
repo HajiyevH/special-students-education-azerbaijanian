@@ -63,7 +63,7 @@ void main() {
       
       // First emission is defaults
       final first = await stream.first;
-      expect(first.gridSize, equals(12));
+      expect(first.gridSize, equals(3));
       
       // Update and check
       await repository.update(const AppSettings(gridSize: 6));
@@ -76,7 +76,7 @@ void main() {
 
     test('base phrases are preserved through update', () async {
       const custom = AppSettings(
-        gridSize: 12,
+        gridSize: 4,
         basePhrase1Text: 'Custom 1',
         basePhrase1AudioUri: 'asset://custom1.m4a',
         basePhrase2Text: 'Custom 2',

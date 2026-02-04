@@ -1,15 +1,18 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/entities/card.dart' as domain;
 import '../../domain/entities/category.dart' as domain;
+import '../../services/asset_validator.dart';
 import '../database/app_database.dart';
 
 /// Service to import seed data from JSON on first run
 class SeedImporter {
   final AppDatabase _database;
   final AssetBundle _assetBundle;
+  final AssetValidator _assetValidator;
 
   /// Default asset path for seed data
   static const String defaultSeedPath = 'assets/data/seed.json';
@@ -17,8 +20,10 @@ class SeedImporter {
   SeedImporter({
     required AppDatabase database,
     AssetBundle? assetBundle,
+    AssetValidator? assetValidator,
   })  : _database = database,
-        _assetBundle = assetBundle ?? rootBundle;
+        _assetBundle = assetBundle ?? rootBundle,
+        _assetValidator = assetValidator ?? AssetValidator(assetBundle: assetBundle);
 
   /// Check if seed data has already been imported
   Future<bool> needsSeeding() async {
@@ -65,14 +70,27 @@ class SeedImporter {
       );
     }).toList();
 
-    // Parse cards
+    // Validate all assets and collect missing asset info
+    final invalidAssets = await _assetValidator.validateCardAssets(
+      cardsJson.cast<Map<String, dynamic>>(),
+    );
+    
+    if (invalidAssets.isNotEmpty) {
+      debugPrint(
+        '[AssetValidator] Found ${invalidAssets.length} card(s) with missing assets:\n'
+        '${invalidAssets.entries.map((e) => '  - ${e.key}: ${e.value.join(", ")}').join('\n')}'
+      );
+    }
+
+    // Parse cards and filter out those with missing image assets
     final cards = cardsJson.map((c) {
       final map = c as Map<String, dynamic>;
+      final cardId = map['id'] as String;
       final imageUri = map['image_uri'] as String?;
       final audioUri = map['audio_uri'] as String?;
       
       return domain.AacCard(
-        id: map['id'] as String,
+        id: cardId,
         categoryId: map['category_id'] as String,
         labelAz: map['label_az'] as String,
         imageUri: imageUri?.isEmpty ?? true ? null : imageUri,
@@ -82,11 +100,30 @@ class SeedImporter {
         createdAt: now,
         updatedAt: now,
       );
-    }).toList();
+    })
+    .where((card) {
+      // Filter out cards with missing image assets
+      if (card.imageUri != null && invalidAssets.containsKey(card.id)) {
+        final invalid = invalidAssets[card.id] ?? [];
+        if (invalid.contains(card.imageUri)) {
+          debugPrint(
+            '[SeedImporter] Filtering out card "${card.id}" due to missing image asset'
+          );
+          return false;
+        }
+      }
+      return true;
+    })
+    .toList();
 
     // Insert into database (categories first due to foreign key)
     await _database.categoryDao.insertAll(categories);
     await _database.cardDao.insertAll(cards);
+    
+    if (invalidAssets.isNotEmpty) {
+      final filteredCount = cardsJson.length - cards.length;
+      debugPrint('[SeedImporter] Filtered out $filteredCount card(s) with missing assets');
+    }
   }
 
   /// Get seed data statistics for debugging

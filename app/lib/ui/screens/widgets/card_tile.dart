@@ -10,9 +10,10 @@ import '../../theme/app_theme.dart';
 /// Features:
 /// - Displays image (from asset:// or file://)
 /// - Shows label below image
-/// - Provides visual feedback on tap
+/// - Provides visual tap feedback with animation (200ms border glow)
+/// - Autism-friendly: immediate, brief feedback on tap
 /// - Accessible touch target (min 48dp)
-class CardTile extends StatelessWidget {
+class CardTile extends StatefulWidget {
   final AacCard card;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -29,62 +30,126 @@ class CardTile extends StatelessWidget {
   });
 
   @override
+  State<CardTile> createState() => _CardTileState();
+}
+
+class _CardTileState extends State<CardTile> with SingleTickerProviderStateMixin {
+  late AnimationController _tapController;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _glowAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _tapController = AnimationController(
+      duration: const Duration(milliseconds: 250),
+      vsync: this,
+    );
+
+    // Scale animation: 1.0 -> 1.05 -> 1.0 (subtle pulse)
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.0).animate(
+      CurvedAnimation(parent: _tapController, curve: Curves.easeInOut),
+    );
+
+    // Glow animation: border width expands for feedback
+    _glowAnimation = Tween<double>(begin: 1.0, end: 4.0).animate(
+      CurvedAnimation(parent: _tapController, curve: Curves.easeOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _tapController.dispose();
+    super.dispose();
+  }
+
+  void _handleTap() {
+    // Play visual feedback animation
+    _tapController.forward(from: 0.0);
+    // Execute the tap callback immediately (non-blocking)
+    widget.onTap?.call();
+  }
+
+  void _handleLongPress() {
+    // Play visual feedback animation
+    _tapController.forward(from: 0.0);
+    // Execute the long press callback immediately (non-blocking)
+    widget.onLongPress?.call();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
+        onTap: _handleTap,
+        onLongPress: _handleLongPress,
         borderRadius: BorderRadius.circular(AppTheme.cardBorderRadius),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          decoration: BoxDecoration(
-            color: isSelected ? AppTheme.cardHighlight : AppTheme.cardBackground,
-            borderRadius: BorderRadius.circular(AppTheme.cardBorderRadius),
-            border: Border.all(
-              color: isSelected ? AppTheme.primaryColor : AppTheme.cardBorder,
-              width: isSelected ? 2 : 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: _buildImage(),
-                ),
-                if (showLabel) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    card.labelAz,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.textPrimary,
-                    ),
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_scaleAnimation, _glowAnimation]),
+          builder: (context, child) {
+            return Transform.scale(
+              scale: 1.0 + (_scaleAnimation.value * 0.02), // Subtle scale: 1% at peak
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                decoration: BoxDecoration(
+                  color: widget.isSelected ? AppTheme.cardHighlight : AppTheme.cardBackground,
+                  borderRadius: BorderRadius.circular(AppTheme.cardBorderRadius),
+                  border: Border.all(
+                    color: widget.isSelected ? AppTheme.primaryColor : AppTheme.cardBorder,
+                    width: widget.isSelected ? 2 : _glowAnimation.value,
                   ),
-                ],
-              ],
-            ),
-          ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                    // Tap feedback glow shadow
+                    if (_glowAnimation.value > 1.0)
+                      BoxShadow(
+                        color: AppTheme.primaryColor.withValues(alpha: ((_glowAnimation.value - 1.0) / 3.0) * 0.3),
+                        blurRadius: 8 * (_glowAnimation.value - 1.0),
+                        spreadRadius: 2 * (_glowAnimation.value - 1.0),
+                      ),
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(4.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: _buildImage(),
+                      ),
+                      if (widget.showLabel) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          widget.card.labelAz,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
   Widget _buildImage() {
-    final uri = card.imageUri;
+    final uri = widget.card.imageUri;
     
     if (uri == null || uri.isEmpty) {
       return _buildPlaceholder();
@@ -93,10 +158,15 @@ class CardTile extends StatelessWidget {
     if (uri.startsWith('asset://')) {
       // Convert asset://symbols/food/apple.png to assets/symbols/food/apple.png
       final assetPath = uri.replaceFirst('asset://', 'assets/');
-      return Image.asset(
-        assetPath,
-        fit: BoxFit.contain,
-        errorBuilder: (context, error, stackTrace) => _buildPlaceholder(),
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.asset(
+          assetPath,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          errorBuilder: (context, error, stackTrace) => _buildPlaceholder(),
+        ),
       );
     } else if (uri.startsWith('file://')) {
       // Convert file://images/abc.jpg to actual file path

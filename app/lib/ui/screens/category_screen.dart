@@ -48,24 +48,25 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   }
 
   Future<void> _onSpeak() async {
-    final settings = await ref.read(appSettingsProvider.future);
+    final settingsRepo = ref.read(settingsRepositoryProvider);
+    final settings = await settingsRepo.get();
     final audioService = ref.read(audioServiceProvider);
     
-    // Build sequence: base phrase audio + all card audio URIs
+    // Build sequence: card audio URIs + base phrase audio (Azerbaijani word order)
     final baseAudioUri = _selectedBasePhrase == 0 
         ? settings.basePhrase1AudioUri 
         : settings.basePhrase2AudioUri;
     
-    final sequence = [baseAudioUri, ..._phraseAudioUris];
+    final sequence = [..._phraseAudioUris, baseAudioUri];
     
     // Play the sequence
     await audioService.playSequence(sequence);
     
-    // Also show text feedback
+    // Also show text feedback (cards first, then base phrase)
     final basePhrase = _selectedBasePhrase == 0 
         ? settings.basePhrase1Text 
         : settings.basePhrase2Text;
-    final fullPhrase = [basePhrase, ..._phraseTokens].join(' ');
+    final fullPhrase = [..._phraseTokens, basePhrase].join(' ');
     
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -93,6 +94,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   @override
   Widget build(BuildContext context) {
     final cardsAsync = ref.watch(categoryCardsProvider(widget.categoryId));
+    final settingsAsync = ref.watch(appSettingsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -119,7 +121,11 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: cardsAsync.when(
-                data: (cards) => _buildCardGrid(cards),
+                data: (cards) => settingsAsync.when(
+                  data: (settings) => _buildCardGrid(cards, settings.gridSize, settings.showLabels),
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (error, stack) => Center(child: Text('Xəta: $error')),
+                ),
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, stack) => Center(
                   child: Text('Xəta: $error'),
@@ -132,7 +138,10 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     );
   }
 
-  Widget _buildCardGrid(List<AacCard> cards) {
+  Widget _buildCardGrid(List<AacCard> cards, int gridSize, bool showLabels) {
+    // Clamp gridSize to valid range (2-6) for safety
+    final safeGridSize = gridSize.clamp(2, 6);
+    
     if (cards.isEmpty) {
       return Center(
         child: Column(
@@ -152,11 +161,11 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     }
 
     return GridView.builder(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 0.85,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: safeGridSize,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 0.8,
       ),
       itemCount: cards.length,
       itemBuilder: (context, index) {
@@ -164,6 +173,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         return CardTile(
           card: card,
           onTap: () => _onCardTap(card),
+          showLabel: showLabels,
         );
       },
     );

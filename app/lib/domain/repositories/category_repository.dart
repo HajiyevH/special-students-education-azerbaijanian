@@ -28,4 +28,7 @@ abstract class CategoryRepository {
 
   /// Watch all visible categories for changes
   Stream<List<Category>> watchVisible();
+
+  /// Watch all categories (including hidden) for changes
+  Stream<List<Category>> watchAll();
 }

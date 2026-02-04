@@ -35,4 +35,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
 
   @override
   Stream<List<domain.Category>> watchVisible() => _dao.watchVisible();
+
+  @override
+  Stream<List<domain.Category>> watchAll() => _dao.watchAll();
 }

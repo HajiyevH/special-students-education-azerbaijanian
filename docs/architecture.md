@@ -1,46 +1,491 @@
----
-name: Agent Task
-about: A small, well-scoped task for Copilot/agents to implement in one PR.
-title: "[AGENT][skill_name] <short task title>"
-labels: ["agent"]
-assignees: []
----
+# Architecture Document — Autism AAC Education App
 
-## Goal
-(1–2 sentences. What should be true after this merges?)
+This document defines the engineering contract for the MVP. All agents must follow this structure.
 
-## Primary Skill
-Pick ONE:
-- spec_reader
-- flutter_architect
-- data_modeler
-- aac_audio_engineer
-- flutter_ui_builder
-- flutter_repo_implementer
-- offline_storage_engineer
-- test_writer
+## 1. Architecture Overview
 
-## Context
-- Follow: docs/SPEC.md, docs/ARCHITECTURE.md, .github/copilot-instructions.md
-- MVP is offline-only.
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        UI Layer                              │
+│   (Screens, Widgets, Riverpod Providers/Controllers)         │
+├─────────────────────────────────────────────────────────────┤
+│                      Domain Layer                            │
+│   (Entities, Use Cases, Repository Interfaces)               │
+├─────────────────────────────────────────────────────────────┤
+│                       Data Layer                             │
+│   (Drift DB, Repository Implementations, DTOs)               │
+├─────────────────────────────────────────────────────────────┤
+│                     Services Layer                           │
+│   (AudioService, FileService, BackupService)                 │
+├─────────────────────────────────────────────────────────────┤
+│                    Platform / OS                             │
+│   (File System, Audio Hardware, Camera)                      │
+└─────────────────────────────────────────────────────────────┘
+```
 
-## Constraints
-- No backend/auth/analytics.
-- No new dependencies unless justified.
-- Keep PR small.
+### Layer Rules
+| Layer | Can Depend On | Cannot Depend On |
+|-------|---------------|------------------|
+| UI | Domain, Services (via providers) | Data (directly) |
+| Domain | Nothing (pure Dart) | UI, Data, Services |
+| Data | Domain (implements interfaces) | UI |
+| Services | Domain (entities) | UI, Data |
 
-## Deliverables
-- [ ] Code changes
-- [ ] Tests (where applicable)
-- [ ] Docs updates (if behavior changed)
+## 2. Project Structure
 
-## Acceptance Criteria
-- [ ] List concrete checks (compile/test steps + behavior)
-- [ ] Edge cases handled (missing audio, empty DB, etc.)
+```
+app/
+├── lib/
+│   ├── main.dart                 # Entry point
+│   ├── app.dart                  # MaterialApp setup
+│   │
+│   ├── domain/                   # Pure Dart, no Flutter imports
+│   │   ├── entities/
+│   │   │   ├── category.dart
+│   │   │   ├── card.dart
+│   │   │   ├── app_settings.dart
+│   │   │   └── phrase_token.dart
+│   │   ├── repositories/         # Abstract interfaces
+│   │   │   ├── category_repository.dart
+│   │   │   ├── card_repository.dart
+│   │   │   └── settings_repository.dart
+│   │   └── usecases/
+│   │       ├── get_categories.dart
+│   │       ├── get_cards_by_category.dart
+│   │       ├── play_card_audio.dart
+│   │       ├── speak_phrase.dart
+│   │       ├── add_or_update_card.dart
+│   │       ├── export_backup.dart
+│   │       └── import_backup.dart
+│   │
+│   ├── data/                     # Drift DB + implementations
+│   │   ├── database/
+│   │   │   ├── app_database.dart
+│   │   │   ├── tables/
+│   │   │   │   ├── categories_table.dart
+│   │   │   │   ├── cards_table.dart
+│   │   │   │   └── settings_table.dart
+│   │   │   └── daos/
+│   │   │       ├── category_dao.dart
+│   │   │       ├── card_dao.dart
+│   │   │       └── settings_dao.dart
+│   │   ├── repositories/         # Concrete implementations
+│   │   │   ├── category_repository_impl.dart
+│   │   │   ├── card_repository_impl.dart
+│   │   │   └── settings_repository_impl.dart
+│   │   ├── seed/
+│   │   │   └── seed_importer.dart
+│   │   └── models/               # DTOs for JSON serialization
+│   │       ├── category_dto.dart
+│   │       └── card_dto.dart
+│   │
+│   ├── services/
+│   │   ├── audio_service.dart    # play(), playSequence(), record()
+│   │   ├── file_service.dart     # saveImage(), saveAudio(), getPath()
+│   │   └── backup_service.dart   # exportZip(), importZip()
+│   │
+│   └── ui/
+│       ├── providers/            # Riverpod providers
+│       │   ├── category_providers.dart
+│       │   ├── card_providers.dart
+│       │   ├── settings_providers.dart
+│       │   ├── phrase_providers.dart
+│       │   └── audio_providers.dart
+│       ├── screens/
+│       │   ├── splash_screen.dart
+│       │   ├── home_screen.dart
+│       │   ├── category_screen.dart
+│       │   ├── admin/
+│       │   │   ├── admin_dashboard.dart
+│       │   │   ├── category_list_screen.dart
+│       │   │   ├── card_list_screen.dart
+│       │   │   ├── card_editor_screen.dart
+│       │   │   ├── backup_restore_screen.dart
+│       │   │   └── settings_screen.dart
+│       │   └── widgets/          # Shared widgets
+│       │       ├── card_tile.dart
+│       │       ├── category_tile.dart
+│       │       ├── sentence_bar.dart
+│       │       └── audio_recorder.dart
+│       └── theme/
+│           └── app_theme.dart    # Colors, typography, calm UI
+│
+├── test/
+│   ├── domain/
+│   ├── data/
+│   ├── services/
+│   └── ui/
+│
+├── pubspec.yaml
+└── analysis_options.yaml
+```
 
-## How to Test
-Commands:
-- `cd app`
-- `flutter pub get`
-- `flutter test`
-- (any additional steps)
+## 3. Technology Stack
+
+### Dependencies (pubspec.yaml)
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # State Management
+  flutter_riverpod: ^2.4.0
+  riverpod_annotation: ^2.3.0
+  
+  # Database
+  drift: ^2.14.0
+  sqlite3_flutter_libs: ^0.5.0
+  path_provider: ^2.1.0
+  path: ^1.8.0
+  
+  # Audio
+  just_audio: ^0.9.36           # Playback
+  record: ^5.0.4                # Recording
+  
+  # File/Media
+  image_picker: ^1.0.4          # Gallery/camera
+  archive: ^3.4.0               # Zip for backup
+  share_plus: ^7.2.0            # Share backup file
+  file_picker: ^6.1.0           # Import backup
+  
+  # Utilities
+  uuid: ^4.2.0
+  intl: ^0.18.0                 # Date formatting
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  drift_dev: ^2.14.0
+  build_runner: ^2.4.0
+  riverpod_generator: ^2.3.0
+  mocktail: ^1.0.0
+  flutter_lints: ^3.0.0
+```
+
+### Why These Choices
+| Package | Justification |
+|---------|--------------|
+| Drift | Type-safe SQL, migrations, offline-first |
+| Riverpod | Compile-safe DI, testable, no context needed |
+| just_audio | Reliable playback, playlist support |
+| record | Simple recording API, cross-platform |
+| archive | Pure Dart zip, no native dependencies |
+
+## 4. Database Schema (Drift)
+
+### Categories Table
+```dart
+class Categories extends Table {
+  TextColumn get id => text()();           // UUID
+  TextColumn get nameAz => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  BoolColumn get isHidden => boolean().withDefault(const Constant(false))();
+  TextColumn get createdAt => text()();    // ISO 8601
+  TextColumn get updatedAt => text()();
+  
+  @override
+  Set<Column> get primaryKey => {id};
+}
+```
+
+### Cards Table
+```dart
+class Cards extends Table {
+  TextColumn get id => text()();
+  TextColumn get categoryId => text().references(Categories, #id)();
+  TextColumn get labelAz => text()();
+  TextColumn get imageUri => text().nullable()();
+  TextColumn get audioUri => text().nullable()();
+  BoolColumn get isHidden => boolean().withDefault(const Constant(false))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  TextColumn get createdAt => text()();
+  TextColumn get updatedAt => text()();
+  
+  @override
+  Set<Column> get primaryKey => {id};
+}
+```
+
+### AppSettings Table
+```dart
+class AppSettingsTable extends Table {
+  IntColumn get id => integer().autoIncrement()();  // Always 1 row
+  IntColumn get gridSize => integer().withDefault(const Constant(12))();
+  BoolColumn get animationsEnabled => boolean().withDefault(const Constant(true))();
+  TextColumn get languageMode => text().withDefault(const Constant('az'))();
+  TextColumn get basePhrase1Text => text().withDefault(const Constant('İstəyirəm'))();
+  TextColumn get basePhrase1AudioUri => text()();
+  TextColumn get basePhrase2Text => text().withDefault(const Constant('Mənə kömək et'))();
+  TextColumn get basePhrase2AudioUri => text()();
+}
+```
+
+### Migration Strategy
+- Version 1: Initial schema (MVP)
+- Future versions: Use Drift's `MigrationStrategy` with `onUpgrade`
+- Never delete user data without explicit backup warning
+
+## 5. Service Contracts
+
+### AudioService
+```dart
+abstract class AudioService {
+  /// Play a single audio file
+  /// Returns immediately, audio plays async
+  /// If uri is null/empty, does nothing (no crash)
+  Future<void> play(String? uri);
+  
+  /// Play multiple audio files sequentially
+  /// Skips any null/empty URIs in the list
+  Future<void> playSequence(List<String?> uris);
+  
+  /// Stop any currently playing audio
+  Future<void> stop();
+  
+  /// Start recording to the given path
+  Future<void> startRecording(String path);
+  
+  /// Stop recording and return the final path
+  Future<String?> stopRecording();
+  
+  /// Check if currently recording
+  bool get isRecording;
+}
+```
+
+### FileService
+```dart
+abstract class FileService {
+  /// Get app documents directory path
+  Future<String> getAppDirectory();
+  
+  /// Save image for a card, returns final URI
+  /// Overwrites if exists
+  Future<String> saveImage(String cardId, File sourceFile);
+  
+  /// Save audio for a card, returns final URI
+  /// Overwrites if exists
+  Future<String> saveAudio(String cardId, File sourceFile);
+  
+  /// Delete media files for a card
+  Future<void> deleteCardMedia(String cardId);
+  
+  /// Check if file exists
+  Future<bool> fileExists(String uri);
+  
+  /// Resolve asset:// or file:// URI to actual path
+  String resolvePath(String uri);
+}
+```
+
+### BackupService
+```dart
+abstract class BackupService {
+  /// Export full app state to zip file
+  /// Returns path to created zip
+  Future<String> exportBackup();
+  
+  /// Import backup from zip file
+  /// Validates structure first
+  /// Applies atomically (all or nothing)
+  Future<void> importBackup(String zipPath);
+  
+  /// Validate zip structure without importing
+  Future<bool> validateBackup(String zipPath);
+}
+```
+
+## 6. Riverpod Provider Structure
+
+```dart
+// Database provider (singleton)
+@Riverpod(keepAlive: true)
+AppDatabase appDatabase(AppDatabaseRef ref) => AppDatabase();
+
+// Repository providers
+@riverpod
+CategoryRepository categoryRepository(CategoryRepositoryRef ref) =>
+    CategoryRepositoryImpl(ref.watch(appDatabaseProvider));
+
+@riverpod
+CardRepository cardRepository(CardRepositoryRef ref) =>
+    CardRepositoryImpl(ref.watch(appDatabaseProvider));
+
+// Service providers
+@Riverpod(keepAlive: true)
+AudioService audioService(AudioServiceRef ref) => AudioServiceImpl();
+
+@Riverpod(keepAlive: true)
+FileService fileService(FileServiceRef ref) => FileServiceImpl();
+
+// State providers
+@riverpod
+class CategoriesNotifier extends _$CategoriesNotifier {
+  @override
+  Future<List<Category>> build() async {
+    return ref.watch(categoryRepositoryProvider).getVisible();
+  }
+}
+
+@riverpod
+class PhraseNotifier extends _$PhraseNotifier {
+  @override
+  PhraseState build() => PhraseState.empty();
+  
+  void setBasePhrase(PhraseToken token) { ... }
+  void addToken(PhraseToken token) { ... }
+  void removeLastToken() { ... }
+  void clear() { ... }
+}
+```
+
+## 7. Media Storage Rules
+
+### Directory Structure
+```
+{appDocumentsDir}/
+├── images/
+│   ├── {cardId1}.jpg
+│   ├── {cardId2}.jpg
+│   └── ...
+├── audio/
+│   ├── {cardId1}.m4a
+│   ├── {cardId2}.m4a
+│   └── ...
+└── backups/           # Temporary, for export staging
+```
+
+### URI Conventions
+| Type | Format | Example |
+|------|--------|---------|
+| Bundled asset | `asset://symbols/{name}.png` | `asset://symbols/apple.png` |
+| User image | `file://images/{cardId}.jpg` | `file://images/abc-123.jpg` |
+| User audio | `file://audio/{cardId}.m4a` | `file://audio/abc-123.m4a` |
+| Bundled audio | `asset://audio/{name}.m4a` | `asset://audio/isteyirem.m4a` |
+
+### Resolution Logic
+```dart
+String resolvePath(String uri) {
+  if (uri.startsWith('asset://')) {
+    return 'assets/${uri.substring(8)}';  // For AssetBundle
+  } else if (uri.startsWith('file://')) {
+    return '${appDir}/${uri.substring(7)}';
+  }
+  return uri;  // Assume absolute path
+}
+```
+
+## 8. Error Handling Strategy
+
+### Principle: Never Crash, Always Inform
+```dart
+// BAD
+final audio = File(path).readAsBytes(); // Throws if missing
+
+// GOOD
+if (await fileService.fileExists(uri)) {
+  await audioService.play(uri);
+} else {
+  showMessage('Səs yoxdur');  // Non-blocking snackbar
+}
+```
+
+### Error Messages (Azerbaijani)
+| Scenario | Message |
+|----------|---------|
+| Missing audio | "Səs yoxdur" |
+| Missing image | "Şəkil tapılmadı" |
+| Invalid file | "Fayl tapılmadı" |
+| Backup failed | "Ehtiyat nüsxəsi uğursuz oldu" |
+| Import failed | "İdxal uğursuz oldu" |
+| Empty category | "Bu kateqoriyada kart yoxdur" |
+
+### Logging (Debug only)
+- Use `debugPrint` for development
+- No analytics/crash reporting in MVP
+- Consider adding optional crash reporting in Phase 2
+
+## 9. Testing Strategy
+
+### Unit Tests (domain/, data/, services/)
+```dart
+// Example: CardRepository test
+test('getByCategory returns only visible cards', () async {
+  final repo = CardRepositoryImpl(testDb);
+  await repo.insert(visibleCard);
+  await repo.insert(hiddenCard);
+  
+  final result = await repo.getByCategory(categoryId, visibleOnly: true);
+  
+  expect(result, [visibleCard]);
+});
+```
+
+### Widget Tests (ui/)
+```dart
+// Example: CardTile test
+testWidgets('CardTile plays audio on tap', (tester) async {
+  final mockAudio = MockAudioService();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [audioServiceProvider.overrideWithValue(mockAudio)],
+      child: CardTile(card: testCard),
+    ),
+  );
+  
+  await tester.tap(find.byType(CardTile));
+  verify(() => mockAudio.play(testCard.audioUri)).called(1);
+});
+```
+
+### Integration Tests
+- Full startup flow with seed import
+- Backup export → fresh install → import → verify state
+
+## 10. Build & CI
+
+### Commands
+```bash
+# Get dependencies
+flutter pub get
+
+# Generate Drift code
+dart run build_runner build --delete-conflicting-outputs
+
+# Run tests
+flutter test
+
+# Build APK
+flutter build apk --release
+
+# Build iOS
+flutter build ios --release
+```
+
+### CI Pipeline (GitHub Actions)
+```yaml
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+      - run: flutter pub get
+      - run: dart run build_runner build
+      - run: flutter test
+      - run: flutter analyze
+```
+
+## 11. Security & Privacy
+
+### MVP Guarantees
+- No network calls
+- No data leaves device
+- No analytics/tracking
+- No account required
+- All storage local to app sandbox
+
+### Future Considerations (Not MVP)
+- Encrypt backup files (optional)
+- PIN protection for Admin Mode
+- Audit log for content changes

@@ -112,6 +112,12 @@ final appInitializerProvider = FutureProvider<bool>((ref) async {
 // Data Providers
 // ============================================================================
 
+/// Watch all categories (visible and hidden)
+final allCategoriesProvider = StreamProvider<List<domain.Category>>((ref) {
+  final repo = ref.watch(categoryRepositoryProvider);
+  return repo.watchAll();
+});
+
 /// Watch all visible categories
 final visibleCategoriesProvider = StreamProvider<List<domain.Category>>((ref) {
   final repo = ref.watch(categoryRepositoryProvider);
@@ -124,10 +130,10 @@ final categoryCardsProvider = StreamProvider.family<List<AacCard>, String>((ref,
   return repo.watchByCategory(categoryId, visibleOnly: true);
 });
 
-/// Get current app settings
-final appSettingsProvider = FutureProvider<AppSettings>((ref) async {
+/// Watch current app settings (real-time updates)
+final appSettingsProvider = StreamProvider<AppSettings>((ref) {
   final repo = ref.watch(settingsRepositoryProvider);
-  return repo.get();
+  return repo.watch();
 });
 
 // ============================================================================

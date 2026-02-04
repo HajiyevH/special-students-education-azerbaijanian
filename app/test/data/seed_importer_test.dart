@@ -7,8 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// Mock AssetBundle that returns predefined JSON
 class MockAssetBundle extends CachingAssetBundle {
   final Map<String, String> _assets;
+  final Set<String> _validAssetPaths;
 
-  MockAssetBundle(this._assets);
+  MockAssetBundle(this._assets, {Set<String>? validAssetPaths}) 
+    : _validAssetPaths = validAssetPaths ?? {};
 
   @override
   Future<String> loadString(String key, {bool cache = true}) async {
@@ -19,8 +21,11 @@ class MockAssetBundle extends CachingAssetBundle {
   }
 
   @override
-  Future<ByteData> load(String key) {
-    throw UnimplementedError();
+  Future<ByteData> load(String key) async {
+    if (_validAssetPaths.contains(key)) {
+      return ByteData(0);
+    }
+    throw Exception('Asset not found: $key');
   }
 }
 
@@ -81,10 +86,17 @@ void main() {
   setUp(() {
     database = AppDatabase.forTesting(NativeDatabase.memory());
     
-    final mockBundle = MockAssetBundle({
-      SeedImporter.defaultSeedPath: testSeedJson,
-      'custom/path/seed.json': testSeedJson,
-    });
+    final mockBundle = MockAssetBundle(
+      {
+        SeedImporter.defaultSeedPath: testSeedJson,
+        'custom/path/seed.json': testSeedJson,
+      },
+      validAssetPaths: {
+        'assets/symbols/test.png',
+        'assets/symbols/test2.png',
+        'assets/audio/test.m4a',
+      },
+    );
     
     importer = SeedImporter(
       database: database,

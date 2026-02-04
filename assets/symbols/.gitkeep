@@ -1,0 +1,15 @@
+# Placeholder directory for symbol images
+# This directory will contain AAC symbols from ARASAAC or OpenSymbols
+
+# Structure:
+# symbols/
+#   core/       - Core vocabulary (yes, no, more, etc.)
+#   food/       - Food items
+#   drinks/     - Drink items
+#   toys/       - Toys and activities
+#   actions/    - Action verbs
+#   feelings/   - Emotions and feelings
+#   people/     - People and relationships
+#   places/     - Locations
+
+# See SYMBOLS_LICENSE.md for attribution requirements

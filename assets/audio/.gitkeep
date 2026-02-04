@@ -1,0 +1,10 @@
+# Placeholder directory for audio files
+# This directory will contain:
+# - Base phrase audio (bundled)
+# - Optional starter vocabulary audio
+
+# Required bundled files:
+# - isteyirem.m4a      ("İstəyirəm" - I want)
+# - mene_komek_et.m4a  ("Mənə kömək et" - Help me)
+
+# User-recorded audio is stored in app documents, not here

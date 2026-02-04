@@ -1,0 +1,42 @@
+# Environment and Secret Files
+.env
+.env.*
+*.key
+*.pem
+*.p12
+secrets/
+credentials/
+config/secrets.yaml
+
+# Azure TTS Keys (if stored locally)
+azure_tts_config.json
+tts_credentials.json
+
+# macOS
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Build outputs
+build/
+dist/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Node modules (if any tooling uses it)
+node_modules/
+
+# Generated audio files (if regenerating)
+# Uncomment if audio files should not be committed
+# assets/audio/*.wav
+# assets/audio/*.mp3

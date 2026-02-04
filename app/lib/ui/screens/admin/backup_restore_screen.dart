@@ -267,21 +267,19 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('İdxal etmək istəyirsiniz?'),
+        title: const Text('Təsdiq'),
         content: const Text(
-          'Bu əməliyyat mövcud bütün məlumatları silərək idxal edilən məlumatlarla '
-          'əvəz edəcək. Bu əməliyyatı geri almaq mümkün deyil.\n\n'
-          'Davam etmək istəyirsiniz?',
+          'Bütün mövcud məlumatlar əvəz olunacaq. Davam etmək istəyirsiniz?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Ləğv et'),
+            child: const Text('Xeyr'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('İdxal et'),
+            child: const Text('Bəli'),
           ),
         ],
       ),
