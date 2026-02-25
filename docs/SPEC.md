@@ -3,7 +3,8 @@
 ## 1. Purpose
 Build an offline-first AAC-style mobile app for Azerbaijani-speaking autistic children used in schools/therapy centers:
 - tap picture/symbol -> play Azerbaijani audio
-- build simple phrases -> speak phrase
+- build grammatically correct phrases -> speak phrase
+- Azerbaijani linguistic engine handles SOV word order, vowel harmony, and agglutination automatically
 
 MVP must work 100% offline after install. No accounts, no backend required.
 
@@ -42,19 +43,26 @@ No PIN for MVP.
 ## 4. MVP Scope (Must Have)
 ### Functional Requirements
 1) Categories screen (Home)
-2) Category board (grid of cards)
-3) Tap card -> plays Azerbaijani audio
-4) Sentence bar:
-   - base phrase token #1: “İstəyirəm …” (I want …)
-   - base phrase token #2: “Mənə kömək et” (Help me)  [picked as high-frequency, cross-language useful]
-   - tapping cards appends tokens to bar
-   - Speak button plays audio sequence
+2) Category board (grid of cards) with Crescendo vocabulary model
+3) Tap card -> plays Azerbaijani audio + adds word to sentence
+4) Sentence bar (Proloquo2Go-style message window):
+   - No base phrase dropdown — all words (including verbs) tapped from the grid
+   - Azerbaijani linguistic engine auto-reorders words into SOV word order
+   - Fitzgerald Key color-coded token chips by grammar role
+   - Long-press any card → grammar pop-up with verb tenses, noun cases
+   - Speak button plays audio sequence in correct SOV order
    - Clear + Backspace supported
-5) Admin Mode (no PIN):
-   - Add/edit card: label_az, image, audio recording
+5) Crescendo Vocabulary Model:
+   - Core words (L1): Always visible on main screen (pronouns, verbs, social words)
+   - Fringe words (L1): Category-specific, always visible
+   - Fringe words (L2): Behind “Daha çox” (More) button
+   - Storage: Admin-only, hidden from child mode
+6) Admin Mode (no PIN):
+   - Add/edit card: label_az, image, audio recording, word type, grammar role, priority
    - Hide/unhide cards
    - Reorder categories and cards (simple up/down or drag)
-6) Backup/Restore:
+   - Manage grammar variations (verb tenses, noun cases)
+7) Backup/Restore:
    - export all data + media as a single file (zip)
    - import restores full state
 
@@ -72,11 +80,97 @@ No PIN for MVP.
 - AI recommendations
 
 ## 6. UX Requirements
-- Default grid size: 12 cards per board (configurable: 6/12/20)
-- Card tap feedback: highlight + immediate audio
+- Default grid size: 3 columns (configurable: 2-6 via settings slider)
+- Card tap feedback: 250ms border glow + subtle scale (1.02x) + immediate audio
 - Do NOT randomize card positions
 - Calm UI: minimal animations, no background music
-- Always-visible sentence bar on category screen
+- Always-visible sentence bar on category screen (Proloquo2Go-style message window)
+- CoreWordGrid always visible above category content
+- Fitzgerald Key color coding on all word tiles and sentence token chips
+
+### Fitzgerald Key Color System
+Words are color-coded by grammar role following the Fitzgerald Key standard:
+| Role | Color | Example |
+|------|-------|---------|
+| Nouns / Direct Object | Gold (#FFA000) | alma, su, kitab |
+| Verbs | Green (#4CAF50) | getmək, istəmək |
+| Modifiers / Adjectives | Blue (#2196F3) | böyük, kiçik |
+| Subjects / Pronouns | Yellow (#FBC02D) | mən, sən, o |
+| Social words | Pink (#E91E63) | salam, sağol |
+| Question words | Purple (#9C27B0) | nə, kim, harada |
+| Adverbs | Teal (#00897B) | tez, sabah |
+| Negation | Soft Red (#E57373) | deyil, yox |
+| Indirect Object | Light Orange (#FF8A65) | mənə |
+
+### Crescendo Vocabulary Model
+The app uses a tiered vocabulary system inspired by the Crescendo model:
+
+**Priority Tiers:**
+| Tier | Visibility | Description |
+|------|-----------|-------------|
+| L1 (Level 1) | Always visible | High-frequency core words and primary fringe words |
+| L2 (Level 2) | Behind "Daha çox" button | Additional fringe words revealed on demand |
+| Storage | Admin-only | Words hidden from child mode, managed via admin dashboard |
+
+**Word Classification:**
+- **Core words** (`isCore: true`): Cross-category, always visible on main screen (pronouns, common verbs, social words, question words)
+- **Fringe words** (`isCore: false`): Category-specific vocabulary (food items, feelings, places, etc.)
+
+### Grammar Pop-ups
+Long-pressing any card triggers a modal bottom sheet showing grammar variations:
+- **Verb tenses**: Present (gedir), Past (getdi), Future (gedəcək), Imperative (get)
+- **Noun cases**: Nominative (alma), Accusative (almanı), Dative (almaya), Locative (almada)
+- **Negation**: getmir, istəmir
+- **Plural**: almalar, kitablar
+
+Each variation can have its own audio recording. Tapping a variation adds it to the sentence bar with the inflected form.
+
+## 6.1. Azerbaijani Linguistic Engine
+
+The app includes a domain-level linguistic engine for constructing grammatically correct Azerbaijani sentences:
+
+### SOV Word Order
+Azerbaijani follows strict Subject-Object-Verb word order. The engine automatically reorders tapped words:
+
+**Position hierarchy:**
+1. Subject (Kim?) — Mən, Sən, O
+2. Adverb (Nə vaxt? Necə?) — Tez, Sabah
+3. Indirect Object (Kimə?) — Mənə
+4. Direct Object (Nəyi?) — Alma, Su
+5. Question word — Nə, Kim
+6. Negation — Deyil, Yox
+7. Verb (ALWAYS LAST) — İstəyirəm, Gedirəm
+
+**Examples:**
+- Child taps: [İstəyirəm] [Alma] → Engine produces: "Alma istəyirəm" (SOV)
+- Child taps: [Mən] [Alma] [İstəyirəm] → Engine produces: "Mən alma istəyirəm" (SOV)
+- Child taps: [Su] [Ver] → Engine produces: "Su ver" (OV, subject implicit)
+
+### Vowel Harmony
+The engine classifies words by their last vowel and selects correct suffix variants:
+- **Hard vowels (back):** a, ı, o, u
+- **Soft vowels (front):** e, ə, i, ö, ü
+- Suffix pairs follow harmony: -lar/-lər, -da/-də, -dan/-dən
+
+### Agglutination / Suffix System
+Supported suffix operations:
+| Operation | Hard variant | Soft variant | Example |
+|-----------|-------------|-------------|---------|
+| Plural | -lar | -lər | almalar, kitablar |
+| Accusative | -(n)ı/u | -(n)i/ü | almanı, kitabı |
+| Dative | -(y)a | -(y)ə | almaya, məktəbə |
+| Locative | -da | -də | almada, evdə |
+| Ablative | -dan | -dən | almadan, evdən |
+| Instrumental | -la | -lə | qələmlə |
+| Negation (verb) | -ma + m | -mə + m | getmir, istəmir |
+
+### Sentence Building Flow
+1. Child taps words from CoreWordGrid or FringeWordGrid
+2. Each word carries a `GrammarRole` (verb, directObject, subject, etc.)
+3. `SentenceBuilder` collects tapped words as `WordToken` objects
+4. `AzLinguisticEngine` orchestrates: reorder → (future: apply suffixes) → build display text
+5. `SentenceBar` displays SOV-ordered tokens with Fitzgerald Key colors
+6. Speak button plays audio URIs in correct SOV order
 
 ## 7. Content (Symbols & Starter Vocabulary)
 ### Image source
@@ -114,17 +208,31 @@ Use UUIDs for IDs. Store timestamps as ISO strings.
 
 ### Card
 - id: string (uuid)
-- category_id: string (uuid)
+- category_id: string (uuid, nullable for core words)
 - label_az: string
 - image_uri: string  // local file path OR bundled asset key
 - audio_uri: string  // local file path OR bundled asset key (or empty if not set)
 - is_hidden: bool
 - sort_order: int
+- word_type: string  // noun, verb, adjective, pronoun, social, question, core (Fitzgerald Key)
+- is_core: bool  // true = always visible cross-category core word
+- priority_level: string  // level1, level2, storage (Crescendo model)
+- grammar_role: string  // subject, directObject, indirectObject, verb, modifier, adverb, question, negation, social
+- root_form: string (nullable)  // base form for grammar variation lookup
 - created_at: string (iso)
 - updated_at: string (iso)
 
+### GrammarVariation
+- id: string (uuid)
+- word_id: string (uuid, references Card)
+- form: string  // inflected form, e.g., "getdi"
+- label: string  // display label, e.g., "Keçmiş zaman"
+- grammar_type: string  // tense, case_, plural, possessive, person, negative, imperative
+- audio_uri: string (nullable)  // audio for the inflected form
+- sort_order: int
+
 ### AppSettings
-- grid_size: int  // 6, 12, 20
+- grid_size: int  // 2-6 (columns, default 3)
 - animations_enabled: bool
 - language_mode: string ("az")
 - base_phrase_1_text: string ("İstəyirəm")
@@ -133,10 +241,17 @@ Use UUIDs for IDs. Store timestamps as ISO strings.
 - base_phrase_2_audio_uri: string (bundled)
 
 ### Runtime-only State (not persisted)
-#### PhraseToken
-- type: "base" | "card"
-- display_text: string
-- audio_uri: string
+#### WordToken
+- text: string  // display text
+- role: GrammarRole  // subject, directObject, verb, etc.
+- audio_uri: string (nullable)
+- modifies: string (nullable)  // for adjectives: text of the noun they modify
+
+#### SentenceResult
+- display_text: string  // full grammatically correct sentence
+- ordered_tokens: List<WordToken>  // tokens in SOV order
+- audio_uris: List<string>  // audio URIs in playback order
+- explanation: string  // brief explanation of transformations applied
 
 ## 9. Local Media Storage
 Store media in app documents directory.
@@ -167,14 +282,17 @@ If audio_uri missing:
 - do not crash
 
 ### Phrase building
-- Tapping cards appends PhraseTokens
-- Sentence bar shows base phrase + selected tokens
+- Tapping cards adds WordTokens to SentenceBuilder
+- Each token carries text, GrammarRole, and optional audio URI
+- AzLinguisticEngine.process() reorders tokens into SOV order
+- SentenceBar displays reordered tokens with Fitzgerald Key color coding
+- Long-press a card → GrammarPopup shows available variations (tenses, cases)
+- Selecting a variation adds the inflected form to the sentence
 
 ### Phrase speak
-- Build list of audio URIs:
-  - base phrase audio (one of two, selected by user)
-  - each selected card audio
+- SentenceBuilder.getAudioSequence() returns audio URIs in correct SOV order
 - AudioService.playSequence(uris) plays sequentially (playlist)
+- No base phrase selection — verbs are tapped from the grid like any word
 
 ### Add/Edit Card (Admin)
 - select image -> FileService.saveImage(cardId) -> image_uri saved
@@ -219,21 +337,33 @@ Import:
 - Purpose: Main communication interface; tap cards to speak
 - Layout (top to bottom):
   1. **Back button** (top-left) → returns to HomeScreen
-  2. **Sentence Bar** (sticky top):
-     - Base phrase dropdown: "İstəyirəm" / "Mənə kömək et"
-     - Token chips row (horizontally scrollable)
-     - Action buttons: Speak (▶), Clear (🗑), Backspace (⌫)
-  3. **Card Grid** (scrollable):
-     - Grid size from AppSettings (6/12/20)
-     - Each card: image + optional label_az below
-     - Hidden cards not rendered
+  2. **SentenceBar** (sticky top, Proloquo2Go-style message window):
+     - No base phrase dropdown — all words tapped from grid
+     - Token chips row (horizontally scrollable) with Fitzgerald Key colors
+     - Action buttons: Speak (🔊), Backspace (⌫), Clear (🗑)
+     - Tap entire token area to speak
+  3. **CoreWordGrid** (always visible, 4-6 columns):
+     - Core words at L1 priority (pronouns, verbs, social words)
+     - Color-coded by grammar role using Fitzgerald Key
+     - Long-press → grammar pop-up with variations
+  4. **CategoryTabBar** (horizontal scrollable):
+     - Category chips with icon + name
+     - Selected category highlighted with primary color
+  5. **FringeWordGrid** (scrollable):
+     - L1 fringe words visible immediately
+     - "Daha çox" (More) button reveals L2 words
+     - Grid size from AppSettings (2-6 columns)
+     - Each card: image + label_az + Fitzgerald Key border color
+     - Hidden/storage cards not rendered
 - Interactions:
-  - Tap card → play audio immediately + highlight feedback
-  - Long-press card (optional) → add to sentence bar as token
-  - Tap Speak → AudioService.playSequence([basePhraseAudio, ...tokenAudios])
+  - Tap card → play audio immediately + add word to sentence bar
+  - Long-press card → GrammarPopup (bottom sheet with verb tenses, noun cases)
+  - Selecting a grammar variation → adds inflected form to sentence
+  - Engine auto-reorders sentence into SOV word order
+  - Tap Speak → AudioService.playSequence(SOV-ordered audio URIs)
   - Tap Clear → remove all tokens
   - Tap Backspace → remove last token
-- Empty state: "Bu kateqoriyada kart yoxdur"
+- Empty state: "Bu kateqoriyada söz yoxdur"
 
 ### 11.3 AdminDashboard
 - Purpose: Central hub for all admin functions

@@ -11,9 +11,10 @@ This document defines the engineering contract for the MVP. All agents must foll
 ├─────────────────────────────────────────────────────────────┤
 │                      Domain Layer                            │
 │   (Entities, Use Cases, Repository Interfaces)               │
+│   (Domain Services: AzLinguisticEngine, SentenceBuilder)     │
 ├─────────────────────────────────────────────────────────────┤
 │                       Data Layer                             │
-│   (Drift DB, Repository Implementations, DTOs)               │
+│   (Drift DB v4, Repository Implementations, DTOs)            │
 ├─────────────────────────────────────────────────────────────┤
 │                     Services Layer                           │
 │   (AudioService, FileService, BackupService)                 │
@@ -28,6 +29,7 @@ This document defines the engineering contract for the MVP. All agents must foll
 |-------|---------------|------------------|
 | UI | Domain, Services (via providers) | Data (directly) |
 | Domain | Nothing (pure Dart) | UI, Data, Services |
+| Domain Services | Domain entities only (pure Dart) | UI, Data, Services |
 | Data | Domain (implements interfaces) | UI |
 | Services | Domain (entities) | UI, Data |
 
@@ -42,13 +44,21 @@ app/
 │   ├── domain/                   # Pure Dart, no Flutter imports
 │   │   ├── entities/
 │   │   │   ├── category.dart
-│   │   │   ├── card.dart
+│   │   │   ├── card.dart             # AacCard with wordType, isCore, priorityLevel, grammarRole
 │   │   │   ├── app_settings.dart
-│   │   │   └── phrase_token.dart
+│   │   │   ├── phrase_token.dart
+│   │   │   ├── word_type.dart        # WordType enum + Fitzgerald Key colors
+│   │   │   └── grammar_variation.dart # GrammarVariation, GrammarRole, GrammarType, PriorityLevel
 │   │   ├── repositories/         # Abstract interfaces
 │   │   │   ├── category_repository.dart
 │   │   │   ├── card_repository.dart
 │   │   │   └── settings_repository.dart
+│   │   ├── services/             # Domain-level linguistic services (pure Dart)
+│   │   │   ├── az_vowel_harmony.dart     # Vowel classification, suffix selection
+│   │   │   ├── az_suffix_engine.dart     # Case suffixes, person agreement, plurals, negation
+│   │   │   ├── az_word_reorder.dart      # SOV word order reordering, WordToken
+│   │   │   ├── az_linguistic_engine.dart # Main orchestrator, SentenceResult
+│   │   │   └── sentence_builder.dart     # Manages token list, bridges UI and engine
 │   │   └── usecases/
 │   │       ├── get_categories.dart
 │   │       ├── get_cards_by_category.dart
@@ -58,17 +68,19 @@ app/
 │   │       ├── export_backup.dart
 │   │       └── import_backup.dart
 │   │
-│   ├── data/                     # Drift DB + implementations
+│   ├── data/                     # Drift DB v4 + implementations
 │   │   ├── database/
-│   │   │   ├── app_database.dart
+│   │   │   ├── app_database.dart     # Schema v4, migration strategy
 │   │   │   ├── tables/
 │   │   │   │   ├── categories_table.dart
-│   │   │   │   ├── cards_table.dart
-│   │   │   │   └── settings_table.dart
+│   │   │   │   ├── cards_table.dart           # Extended: wordType, isCore, priorityLevel, grammarRole, rootForm
+│   │   │   │   ├── settings_table.dart
+│   │   │   │   └── grammar_variations_table.dart  # NEW: grammar variations for word forms
 │   │   │   └── daos/
 │   │   │       ├── category_dao.dart
-│   │   │       ├── card_dao.dart
-│   │   │       └── settings_dao.dart
+│   │   │       ├── card_dao.dart              # getCoreWords(), getByCategory() with priority filtering
+│   │   │       ├── settings_dao.dart
+│   │   │       └── grammar_variation_dao.dart  # NEW: CRUD for grammar variations
 │   │   ├── repositories/         # Concrete implementations
 │   │   │   ├── category_repository_impl.dart
 │   │   │   ├── card_repository_impl.dart
@@ -90,7 +102,9 @@ app/
 │       │   ├── card_providers.dart
 │       │   ├── settings_providers.dart
 │       │   ├── phrase_providers.dart
-│       │   └── audio_providers.dart
+│       │   ├── audio_providers.dart
+│       │   ├── vocabulary_providers.dart   # NEW: coreWordsL1, categoryWordsL1/L2, wordVariations, wordSearch
+│       │   └── sentence_provider.dart      # NEW: SentenceNotifier, SentenceState
 │       ├── screens/
 │       │   ├── splash_screen.dart
 │       │   ├── home_screen.dart
@@ -105,13 +119,18 @@ app/
 │       │   └── widgets/          # Shared widgets
 │       │       ├── card_tile.dart
 │       │       ├── category_tile.dart
-│       │       ├── sentence_bar.dart
+│       │       ├── sentence_bar.dart          # UPDATED: Proloquo2Go-style with Fitzgerald Key colors
+│       │       ├── core_word_grid.dart         # NEW: L1 core words grid (4-6 columns)
+│       │       ├── category_tab_bar.dart       # NEW: horizontal category chip bar
+│       │       ├── fringe_word_grid.dart       # NEW: category fringe words with L1/L2 toggle
+│       │       ├── grammar_popup.dart          # NEW: modal bottom sheet for grammar variations
 │       │       └── audio_recorder.dart
 │       └── theme/
 │           └── app_theme.dart    # Colors, typography, calm UI
 │
 ├── test/
 │   ├── domain/
+│   │   └── services/             # Tests for linguistic engine components
 │   ├── data/
 │   ├── services/
 │   └── ui/
@@ -192,14 +211,35 @@ class Categories extends Table {
 ```dart
 class Cards extends Table {
   TextColumn get id => text()();
-  TextColumn get categoryId => text().references(Categories, #id)();
+  TextColumn get categoryId => text().nullable().references(Categories, #id)(); // nullable for core words
   TextColumn get labelAz => text()();
   TextColumn get imageUri => text().nullable()();
   TextColumn get audioUri => text().nullable()();
   BoolColumn get isHidden => boolean().withDefault(const Constant(false))();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  TextColumn get wordType => text().withDefault(const Constant('noun'))();        // Fitzgerald Key
+  BoolColumn get isCore => boolean().withDefault(const Constant(false))();        // Core word flag
+  TextColumn get priorityLevel => text().withDefault(const Constant('level1'))(); // Crescendo tier
+  TextColumn get grammarRole => text().withDefault(const Constant('directObject'))(); // SOV role
+  TextColumn get rootForm => text().nullable()();                                  // For variation lookup
   TextColumn get createdAt => text()();
   TextColumn get updatedAt => text()();
+  
+  @override
+  Set<Column> get primaryKey => {id};
+}
+```
+
+### GrammarVariations Table (NEW)
+```dart
+class GrammarVariations extends Table {
+  TextColumn get id => text()();                                    // UUID
+  TextColumn get wordId => text().references(Cards, #id)();         // Parent card
+  TextColumn get form => text()();                                  // Inflected form, e.g., "getdi"
+  TextColumn get label => text()();                                 // Display label, e.g., "Keçmiş zaman"
+  TextColumn get grammarType => text()();                           // tense, case_, plural, etc.
+  TextColumn get audioUri => text().nullable()();                   // Audio for inflected form
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   
   @override
   Set<Column> get primaryKey => {id};
@@ -221,8 +261,11 @@ class AppSettingsTable extends Table {
 ```
 
 ### Migration Strategy
-- Version 1: Initial schema (MVP)
-- Future versions: Use Drift's `MigrationStrategy` with `onUpgrade`
+- **Version 1**: Initial schema (categories, cards, settings)
+- **Version 2**: Added wordType, isCore columns to Cards
+- **Version 3**: Added priorityLevel, grammarRole, rootForm columns to Cards; made categoryId nullable
+- **Version 4**: Added GrammarVariations table for word form storage
+- Uses Drift's `MigrationStrategy` with `onUpgrade` for incremental migrations
 - Never delete user data without explicit backup warning
 
 ## 5. Service Contracts
@@ -295,6 +338,81 @@ abstract class BackupService {
 }
 ```
 
+## 5.1. Domain Services (Azerbaijani Linguistic Engine)
+
+Domain services are **pure Dart** with no Flutter/framework dependencies. They live in `lib/domain/services/` and handle Azerbaijani language processing.
+
+### AzVowelHarmony
+Classifies words by their last vowel and selects correct suffix variants.
+```dart
+class AzVowelHarmony {
+  VowelClass classifyWord(String word);          // hard or soft
+  String selectSuffix(String word, Map<VowelClass, String> variants);
+  bool needsBufferConsonant(String word);        // word ends in vowel?
+  String getBufferConsonant(SuffixType type);    // 'y' (general) or 'n' (possessive)
+}
+```
+
+### AzSuffixEngine
+Applies morphological transformations using vowel harmony rules.
+```dart
+class AzSuffixEngine {
+  String applyCaseSuffix(String word, CaseType caseType);   // 6 cases
+  String applyPersonSuffix(String verbStem, PersonType person); // 6 persons
+  String makePlural(String word);                            // -lar/-lər
+  String makeNegative(String word);                          // -ma/-mə + voicing
+}
+```
+
+**Supported cases:** nominative, accusative, dative, locative, ablative, instrumental
+**Supported persons:** mən, sən, o, biz, siz, onlar
+
+### AzWordReorder
+Reorders `WordToken` lists into proper SOV order.
+```dart
+class AzWordReorder {
+  List<WordToken> reorder(List<WordToken> tokens);
+}
+
+class WordToken {
+  final String text;
+  final GrammarRole role;      // subject, directObject, verb, etc.
+  final String? audioUri;
+  final String? modifies;      // for adjectives: noun they modify
+}
+```
+
+**Position hierarchy:** Subject → Adverb → Indirect Object → Direct Object → Question → Negation → Verb (always last). Modifiers stay immediately before their target noun.
+
+### AzLinguisticEngine
+Main orchestrator that processes tokens into grammatically correct output.
+```dart
+class AzLinguisticEngine {
+  SentenceResult process(List<WordToken> tokens);
+  String preview(List<WordToken> tokens);
+}
+
+class SentenceResult {
+  final String displayText;          // Full sentence
+  final List<WordToken> orderedTokens; // SOV-ordered tokens
+  final List<String> audioUris;      // Audio in playback order
+  final String explanation;          // Transformations applied
+}
+```
+
+### SentenceBuilder
+Bridges UI taps and the linguistic engine.
+```dart
+class SentenceBuilder {
+  void addWord(WordToken token);
+  void removeLastWord();
+  void clear();
+  SentenceResult build();            // Process through AzLinguisticEngine
+  String preview();                  // Quick preview without full processing
+  List<String> getAudioSequence();   // Audio URIs in SOV order
+}
+```
+
 ## 6. Riverpod Provider Structure
 
 ```dart
@@ -336,6 +454,48 @@ class PhraseNotifier extends _$PhraseNotifier {
   void addToken(PhraseToken token) { ... }
   void removeLastToken() { ... }
   void clear() { ... }
+}
+```
+
+### Vocabulary Providers (NEW)
+```dart
+// vocabulary_providers.dart — Crescendo vocabulary model
+
+@riverpod
+Future<List<AacCard>> coreWordsL1(CoreWordsL1Ref ref);           // Core words at L1 priority
+
+@riverpod
+Future<List<AacCard>> categoryWordsL1(ref, String categoryId);   // Fringe words at L1
+
+@riverpod
+Future<List<AacCard>> categoryWordsL2(ref, String categoryId);   // Fringe words at L2 (behind "More")
+
+@riverpod
+Future<List<GrammarVariation>> wordVariations(ref, String wordId); // Grammar variations for a word
+
+@riverpod
+Future<List<AacCard>> wordSearch(ref, String query);             // Search across all cards
+```
+
+### Sentence Provider (NEW)
+```dart
+// sentence_provider.dart — Manages sentence building state
+
+class SentenceState {
+  final List<WordToken> rawTokens;
+  final SentenceResult? processedResult;
+  final bool isProcessing;
+  String get displayText;
+  bool get isEmpty;
+}
+
+@riverpod
+class SentenceNotifier extends _$SentenceNotifier {
+  void addWord(AacCard card);        // Add word from card tap
+  void addToken(WordToken token);    // Add raw token (e.g., grammar variation)
+  void removeLastWord();             // Backspace
+  void clear();                      // Clear all
+  List<String> getAudioSequence();   // Audio URIs in SOV order
 }
 ```
 
