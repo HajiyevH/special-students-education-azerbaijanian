@@ -19,6 +19,7 @@ class CardTile extends StatefulWidget {
   final VoidCallback? onLongPress;
   final bool isSelected;
   final bool showLabel;
+  final bool hasVariations;
 
   const CardTile({
     super.key,
@@ -27,6 +28,7 @@ class CardTile extends StatefulWidget {
     this.onLongPress,
     this.isSelected = false,
     this.showLabel = true,
+    this.hasVariations = false,
   });
 
   @override
@@ -114,31 +116,44 @@ class _CardTileState extends State<CardTile> with SingleTickerProviderStateMixin
                       ),
                   ],
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(4.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: _buildImage(),
-                      ),
-                      if (widget.showLabel) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          widget.card.labelAz,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: AppTheme.textPrimary,
+                child: Stack(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: _buildImage(),
                           ),
+                          if (widget.showLabel) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              widget.card.labelAz,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (widget.hasVariations)
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: CustomPaint(
+                          size: const Size(16, 16),
+                          painter: _TrianglePainter(color: Colors.grey.shade600),
                         ),
-                      ],
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
               ),
             );
@@ -238,4 +253,29 @@ class _FileImage extends StatelessWidget {
     // This is a simplified version - in production, inject FileService
     return '/'; // Placeholder - the actual implementation uses FileService
   }
+}
+
+/// Paints a small triangle in the top-right corner to indicate grammar variations
+class _TrianglePainter extends CustomPainter {
+  final Color color;
+
+  _TrianglePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    final path = Path()
+      ..moveTo(size.width, 0)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, 0)
+      ..close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_TrianglePainter oldDelegate) => color != oldDelegate.color;
 }

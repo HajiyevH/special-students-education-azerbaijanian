@@ -20,6 +20,25 @@ class AppTheme {
   static const Color cardBorder = Color(0xFFE0E0E0);
   static const Color cardHighlight = Color(0xFFE3F2FD); // Light blue highlight
 
+  // Fitzgerald Key colors for word types (part-of-speech color coding)
+  // WCAG AA compliant - darker shades for better visibility
+  static const Color wordTypeNoun = Color(0xFF9C7C00);      // Dark gold - nouns (was #FFD700)
+  static const Color wordTypeVerb = Color(0xFF2E7D32);      // Dark green - verbs/actions
+  static const Color wordTypeAdjective = Color(0xFF1565C0); // Dark blue - adjectives
+  static const Color wordTypePronoun = Color(0xFF8D6E00);   // Dark amber - pronouns (was #FFB300)
+  static const Color wordTypeSocial = Color(0xFFC2185B);    // Dark pink - social words
+  static const Color wordTypeQuestion = Color(0xFF7B1FA2);  // Dark purple - questions
+  static const Color wordTypeCore = Color(0xFFE65100);      // Burnt orange - core words (was #FF9800)
+
+  // Light backgrounds for word type cards - muted for better contrast
+  static const Color wordTypeNounBg = Color(0xFFF5F0DC);       // Cream/beige (was light yellow)
+  static const Color wordTypeVerbBg = Color(0xFFE8F5E9);       // Light green
+  static const Color wordTypeAdjectiveBg = Color(0xFFE3F2FD);  // Light blue
+  static const Color wordTypePronounBg = Color(0xFFF5F0DC);    // Cream/beige (was light amber)
+  static const Color wordTypeSocialBg = Color(0xFFFCE4EC);     // Light pink
+  static const Color wordTypeQuestionBg = Color(0xFFF3E5F5);   // Light purple
+  static const Color wordTypeCoreBg = Color(0xFFFBE9E7);       // Light peach (was light orange)
+
   // Sentence bar colors
   static const Color sentenceBarBackground = Color(0xFFE8F5E9); // Light green
   static const Color tokenChipBackground = Color(0xFFFFFFFF);

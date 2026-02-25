@@ -6,12 +6,6 @@ import 'app.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Lock orientation to portrait for consistent UX
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
-
   // Set system UI overlay style for calm appearance
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(

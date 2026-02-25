@@ -8,6 +8,14 @@ This repo uses agent-driven development (Copilot). Agents must follow docs/SPEC.
 - Prefer minimal dependencies. If a dependency is required, justify it in the PR description.
 - Do not refactor unrelated files.
 
+## Language Structure: Azerbaijani SOV
+**CRITICAL**: All sentence-building features MUST respect Azerbaijani SOV (Subject-Object-Verb) word order.
+- Correct: "Mən alma **istəyirəm**" (I apple **want**) - Subject + Object + Verb
+- Correct: "Su **ver**" (Water **give**) - Object + Verb (subject implicit)
+- Incorrect: "İstəyirəm alma" (want apple) - Verb before Object breaks Azerbaijani grammar
+- Base phrases must be standalone verbs (İstəyirəm, Ver, Gətir, Aç) that attach AFTER objects
+- Complete phrases like "Mənə kömək et" should NOT be used as sentence builders
+
 ## Required PR Contents
 - Description of what changed
 - How to test (commands)

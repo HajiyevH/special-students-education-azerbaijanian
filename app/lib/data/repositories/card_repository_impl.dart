@@ -19,6 +19,10 @@ class CardRepositoryImpl implements CardRepository {
       _dao.getByCategory(categoryId, visibleOnly: visibleOnly);
 
   @override
+  Future<List<domain.AacCard>> getCoreWords({bool visibleOnly = true}) =>
+      _dao.getCoreWords(visibleOnly: visibleOnly);
+
+  @override
   Future<domain.AacCard?> getById(String id) => _dao.getById(id);
 
   @override
@@ -43,6 +47,10 @@ class CardRepositoryImpl implements CardRepository {
     bool visibleOnly = true,
   }) =>
       _dao.watchByCategory(categoryId, visibleOnly: visibleOnly);
+
+  @override
+  Stream<List<domain.AacCard>> watchCoreWords({bool visibleOnly = true}) =>
+      _dao.watchCoreWords(visibleOnly: visibleOnly);
 
   @override
   Future<void> insertAll(List<domain.AacCard> cards) => _dao.insertAll(cards);

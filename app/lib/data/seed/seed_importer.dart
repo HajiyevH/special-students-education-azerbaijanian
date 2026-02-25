@@ -1,10 +1,13 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/entities/card.dart' as domain;
 import '../../domain/entities/category.dart' as domain;
+import '../../domain/entities/grammar_variation.dart';
+import '../../domain/entities/word_type.dart';
 import '../../services/asset_validator.dart';
 import '../database/app_database.dart';
 
@@ -54,6 +57,8 @@ class SeedImporter {
     
     final categoriesJson = data['categories'] as List<dynamic>;
     final cardsJson = data['cards'] as List<dynamic>;
+    final grammarVariationsJson =
+        data['grammar_variations'] as List<dynamic>? ?? [];
     
     final now = DateTime.now();
     
@@ -88,15 +93,26 @@ class SeedImporter {
       final cardId = map['id'] as String;
       final imageUri = map['image_uri'] as String?;
       final audioUri = map['audio_uri'] as String?;
+      final wordTypeStr = map['word_type'] as String?;
+      final isCore = map['is_core'] as bool? ?? false;
+      final categoryId = map['category_id'] as String?;
+      final priorityLevelStr = map['priority_level'] as String?;
+      final grammarRoleStr = map['grammar_role'] as String?;
+      final rootForm = map['root_form'] as String?;
       
       return domain.AacCard(
         id: cardId,
-        categoryId: map['category_id'] as String,
+        categoryId: categoryId,
         labelAz: map['label_az'] as String,
         imageUri: imageUri?.isEmpty ?? true ? null : imageUri,
         audioUri: audioUri?.isEmpty ?? true ? null : audioUri,
         isHidden: map['is_hidden'] as bool,
         sortOrder: map['sort_order'] as int,
+        wordType: WordTypeColors.fromString(wordTypeStr),
+        isCore: isCore,
+        priorityLevel: PriorityLevelParser.fromString(priorityLevelStr),
+        grammarRole: GrammarRoleParser.fromString(grammarRoleStr),
+        rootForm: rootForm,
         createdAt: now,
         updatedAt: now,
       );
@@ -116,9 +132,39 @@ class SeedImporter {
     })
     .toList();
 
+    // Parse grammar variations
+    final insertedCardIds = cards.map((c) => c.id).toSet();
+    final grammarVariationCompanions = grammarVariationsJson
+        .map((gv) {
+          final map = gv as Map<String, dynamic>;
+          return map;
+        })
+        .where((map) => insertedCardIds.contains(map['word_id'] as String))
+        .map((map) {
+          return GrammarVariationsCompanion(
+            id: Value(map['id'] as String),
+            wordId: Value(map['word_id'] as String),
+            form: Value(map['form'] as String),
+            label: Value(map['label'] as String),
+            grammarType: Value(map['grammar_type'] as String),
+            audioUri: Value(map['audio_uri'] as String?),
+            sortOrder: Value(map['sort_order'] as int? ?? 0),
+          );
+        })
+        .toList();
+
     // Insert into database (categories first due to foreign key)
     await _database.categoryDao.insertAll(categories);
     await _database.cardDao.insertAll(cards);
+
+    // Insert grammar variations (after cards due to foreign key)
+    if (grammarVariationCompanions.isNotEmpty) {
+      await _database.grammarVariationDao
+          .insertVariations(grammarVariationCompanions);
+      debugPrint(
+        '[SeedImporter] Imported ${grammarVariationCompanions.length} grammar variation(s)',
+      );
+    }
     
     if (invalidAssets.isNotEmpty) {
       final filteredCount = cardsJson.length - cards.length;

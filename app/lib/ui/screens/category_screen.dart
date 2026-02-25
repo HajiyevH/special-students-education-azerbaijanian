@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/card.dart';
 import '../providers/app_providers.dart';
+import '../providers/sentence_provider.dart';
+import '../utils/responsive_utils.dart';
 import 'widgets/card_tile.dart';
 import 'widgets/sentence_bar.dart';
 
@@ -22,22 +24,16 @@ class CategoryScreen extends ConsumerStatefulWidget {
 }
 
 class _CategoryScreenState extends ConsumerState<CategoryScreen> {
-  final List<String> _phraseTokens = [];
-  final List<String?> _phraseAudioUris = [];
-  int _selectedBasePhrase = 0; // 0 = İstəyirəm, 1 = Mənə kömək et
-
   void _onCardTap(AacCard card) {
     // Play card audio if available
     final audioService = ref.read(audioServiceProvider);
     if (card.hasAudio) {
       audioService.play(card.audioUri);
     }
-    
-    setState(() {
-      _phraseTokens.add(card.labelAz);
-      _phraseAudioUris.add(card.audioUri);
-    });
-    
+
+    // Add word to sentence via provider
+    ref.read(sentenceNotifierProvider.notifier).addWord(card);
+
     // Show feedback
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -48,47 +44,28 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   }
 
   Future<void> _onSpeak() async {
-    final settingsRepo = ref.read(settingsRepositoryProvider);
-    final settings = await settingsRepo.get();
     final audioService = ref.read(audioServiceProvider);
-    
-    // Build sequence: card audio URIs + base phrase audio (Azerbaijani word order)
-    final baseAudioUri = _selectedBasePhrase == 0 
-        ? settings.basePhrase1AudioUri 
-        : settings.basePhrase2AudioUri;
-    
-    final sequence = [..._phraseAudioUris, baseAudioUri];
-    
-    // Play the sequence
-    await audioService.playSequence(sequence);
-    
-    // Also show text feedback (cards first, then base phrase)
-    final basePhrase = _selectedBasePhrase == 0 
-        ? settings.basePhrase1Text 
-        : settings.basePhrase2Text;
-    final fullPhrase = [..._phraseTokens, basePhrase].join(' ');
-    
-    if (mounted) {
+    final notifier = ref.read(sentenceNotifierProvider.notifier);
+
+    final audioSequence = notifier.getAudioSequence();
+    if (audioSequence.isNotEmpty) {
+      await audioService.playSequence(audioSequence);
+    }
+
+    final state = ref.read(sentenceNotifierProvider);
+    if (mounted && state.displayText.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Danışır: $fullPhrase')),
+        SnackBar(content: Text('Danışır: ${state.displayText}')),
       );
     }
   }
 
   void _onClear() {
-    setState(() {
-      _phraseTokens.clear();
-      _phraseAudioUris.clear();
-    });
+    ref.read(sentenceNotifierProvider.notifier).clear();
   }
 
   void _onBackspace() {
-    if (_phraseTokens.isNotEmpty) {
-      setState(() {
-        _phraseTokens.removeLast();
-        _phraseAudioUris.removeLast();
-      });
-    }
+    ref.read(sentenceNotifierProvider.notifier).removeLastWord();
   }
 
   @override
@@ -103,32 +80,37 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       body: Column(
         children: [
           // Sentence bar
-          SentenceBar(
-            selectedBasePhrase: _selectedBasePhrase,
-            tokens: _phraseTokens,
-            onBasePhraseChanged: (index) {
-              setState(() {
-                _selectedBasePhrase = index;
-              });
-            },
-            onSpeak: _onSpeak,
-            onClear: _onClear,
-            onBackspace: _onBackspace,
+          Container(
+            constraints: BoxConstraints(
+              maxWidth: ResponsiveUtils.getSentenceBarMaxWidth(context) ?? double.infinity,
+            ),
+            child: SentenceBar(
+              onSpeak: _onSpeak,
+              onClear: _onClear,
+              onBackspace: _onBackspace,
+            ),
           ),
           
           // Card grid
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: cardsAsync.when(
-                data: (cards) => settingsAsync.when(
-                  data: (settings) => _buildCardGrid(cards, settings.gridSize, settings.showLabels),
-                  loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (error, stack) => Center(child: Text('Xəta: $error')),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: ResponsiveUtils.getSentenceBarMaxWidth(context) ?? double.infinity,
                 ),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, stack) => Center(
-                  child: Text('Xəta: $error'),
+                child: Padding(
+                  padding: ResponsiveUtils.getScreenPadding(context),
+                  child: cardsAsync.when(
+                    data: (cards) => settingsAsync.when(
+                      data: (settings) => _buildCardGrid(cards, settings.gridSize, settings.showLabels),
+                      loading: () => const Center(child: CircularProgressIndicator()),
+                      error: (error, stack) => Center(child: Text('Xəta: $error')),
+                    ),
+                    loading: () => const Center(child: CircularProgressIndicator()),
+                    error: (error, stack) => Center(
+                      child: Text('Xəta: $error'),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -139,8 +121,8 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   }
 
   Widget _buildCardGrid(List<AacCard> cards, int gridSize, bool showLabels) {
-    // Clamp gridSize to valid range (2-6) for safety
-    final safeGridSize = gridSize.clamp(2, 6);
+    // Get responsive column count based on screen size and user setting
+    final responsiveColumns = ResponsiveUtils.getCardGridColumns(context, gridSize);
     
     if (cards.isEmpty) {
       return Center(
@@ -162,7 +144,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
 
     return GridView.builder(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: safeGridSize,
+        crossAxisCount: responsiveColumns,
         crossAxisSpacing: 8,
         mainAxisSpacing: 8,
         childAspectRatio: 0.8,

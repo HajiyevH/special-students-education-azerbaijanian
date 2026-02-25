@@ -130,6 +130,12 @@ final categoryCardsProvider = StreamProvider.family<List<AacCard>, String>((ref,
   return repo.watchByCategory(categoryId, visibleOnly: true);
 });
 
+/// Watch core words (always visible, cross-category vocabulary)
+final coreWordsProvider = StreamProvider<List<AacCard>>((ref) {
+  final repo = ref.watch(cardRepositoryProvider);
+  return repo.watchCoreWords(visibleOnly: true);
+});
+
 /// Watch current app settings (real-time updates)
 final appSettingsProvider = StreamProvider<AppSettings>((ref) {
   final repo = ref.watch(settingsRepositoryProvider);

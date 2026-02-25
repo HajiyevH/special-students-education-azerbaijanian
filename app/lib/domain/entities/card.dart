@@ -1,25 +1,38 @@
+import 'grammar_variation.dart';
+import 'word_type.dart';
+
 /// Card entity representing an AAC communication card
 class AacCard {
   final String id;
-  final String categoryId;
+  final String? categoryId;
   final String labelAz;
   final String? imageUri;
   final String? audioUri;
   final bool isHidden;
   final int sortOrder;
+  final WordType wordType;
+  final bool isCore;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final PriorityLevel priorityLevel;
+  final GrammarRole grammarRole;
+  final String? rootForm;
 
   const AacCard({
     required this.id,
-    required this.categoryId,
+    this.categoryId,
     required this.labelAz,
     this.imageUri,
     this.audioUri,
     required this.isHidden,
     required this.sortOrder,
+    this.wordType = WordType.noun,
+    this.isCore = false,
     required this.createdAt,
     required this.updatedAt,
+    this.priorityLevel = PriorityLevel.level1,
+    this.grammarRole = GrammarRole.directObject,
+    this.rootForm,
   });
 
   /// Check if this card has audio available
@@ -36,8 +49,13 @@ class AacCard {
     String? audioUri,
     bool? isHidden,
     int? sortOrder,
+    WordType? wordType,
+    bool? isCore,
     DateTime? createdAt,
     DateTime? updatedAt,
+    PriorityLevel? priorityLevel,
+    GrammarRole? grammarRole,
+    String? rootForm,
   }) {
     return AacCard(
       id: id ?? this.id,
@@ -47,8 +65,13 @@ class AacCard {
       audioUri: audioUri ?? this.audioUri,
       isHidden: isHidden ?? this.isHidden,
       sortOrder: sortOrder ?? this.sortOrder,
+      wordType: wordType ?? this.wordType,
+      isCore: isCore ?? this.isCore,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      priorityLevel: priorityLevel ?? this.priorityLevel,
+      grammarRole: grammarRole ?? this.grammarRole,
+      rootForm: rootForm ?? this.rootForm,
     );
   }
 
@@ -63,7 +86,12 @@ class AacCard {
           imageUri == other.imageUri &&
           audioUri == other.audioUri &&
           isHidden == other.isHidden &&
-          sortOrder == other.sortOrder;
+          sortOrder == other.sortOrder &&
+          wordType == other.wordType &&
+          isCore == other.isCore &&
+          priorityLevel == other.priorityLevel &&
+          grammarRole == other.grammarRole &&
+          rootForm == other.rootForm;
 
   @override
   int get hashCode =>
@@ -73,9 +101,14 @@ class AacCard {
       imageUri.hashCode ^
       audioUri.hashCode ^
       isHidden.hashCode ^
-      sortOrder.hashCode;
+      sortOrder.hashCode ^
+      wordType.hashCode ^
+      isCore.hashCode ^
+      priorityLevel.hashCode ^
+      grammarRole.hashCode ^
+      rootForm.hashCode;
 
   @override
   String toString() =>
-      'AacCard(id: $id, labelAz: $labelAz, categoryId: $categoryId, isHidden: $isHidden)';
+      'AacCard(id: $id, labelAz: $labelAz, categoryId: $categoryId, isCore: $isCore, wordType: $wordType, priorityLevel: $priorityLevel, grammarRole: $grammarRole)';
 }

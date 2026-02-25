@@ -11,7 +11,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: AacApp()));
     await tester.pump();
 
-    // Verify splash screen shows app name
-    expect(find.text('AAC Azərbaycan'), findsOneWidget);
+    // Verify splash screen shows app name (Səsim is the display name)
+    expect(find.text('Səsim'), findsOneWidget);
   });
 }

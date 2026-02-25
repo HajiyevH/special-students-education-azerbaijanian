@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/category.dart' as domain;
 import '../providers/app_providers.dart';
+import '../utils/responsive_utils.dart';
 import 'admin/admin_dashboard.dart';
 import 'category_screen.dart';
 import 'widgets/category_tile.dart';
@@ -45,7 +46,7 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: ResponsiveUtils.getScreenPadding(context),
         child: categoriesAsync.when(
           data: (categories) => _buildCategoryGrid(context, categories),
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -87,8 +88,8 @@ class HomeScreen extends ConsumerWidget {
     }
 
     return GridView.builder(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: ResponsiveUtils.getCategoryGridColumns(context),
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
         childAspectRatio: 1.0,

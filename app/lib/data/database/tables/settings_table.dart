@@ -20,7 +20,7 @@ class AppSettingsTable extends Table {
   TextColumn get languageMode =>
       text().withDefault(const Constant('az'))();
 
-  /// Base phrase 1 text
+  /// Base phrase 1 text (İstəyirəm = I want)
   TextColumn get basePhrase1Text =>
       text().withDefault(const Constant('İstəyirəm'))();
 
@@ -28,13 +28,13 @@ class AppSettingsTable extends Table {
   TextColumn get basePhrase1AudioUri =>
       text().withDefault(const Constant('asset://audio/isteyirem.wav'))();
 
-  /// Base phrase 2 text
+  /// Base phrase 2 text (Ver = Give)
   TextColumn get basePhrase2Text =>
-      text().withDefault(const Constant('Mənə kömək et'))();
+      text().withDefault(const Constant('Ver'))();
 
   /// Base phrase 2 audio URI
   TextColumn get basePhrase2AudioUri =>
-      text().withDefault(const Constant('asset://audio/mene_komek_et.wav'))();
+      text().withDefault(const Constant('asset://audio/ver.wav'))();
 
   @override
   String get tableName => 'app_settings';

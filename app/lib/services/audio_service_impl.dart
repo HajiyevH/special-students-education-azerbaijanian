@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
 import 'audio_service.dart';
@@ -11,6 +12,15 @@ class AudioServiceImpl implements AudioService {
   final AudioRecorder _recorder = AudioRecorder();
   
   bool _isRecording = false;
+  String? _appDirectory;
+
+  /// Get the app documents directory (cached)
+  Future<String> _getAppDirectory() async {
+    if (_appDirectory != null) return _appDirectory!;
+    final dir = await getApplicationDocumentsDirectory();
+    _appDirectory = dir.path;
+    return _appDirectory!;
+  }
 
   @override
   bool get isRecording => _isRecording;
@@ -30,9 +40,11 @@ class AudioServiceImpl implements AudioService {
         final assetPath = uri.replaceFirst('asset://', 'assets/');
         await _player.setAsset(assetPath);
       } else if (uri.startsWith('file://')) {
-        // File URI - remove prefix and use file path
-        final filePath = uri.replaceFirst('file://', '');
-        await _player.setFilePath(filePath);
+        // File URI - resolve to absolute path for recorded audio
+        final relativePath = uri.replaceFirst('file://', '');
+        final appDir = await _getAppDirectory();
+        final absolutePath = '$appDir/$relativePath';
+        await _player.setFilePath(absolutePath);
       } else {
         // Assume it's a direct path or URL
         await _player.setUrl(uri);

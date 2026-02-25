@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "generated_at": "2026-01-31T00:00:00Z",
+  "version": "3.0.0",
+  "generated_at": "2026-02-04T00:00:00Z",
   "categories": [
     {
       "id": "cat-001-food",
@@ -43,9 +43,195 @@
       "name_az": "Yerlər",
       "sort_order": 6,
       "is_hidden": false
+    },
+    {
+      "id": "core-words",
+      "name_az": "Əsas sözlər",
+      "sort_order": 7,
+      "is_hidden": false
+    },
+    {
+      "id": "cat-008-body",
+      "name_az": "Bədən",
+      "sort_order": 8,
+      "is_hidden": false
+    },
+    {
+      "id": "cat-009-time",
+      "name_az": "Zaman",
+      "sort_order": 9,
+      "is_hidden": false
     }
   ],
   "cards": [
+    {
+      "id": "core-001-want",
+      "category_id": null,
+      "label_az": "İstəyirəm",
+      "image_uri": "asset://symbols/core/want.png",
+      "audio_uri": "asset://audio/core/isteyirem.wav",
+      "is_hidden": false,
+      "sort_order": 0,
+      "word_type": "verb",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "istəmək"
+    },
+    {
+      "id": "core-002-help",
+      "category_id": null,
+      "label_az": "Kömək",
+      "image_uri": "asset://symbols/core/help.png",
+      "audio_uri": "asset://audio/core/komek.wav",
+      "is_hidden": false,
+      "sort_order": 1,
+      "word_type": "verb",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "kömək etmək"
+    },
+    {
+      "id": "core-003-more",
+      "category_id": null,
+      "label_az": "Daha çox",
+      "image_uri": "asset://symbols/core/more.png",
+      "audio_uri": "asset://audio/core/more.wav",
+      "is_hidden": false,
+      "sort_order": 2,
+      "word_type": "adjective",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
+    },
+    {
+      "id": "core-004-stop",
+      "category_id": null,
+      "label_az": "Dayan",
+      "image_uri": "asset://symbols/core/stop.png",
+      "audio_uri": "asset://audio/core/dayan.wav",
+      "is_hidden": false,
+      "sort_order": 3,
+      "word_type": "verb",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "dayanmaq"
+    },
+    {
+      "id": "core-005-yes",
+      "category_id": null,
+      "label_az": "Bəli",
+      "image_uri": "asset://symbols/core/yes.png",
+      "audio_uri": "asset://audio/core/beli.wav",
+      "is_hidden": false,
+      "sort_order": 4,
+      "word_type": "social",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "social",
+      "root_form": null
+    },
+    {
+      "id": "core-006-no",
+      "category_id": null,
+      "label_az": "Xeyr",
+      "image_uri": "asset://symbols/core/no.png",
+      "audio_uri": "asset://audio/core/xeyr.wav",
+      "is_hidden": false,
+      "sort_order": 5,
+      "word_type": "social",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "social",
+      "root_form": null
+    },
+    {
+      "id": "core-007-go",
+      "category_id": null,
+      "label_az": "Get",
+      "image_uri": "asset://symbols/core/go.png",
+      "audio_uri": "asset://audio/core/get.wav",
+      "is_hidden": false,
+      "sort_order": 6,
+      "word_type": "verb",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "getmək"
+    },
+    {
+      "id": "core-008-done",
+      "category_id": null,
+      "label_az": "Bitdi",
+      "image_uri": "asset://symbols/core/done.png",
+      "audio_uri": "asset://audio/core/bitdi.wav",
+      "is_hidden": false,
+      "sort_order": 7,
+      "word_type": "verb",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "bitmək"
+    },
+    {
+      "id": "core-009-me",
+      "category_id": null,
+      "label_az": "Mən",
+      "image_uri": "asset://symbols/core/me.png",
+      "audio_uri": "asset://audio/core/men.wav",
+      "is_hidden": false,
+      "sort_order": 8,
+      "word_type": "pronoun",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "subject",
+      "root_form": null
+    },
+    {
+      "id": "core-010-you",
+      "category_id": null,
+      "label_az": "Sən",
+      "image_uri": "asset://symbols/core/you.png",
+      "audio_uri": "asset://audio/core/sen.wav",
+      "is_hidden": false,
+      "sort_order": 9,
+      "word_type": "pronoun",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "subject",
+      "root_form": null
+    },
+    {
+      "id": "core-011-look",
+      "category_id": null,
+      "label_az": "Bax",
+      "image_uri": "asset://symbols/core/look.png",
+      "audio_uri": "asset://audio/core/bax.wav",
+      "is_hidden": false,
+      "sort_order": 10,
+      "word_type": "verb",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "baxmaq"
+    },
+    {
+      "id": "core-012-what",
+      "category_id": null,
+      "label_az": "Nə?",
+      "image_uri": "asset://symbols/core/what.png",
+      "audio_uri": "asset://audio/core/ne.wav",
+      "is_hidden": false,
+      "sort_order": 11,
+      "word_type": "question",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "question",
+      "root_form": null
+    },
     {
       "id": "card-001-apple",
       "category_id": "cat-001-food",
@@ -53,7 +239,12 @@
       "image_uri": "asset://symbols/food/apple.png",
       "audio_uri": "asset://audio/food/apple.wav",
       "is_hidden": false,
-      "sort_order": 0
+      "sort_order": 0,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-002-bread",
@@ -62,7 +253,12 @@
       "image_uri": "asset://symbols/food/bread.png",
       "audio_uri": "asset://audio/food/bread.wav",
       "is_hidden": false,
-      "sort_order": 1
+      "sort_order": 1,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-003-banana",
@@ -71,7 +267,12 @@
       "image_uri": "asset://symbols/food/banana.png",
       "audio_uri": "asset://audio/food/banana.wav",
       "is_hidden": false,
-      "sort_order": 2
+      "sort_order": 2,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-004-cookie",
@@ -80,7 +281,12 @@
       "image_uri": "asset://symbols/food/cookie.png",
       "audio_uri": "asset://audio/food/cookie.wav",
       "is_hidden": false,
-      "sort_order": 3
+      "sort_order": 3,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-005-rice",
@@ -89,7 +295,12 @@
       "image_uri": "asset://symbols/food/rice.png",
       "audio_uri": "asset://audio/food/rice.wav",
       "is_hidden": false,
-      "sort_order": 4
+      "sort_order": 4,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-006-cheese",
@@ -98,7 +309,12 @@
       "image_uri": "asset://symbols/food/cheese.png",
       "audio_uri": "asset://audio/food/cheese.wav",
       "is_hidden": false,
-      "sort_order": 5
+      "sort_order": 5,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-007-egg",
@@ -107,7 +323,12 @@
       "image_uri": "asset://symbols/food/egg.png",
       "audio_uri": "asset://audio/food/egg.wav",
       "is_hidden": false,
-      "sort_order": 6
+      "sort_order": 6,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-008-soup",
@@ -116,7 +337,12 @@
       "image_uri": "asset://symbols/food/soup.png",
       "audio_uri": "asset://audio/food/soup.wav",
       "is_hidden": false,
-      "sort_order": 7
+      "sort_order": 7,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-009-meat",
@@ -125,7 +351,12 @@
       "image_uri": "asset://symbols/food/meat.png",
       "audio_uri": "asset://audio/food/meat.wav",
       "is_hidden": false,
-      "sort_order": 8
+      "sort_order": 8,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-010-more-food",
@@ -134,7 +365,12 @@
       "image_uri": "asset://symbols/core/more.png",
       "audio_uri": "asset://audio/core/more.wav",
       "is_hidden": false,
-      "sort_order": 9
+      "sort_order": 9,
+      "word_type": "adjective",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
     },
     {
       "id": "card-011-water",
@@ -143,7 +379,12 @@
       "image_uri": "asset://symbols/drinks/water.png",
       "audio_uri": "asset://audio/drinks/water.wav",
       "is_hidden": false,
-      "sort_order": 0
+      "sort_order": 0,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-012-juice",
@@ -152,7 +393,12 @@
       "image_uri": "asset://symbols/drinks/juice.png",
       "audio_uri": "asset://audio/drinks/juice.wav",
       "is_hidden": false,
-      "sort_order": 1
+      "sort_order": 1,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-013-milk",
@@ -161,7 +407,12 @@
       "image_uri": "asset://symbols/drinks/milk.png",
       "audio_uri": "asset://audio/drinks/milk.wav",
       "is_hidden": false,
-      "sort_order": 2
+      "sort_order": 2,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-014-tea",
@@ -170,7 +421,12 @@
       "image_uri": "asset://symbols/drinks/tea.png",
       "audio_uri": "asset://audio/drinks/tea.wav",
       "is_hidden": false,
-      "sort_order": 3
+      "sort_order": 3,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-015-compote",
@@ -179,7 +435,12 @@
       "image_uri": "asset://symbols/drinks/compote.png",
       "audio_uri": "asset://audio/drinks/compote.wav",
       "is_hidden": false,
-      "sort_order": 4
+      "sort_order": 4,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-017-lemonade",
@@ -188,7 +449,12 @@
       "image_uri": "asset://symbols/drinks/lemonade.png",
       "audio_uri": "asset://audio/drinks/lemonade.wav",
       "is_hidden": false,
-      "sort_order": 5
+      "sort_order": 5,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-018-hot-chocolate",
@@ -197,7 +463,12 @@
       "image_uri": "asset://symbols/drinks/hot_chocolate.png",
       "audio_uri": "asset://audio/drinks/hot_chocolate.wav",
       "is_hidden": false,
-      "sort_order": 6
+      "sort_order": 6,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-019-yogurt",
@@ -206,7 +477,12 @@
       "image_uri": "asset://symbols/drinks/yogurt.png",
       "audio_uri": "asset://audio/drinks/yogurt.wav",
       "is_hidden": false,
-      "sort_order": 7
+      "sort_order": 7,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-020-more-drinks",
@@ -215,7 +491,12 @@
       "image_uri": "asset://symbols/core/more.png",
       "audio_uri": "asset://audio/core/more.wav",
       "is_hidden": false,
-      "sort_order": 8
+      "sort_order": 8,
+      "word_type": "adjective",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
     },
     {
       "id": "card-021-ball",
@@ -224,7 +505,12 @@
       "image_uri": "asset://symbols/toys/ball.png",
       "audio_uri": "asset://audio/toys/ball.wav",
       "is_hidden": false,
-      "sort_order": 0
+      "sort_order": 0,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-022-doll",
@@ -233,7 +519,12 @@
       "image_uri": "asset://symbols/toys/doll.png",
       "audio_uri": "asset://audio/toys/doll.wav",
       "is_hidden": false,
-      "sort_order": 1
+      "sort_order": 1,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-023-car",
@@ -242,7 +533,12 @@
       "image_uri": "asset://symbols/toys/car.png",
       "audio_uri": "asset://audio/toys/car.wav",
       "is_hidden": false,
-      "sort_order": 2
+      "sort_order": 2,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-024-blocks",
@@ -251,7 +547,12 @@
       "image_uri": "asset://symbols/toys/blocks.png",
       "audio_uri": "asset://audio/toys/blocks.wav",
       "is_hidden": false,
-      "sort_order": 3
+      "sort_order": 3,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-025-puzzle",
@@ -260,7 +561,12 @@
       "image_uri": "asset://symbols/toys/puzzle.png",
       "audio_uri": "asset://audio/toys/puzzle.wav",
       "is_hidden": false,
-      "sort_order": 4
+      "sort_order": 4,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-026-book",
@@ -269,7 +575,12 @@
       "image_uri": "asset://symbols/toys/book.png",
       "audio_uri": "asset://audio/toys/book.wav",
       "is_hidden": false,
-      "sort_order": 5
+      "sort_order": 5,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-027-crayons",
@@ -278,7 +589,12 @@
       "image_uri": "asset://symbols/toys/crayons.png",
       "audio_uri": "asset://audio/toys/crayons.wav",
       "is_hidden": false,
-      "sort_order": 6
+      "sort_order": 6,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-028-playdough",
@@ -287,7 +603,12 @@
       "image_uri": "asset://symbols/toys/playdough.png",
       "audio_uri": "asset://audio/toys/playdough.wav",
       "is_hidden": false,
-      "sort_order": 7
+      "sort_order": 7,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-029-tablet",
@@ -296,7 +617,12 @@
       "image_uri": "asset://symbols/toys/tablet.png",
       "audio_uri": "asset://audio/toys/tablet.wav",
       "is_hidden": false,
-      "sort_order": 8
+      "sort_order": 8,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-030-bubbles",
@@ -305,7 +631,12 @@
       "image_uri": "asset://symbols/toys/bubbles.png",
       "audio_uri": "asset://audio/toys/bubbles.wav",
       "is_hidden": false,
-      "sort_order": 9
+      "sort_order": 9,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-031-want",
@@ -314,7 +645,12 @@
       "image_uri": "asset://symbols/actions/want.png",
       "audio_uri": "asset://audio/actions/want.wav",
       "is_hidden": false,
-      "sort_order": 0
+      "sort_order": 0,
+      "word_type": "verb",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "istəmək"
     },
     {
       "id": "card-032-help",
@@ -323,7 +659,12 @@
       "image_uri": "asset://symbols/actions/help.png",
       "audio_uri": "asset://audio/actions/help.wav",
       "is_hidden": false,
-      "sort_order": 1
+      "sort_order": 1,
+      "word_type": "verb",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "kömək etmək"
     },
     {
       "id": "card-033-stop",
@@ -332,7 +673,12 @@
       "image_uri": "asset://symbols/actions/stop.png",
       "audio_uri": "asset://audio/actions/stop.wav",
       "is_hidden": false,
-      "sort_order": 2
+      "sort_order": 2,
+      "word_type": "verb",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "dayanmaq"
     },
     {
       "id": "card-034-go",
@@ -341,7 +687,12 @@
       "image_uri": "asset://symbols/actions/go.png",
       "audio_uri": "asset://audio/actions/go.wav",
       "is_hidden": false,
-      "sort_order": 3
+      "sort_order": 3,
+      "word_type": "verb",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "getmək"
     },
     {
       "id": "card-036-play",
@@ -350,7 +701,12 @@
       "image_uri": "asset://symbols/actions/play.png",
       "audio_uri": "asset://audio/actions/play.wav",
       "is_hidden": false,
-      "sort_order": 4
+      "sort_order": 4,
+      "word_type": "verb",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "oynamaq"
     },
     {
       "id": "card-037-eat",
@@ -359,7 +715,12 @@
       "image_uri": "asset://symbols/actions/eat.png",
       "audio_uri": "asset://audio/actions/eat.wav",
       "is_hidden": false,
-      "sort_order": 5
+      "sort_order": 5,
+      "word_type": "verb",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "yemək"
     },
     {
       "id": "card-038-drink",
@@ -368,7 +729,12 @@
       "image_uri": "asset://symbols/actions/drink.png",
       "audio_uri": "asset://audio/actions/drink.wav",
       "is_hidden": false,
-      "sort_order": 6
+      "sort_order": 6,
+      "word_type": "verb",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "içmək"
     },
     {
       "id": "card-039-sleep",
@@ -377,7 +743,12 @@
       "image_uri": "asset://symbols/actions/sleep.png",
       "audio_uri": "asset://audio/actions/sleep.wav",
       "is_hidden": false,
-      "sort_order": 7
+      "sort_order": 7,
+      "word_type": "verb",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "yatmaq"
     },
     {
       "id": "card-040-look",
@@ -386,7 +757,12 @@
       "image_uri": "asset://symbols/actions/look.png",
       "audio_uri": "asset://audio/actions/look.wav",
       "is_hidden": false,
-      "sort_order": 8
+      "sort_order": 8,
+      "word_type": "verb",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "baxmaq"
     },
     {
       "id": "card-041-happy",
@@ -395,7 +771,12 @@
       "image_uri": "asset://symbols/feelings/happy.png",
       "audio_uri": "asset://audio/feelings/happy.wav",
       "is_hidden": false,
-      "sort_order": 0
+      "sort_order": 0,
+      "word_type": "adjective",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
     },
     {
       "id": "card-042-sad",
@@ -404,7 +785,12 @@
       "image_uri": "asset://symbols/feelings/sad.png",
       "audio_uri": "asset://audio/feelings/sad.wav",
       "is_hidden": false,
-      "sort_order": 1
+      "sort_order": 1,
+      "word_type": "adjective",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
     },
     {
       "id": "card-043-angry",
@@ -413,7 +799,12 @@
       "image_uri": "asset://symbols/feelings/angry.png",
       "audio_uri": "asset://audio/feelings/angry.wav",
       "is_hidden": false,
-      "sort_order": 2
+      "sort_order": 2,
+      "word_type": "adjective",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
     },
     {
       "id": "card-044-scared",
@@ -422,7 +813,12 @@
       "image_uri": "asset://symbols/feelings/scared.png",
       "audio_uri": "asset://audio/feelings/scared.wav",
       "is_hidden": false,
-      "sort_order": 3
+      "sort_order": 3,
+      "word_type": "adjective",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
     },
     {
       "id": "card-045-tired",
@@ -431,7 +827,12 @@
       "image_uri": "asset://symbols/feelings/tired.png",
       "audio_uri": "asset://audio/feelings/tired.wav",
       "is_hidden": false,
-      "sort_order": 4
+      "sort_order": 4,
+      "word_type": "adjective",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
     },
     {
       "id": "card-046-sick",
@@ -440,7 +841,12 @@
       "image_uri": "asset://symbols/feelings/sick.png",
       "audio_uri": "asset://audio/feelings/sick.wav",
       "is_hidden": false,
-      "sort_order": 5
+      "sort_order": 5,
+      "word_type": "adjective",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
     },
     {
       "id": "card-047-hungry",
@@ -449,7 +855,12 @@
       "image_uri": "asset://symbols/feelings/hungry.png",
       "audio_uri": "asset://audio/feelings/hungry.wav",
       "is_hidden": false,
-      "sort_order": 6
+      "sort_order": 6,
+      "word_type": "adjective",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
     },
     {
       "id": "card-048-thirsty",
@@ -458,7 +869,12 @@
       "image_uri": "asset://symbols/feelings/thirsty.png",
       "audio_uri": "asset://audio/feelings/thirsty.wav",
       "is_hidden": false,
-      "sort_order": 7
+      "sort_order": 7,
+      "word_type": "adjective",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
     },
     {
       "id": "card-049-yes",
@@ -467,7 +883,12 @@
       "image_uri": "asset://symbols/core/yes.png",
       "audio_uri": "asset://audio/core/yes.wav",
       "is_hidden": false,
-      "sort_order": 8
+      "sort_order": 8,
+      "word_type": "social",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "social",
+      "root_form": null
     },
     {
       "id": "card-050-no",
@@ -476,7 +897,12 @@
       "image_uri": "asset://symbols/core/no.png",
       "audio_uri": "asset://audio/core/no.wav",
       "is_hidden": false,
-      "sort_order": 9
+      "sort_order": 9,
+      "word_type": "social",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "social",
+      "root_form": null
     },
     {
       "id": "card-051-mom",
@@ -485,7 +911,12 @@
       "image_uri": "asset://symbols/people/mom.png",
       "audio_uri": "asset://audio/people/mom.wav",
       "is_hidden": false,
-      "sort_order": 0
+      "sort_order": 0,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "subject",
+      "root_form": null
     },
     {
       "id": "card-052-dad",
@@ -494,7 +925,12 @@
       "image_uri": "asset://symbols/people/dad.png",
       "audio_uri": "asset://audio/people/dad.wav",
       "is_hidden": false,
-      "sort_order": 1
+      "sort_order": 1,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "subject",
+      "root_form": null
     },
     {
       "id": "card-053-teacher",
@@ -503,7 +939,12 @@
       "image_uri": "asset://symbols/people/teacher.png",
       "audio_uri": "asset://audio/people/teacher.wav",
       "is_hidden": false,
-      "sort_order": 2
+      "sort_order": 2,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "subject",
+      "root_form": null
     },
     {
       "id": "card-054-friend",
@@ -512,7 +953,12 @@
       "image_uri": "asset://symbols/people/friend.png",
       "audio_uri": "asset://audio/people/friend.wav",
       "is_hidden": false,
-      "sort_order": 3
+      "sort_order": 3,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "subject",
+      "root_form": null
     },
     {
       "id": "card-055-grandma",
@@ -521,7 +967,12 @@
       "image_uri": "asset://symbols/people/grandma.png",
       "audio_uri": "asset://audio/people/grandma.wav",
       "is_hidden": false,
-      "sort_order": 4
+      "sort_order": 4,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "subject",
+      "root_form": null
     },
     {
       "id": "card-056-grandpa",
@@ -530,7 +981,12 @@
       "image_uri": "asset://symbols/people/grandpa.png",
       "audio_uri": "asset://audio/people/grandpa.wav",
       "is_hidden": false,
-      "sort_order": 5
+      "sort_order": 5,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "subject",
+      "root_form": null
     },
     {
       "id": "card-058-doctor",
@@ -539,7 +995,12 @@
       "image_uri": "asset://symbols/people/doctor.png",
       "audio_uri": "asset://audio/people/doctor.wav",
       "is_hidden": false,
-      "sort_order": 6
+      "sort_order": 6,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "subject",
+      "root_form": null
     },
     {
       "id": "card-060-me",
@@ -548,7 +1009,12 @@
       "image_uri": "asset://symbols/people/me.png",
       "audio_uri": "asset://audio/people/me.wav",
       "is_hidden": false,
-      "sort_order": 7
+      "sort_order": 7,
+      "word_type": "pronoun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "subject",
+      "root_form": null
     },
     {
       "id": "card-061-school",
@@ -557,7 +1023,12 @@
       "image_uri": "asset://symbols/places/school.png",
       "audio_uri": "asset://audio/places/school.wav",
       "is_hidden": false,
-      "sort_order": 0
+      "sort_order": 0,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-062-home",
@@ -566,7 +1037,12 @@
       "image_uri": "asset://symbols/places/home.png",
       "audio_uri": "asset://audio/places/home.wav",
       "is_hidden": false,
-      "sort_order": 1
+      "sort_order": 1,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-063-bathroom",
@@ -575,7 +1051,12 @@
       "image_uri": "asset://symbols/places/bathroom.png",
       "audio_uri": "asset://audio/places/bathroom.wav",
       "is_hidden": false,
-      "sort_order": 2
+      "sort_order": 2,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-064-kitchen",
@@ -584,7 +1065,12 @@
       "image_uri": "asset://symbols/places/kitchen.png",
       "audio_uri": "asset://audio/places/kitchen.wav",
       "is_hidden": false,
-      "sort_order": 3
+      "sort_order": 3,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-065-bedroom",
@@ -593,7 +1079,12 @@
       "image_uri": "asset://symbols/places/bedroom.png",
       "audio_uri": "asset://audio/places/bedroom.wav",
       "is_hidden": false,
-      "sort_order": 4
+      "sort_order": 4,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-066-playground",
@@ -602,7 +1093,12 @@
       "image_uri": "asset://symbols/places/playground.png",
       "audio_uri": "asset://audio/places/playground.wav",
       "is_hidden": false,
-      "sort_order": 5
+      "sort_order": 5,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-067-car-place",
@@ -611,7 +1107,12 @@
       "image_uri": "asset://symbols/places/car.png",
       "audio_uri": "asset://audio/places/car.wav",
       "is_hidden": false,
-      "sort_order": 6
+      "sort_order": 6,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-068-store",
@@ -620,7 +1121,12 @@
       "image_uri": "asset://symbols/places/store.png",
       "audio_uri": "asset://audio/places/store.wav",
       "is_hidden": false,
-      "sort_order": 7
+      "sort_order": 7,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-069-park",
@@ -629,7 +1135,12 @@
       "image_uri": "asset://symbols/places/park.png",
       "audio_uri": "asset://audio/places/park.wav",
       "is_hidden": false,
-      "sort_order": 8
+      "sort_order": 8,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
     },
     {
       "id": "card-070-outside",
@@ -638,7 +1149,348 @@
       "image_uri": "asset://symbols/places/outside.png",
       "audio_uri": "asset://audio/places/outside.wav",
       "is_hidden": false,
-      "sort_order": 9
+      "sort_order": 9,
+      "word_type": "noun",
+      "is_core": false,
+      "priority_level": "level1",
+      "grammar_role": "directObject",
+      "root_form": null
+    },
+    {
+      "id": "core-013-heshe",
+      "category_id": "core-words",
+      "label_az": "O",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 12,
+      "word_type": "pronoun",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "subject",
+      "root_form": null
+    },
+    {
+      "id": "core-014-we",
+      "category_id": "core-words",
+      "label_az": "Biz",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 13,
+      "word_type": "pronoun",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "subject",
+      "root_form": null
+    },
+    {
+      "id": "core-015-come",
+      "category_id": "core-words",
+      "label_az": "Gəlmək",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 14,
+      "word_type": "verb",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "gəlmək"
+    },
+    {
+      "id": "core-016-give",
+      "category_id": "core-words",
+      "label_az": "Vermək",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 15,
+      "word_type": "verb",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "vermək"
+    },
+    {
+      "id": "core-017-eat",
+      "category_id": "core-words",
+      "label_az": "Yemək",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 16,
+      "word_type": "verb",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "yemək"
+    },
+    {
+      "id": "core-018-drink",
+      "category_id": "core-words",
+      "label_az": "İçmək",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 17,
+      "word_type": "verb",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "içmək"
+    },
+    {
+      "id": "core-019-play",
+      "category_id": "core-words",
+      "label_az": "Oynamaq",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 18,
+      "word_type": "verb",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "oynamaq"
+    },
+    {
+      "id": "core-020-talk",
+      "category_id": "core-words",
+      "label_az": "Danışmaq",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 19,
+      "word_type": "verb",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "verb",
+      "root_form": "danışmaq"
+    },
+    {
+      "id": "core-021-big",
+      "category_id": "core-words",
+      "label_az": "Böyük",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 20,
+      "word_type": "adjective",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
+    },
+    {
+      "id": "core-022-small",
+      "category_id": "core-words",
+      "label_az": "Kiçik",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 21,
+      "word_type": "adjective",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
+    },
+    {
+      "id": "core-023-many",
+      "category_id": "core-words",
+      "label_az": "Çox",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 22,
+      "word_type": "adjective",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
+    },
+    {
+      "id": "core-024-good",
+      "category_id": "core-words",
+      "label_az": "Yaxşı",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 23,
+      "word_type": "adjective",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
+    },
+    {
+      "id": "core-025-bad",
+      "category_id": "core-words",
+      "label_az": "Pis",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 24,
+      "word_type": "adjective",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
+    },
+    {
+      "id": "core-026-hello",
+      "category_id": "core-words",
+      "label_az": "Salam",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 25,
+      "word_type": "social",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "social",
+      "root_form": null
+    },
+    {
+      "id": "core-027-thanks",
+      "category_id": "core-words",
+      "label_az": "Sağol",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 26,
+      "word_type": "social",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "social",
+      "root_form": null
+    },
+    {
+      "id": "core-028-sorry",
+      "category_id": "core-words",
+      "label_az": "Bağışla",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 27,
+      "word_type": "social",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "social",
+      "root_form": null
+    },
+    {
+      "id": "core-029-please",
+      "category_id": "core-words",
+      "label_az": "Xahiş",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 28,
+      "word_type": "social",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "social",
+      "root_form": null
+    },
+    {
+      "id": "core-030-who",
+      "category_id": "core-words",
+      "label_az": "Kim?",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 29,
+      "word_type": "question",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "question",
+      "root_form": null
+    },
+    {
+      "id": "core-031-where",
+      "category_id": "core-words",
+      "label_az": "Harada?",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 30,
+      "word_type": "question",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "question",
+      "root_form": null
+    },
+    {
+      "id": "core-032-why",
+      "category_id": "core-words",
+      "label_az": "Niyə?",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 31,
+      "word_type": "question",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "question",
+      "root_form": null
+    },
+    {
+      "id": "core-033-more",
+      "category_id": "core-words",
+      "label_az": "Daha",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 32,
+      "word_type": "adjective",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "modifier",
+      "root_form": null
+    },
+    {
+      "id": "core-034-not",
+      "category_id": "core-words",
+      "label_az": "Deyil",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 33,
+      "word_type": "adjective",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "negation",
+      "root_form": null
+    },
+    {
+      "id": "core-035-here",
+      "category_id": "core-words",
+      "label_az": "Burada",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 34,
+      "word_type": "adjective",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "adverb",
+      "root_form": null
+    },
+    {
+      "id": "core-036-there",
+      "category_id": "core-words",
+      "label_az": "Orada",
+      "image_uri": null,
+      "audio_uri": null,
+      "is_hidden": false,
+      "sort_order": 35,
+      "word_type": "adjective",
+      "is_core": true,
+      "priority_level": "level1",
+      "grammar_role": "adverb",
+      "root_form": null
     }
   ],
   "app_settings": {
@@ -649,5 +1501,124 @@
     "base_phrase_1_audio_uri": "asset://audio/isteyirem.wav",
     "base_phrase_2_text": "Mənə kömək et",
     "base_phrase_2_audio_uri": "asset://audio/mene_komek_et.wav"
-  }
+  },
+  "grammar_variations": [
+    {
+      "id": "gv-want-present-1",
+      "word_id": "core-001-want",
+      "form": "istəyirəm",
+      "label": "İndiki zaman, 1-ci şəxs",
+      "grammar_type": "person",
+      "audio_uri": null,
+      "sort_order": 0
+    },
+    {
+      "id": "gv-want-present-2",
+      "word_id": "core-001-want",
+      "form": "istəyirsən",
+      "label": "İndiki zaman, 2-ci şəxs",
+      "grammar_type": "person",
+      "audio_uri": null,
+      "sort_order": 1
+    },
+    {
+      "id": "gv-want-present-3",
+      "word_id": "core-001-want",
+      "form": "istəyir",
+      "label": "İndiki zaman, 3-cü şəxs",
+      "grammar_type": "person",
+      "audio_uri": null,
+      "sort_order": 2
+    },
+    {
+      "id": "gv-want-past",
+      "word_id": "core-001-want",
+      "form": "istədim",
+      "label": "Keçmiş zaman",
+      "grammar_type": "tense",
+      "audio_uri": null,
+      "sort_order": 3
+    },
+    {
+      "id": "gv-want-negative",
+      "word_id": "core-001-want",
+      "form": "istəmirəm",
+      "label": "İnkar",
+      "grammar_type": "negative",
+      "audio_uri": null,
+      "sort_order": 4
+    },
+    {
+      "id": "gv-go-present-1",
+      "word_id": "core-007-go",
+      "form": "gedirəm",
+      "label": "İndiki zaman, 1-ci şəxs",
+      "grammar_type": "person",
+      "audio_uri": null,
+      "sort_order": 0
+    },
+    {
+      "id": "gv-go-present-2",
+      "word_id": "core-007-go",
+      "form": "gedirsən",
+      "label": "İndiki zaman, 2-ci şəxs",
+      "grammar_type": "person",
+      "audio_uri": null,
+      "sort_order": 1
+    },
+    {
+      "id": "gv-go-present-3",
+      "word_id": "core-007-go",
+      "form": "gedir",
+      "label": "İndiki zaman, 3-cü şəxs",
+      "grammar_type": "person",
+      "audio_uri": null,
+      "sort_order": 2
+    },
+    {
+      "id": "gv-go-past",
+      "word_id": "core-007-go",
+      "form": "getdim",
+      "label": "Keçmiş zaman",
+      "grammar_type": "tense",
+      "audio_uri": null,
+      "sort_order": 3
+    },
+    {
+      "id": "gv-go-negative",
+      "word_id": "core-007-go",
+      "form": "getmirəm",
+      "label": "İnkar",
+      "grammar_type": "negative",
+      "audio_uri": null,
+      "sort_order": 4
+    },
+    {
+      "id": "gv-apple-accusative",
+      "word_id": "card-001-apple",
+      "form": "almanı",
+      "label": "Təsirlik hal",
+      "grammar_type": "case_",
+      "audio_uri": null,
+      "sort_order": 0
+    },
+    {
+      "id": "gv-apple-dative",
+      "word_id": "card-001-apple",
+      "form": "almaya",
+      "label": "Yönlük hal",
+      "grammar_type": "case_",
+      "audio_uri": null,
+      "sort_order": 1
+    },
+    {
+      "id": "gv-apple-locative",
+      "word_id": "card-001-apple",
+      "form": "almada",
+      "label": "Yerlik hal",
+      "grammar_type": "case_",
+      "audio_uri": null,
+      "sort_order": 2
+    }
+  ]
 }

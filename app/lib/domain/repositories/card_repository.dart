@@ -8,6 +8,9 @@ abstract class CardRepository {
   /// Get cards by category ID, optionally filtering hidden cards
   Future<List<AacCard>> getByCategory(String categoryId, {bool visibleOnly = true});
 
+  /// Get all core words (always visible, independent of categories)
+  Future<List<AacCard>> getCoreWords({bool visibleOnly = true});
+
   /// Get a single card by ID
   Future<AacCard?> getById(String id);
 
@@ -28,6 +31,9 @@ abstract class CardRepository {
 
   /// Watch cards for a specific category
   Stream<List<AacCard>> watchByCategory(String categoryId, {bool visibleOnly = true});
+
+  /// Watch core words for reactive updates
+  Stream<List<AacCard>> watchCoreWords({bool visibleOnly = true});
 
   /// Insert multiple cards at once (for seed import)
   Future<void> insertAll(List<AacCard> cards);

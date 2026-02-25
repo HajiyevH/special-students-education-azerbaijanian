@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/app_providers.dart';
-import 'home_screen.dart';
+import 'main_aac_screen.dart';
 
 /// Splash screen for app initialization
 class SplashScreen extends ConsumerStatefulWidget {
@@ -36,7 +36,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
       if (mounted) {
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+          MaterialPageRoute<void>(builder: (_) => const MainAacScreen()),
         );
       }
     } catch (e) {

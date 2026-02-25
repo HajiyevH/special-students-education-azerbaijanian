@@ -442,9 +442,9 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
   late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
     'category_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES categories (id)',
     ),
@@ -509,6 +509,66 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _wordTypeMeta = const VerificationMeta(
+    'wordType',
+  );
+  @override
+  late final GeneratedColumn<String> wordType = GeneratedColumn<String>(
+    'word_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('noun'),
+  );
+  static const VerificationMeta _isCoreMeta = const VerificationMeta('isCore');
+  @override
+  late final GeneratedColumn<bool> isCore = GeneratedColumn<bool>(
+    'is_core',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_core" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _priorityLevelMeta = const VerificationMeta(
+    'priorityLevel',
+  );
+  @override
+  late final GeneratedColumn<String> priorityLevel = GeneratedColumn<String>(
+    'priority_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('level1'),
+  );
+  static const VerificationMeta _grammarRoleMeta = const VerificationMeta(
+    'grammarRole',
+  );
+  @override
+  late final GeneratedColumn<String> grammarRole = GeneratedColumn<String>(
+    'grammar_role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('directObject'),
+  );
+  static const VerificationMeta _rootFormMeta = const VerificationMeta(
+    'rootForm',
+  );
+  @override
+  late final GeneratedColumn<String> rootForm = GeneratedColumn<String>(
+    'root_form',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -540,6 +600,11 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
     audioUri,
     isHidden,
     sortOrder,
+    wordType,
+    isCore,
+    priorityLevel,
+    grammarRole,
+    rootForm,
     createdAt,
     updatedAt,
   ];
@@ -565,8 +630,6 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
         _categoryIdMeta,
         categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_categoryIdMeta);
     }
     if (data.containsKey('label_az')) {
       context.handle(
@@ -598,6 +661,42 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
       context.handle(
         _sortOrderMeta,
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('word_type')) {
+      context.handle(
+        _wordTypeMeta,
+        wordType.isAcceptableOrUnknown(data['word_type']!, _wordTypeMeta),
+      );
+    }
+    if (data.containsKey('is_core')) {
+      context.handle(
+        _isCoreMeta,
+        isCore.isAcceptableOrUnknown(data['is_core']!, _isCoreMeta),
+      );
+    }
+    if (data.containsKey('priority_level')) {
+      context.handle(
+        _priorityLevelMeta,
+        priorityLevel.isAcceptableOrUnknown(
+          data['priority_level']!,
+          _priorityLevelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('grammar_role')) {
+      context.handle(
+        _grammarRoleMeta,
+        grammarRole.isAcceptableOrUnknown(
+          data['grammar_role']!,
+          _grammarRoleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('root_form')) {
+      context.handle(
+        _rootFormMeta,
+        rootForm.isAcceptableOrUnknown(data['root_form']!, _rootFormMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -632,7 +731,7 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
       categoryId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category_id'],
-      )!,
+      ),
       labelAz: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}label_az'],
@@ -653,6 +752,26 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
+      wordType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}word_type'],
+      )!,
+      isCore: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_core'],
+      )!,
+      priorityLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}priority_level'],
+      )!,
+      grammarRole: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}grammar_role'],
+      )!,
+      rootForm: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}root_form'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}created_at'],
@@ -674,8 +793,8 @@ class Card extends DataClass implements Insertable<Card> {
   /// UUID primary key
   final String id;
 
-  /// Reference to parent category
-  final String categoryId;
+  /// Reference to parent category (nullable for core words)
+  final String? categoryId;
 
   /// Card label in Azerbaijani
   final String labelAz;
@@ -692,6 +811,21 @@ class Card extends DataClass implements Insertable<Card> {
   /// Sort order within category
   final int sortOrder;
 
+  /// Word type for Fitzgerald Key color coding (noun, verb, adjective, etc.)
+  final String wordType;
+
+  /// Whether this is a core word (always visible, independent of categories)
+  final bool isCore;
+
+  /// Priority level for Crescendo vocabulary model (level1, level2, storage)
+  final String priorityLevel;
+
+  /// Grammar role in Azerbaijani SOV sentence structure
+  final String grammarRole;
+
+  /// Root form of the word (for grammar variation lookup)
+  final String? rootForm;
+
   /// Creation timestamp (ISO 8601)
   final String createdAt;
 
@@ -699,12 +833,17 @@ class Card extends DataClass implements Insertable<Card> {
   final String updatedAt;
   const Card({
     required this.id,
-    required this.categoryId,
+    this.categoryId,
     required this.labelAz,
     this.imageUri,
     this.audioUri,
     required this.isHidden,
     required this.sortOrder,
+    required this.wordType,
+    required this.isCore,
+    required this.priorityLevel,
+    required this.grammarRole,
+    this.rootForm,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -712,7 +851,9 @@ class Card extends DataClass implements Insertable<Card> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['category_id'] = Variable<String>(categoryId);
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
     map['label_az'] = Variable<String>(labelAz);
     if (!nullToAbsent || imageUri != null) {
       map['image_uri'] = Variable<String>(imageUri);
@@ -722,6 +863,13 @@ class Card extends DataClass implements Insertable<Card> {
     }
     map['is_hidden'] = Variable<bool>(isHidden);
     map['sort_order'] = Variable<int>(sortOrder);
+    map['word_type'] = Variable<String>(wordType);
+    map['is_core'] = Variable<bool>(isCore);
+    map['priority_level'] = Variable<String>(priorityLevel);
+    map['grammar_role'] = Variable<String>(grammarRole);
+    if (!nullToAbsent || rootForm != null) {
+      map['root_form'] = Variable<String>(rootForm);
+    }
     map['created_at'] = Variable<String>(createdAt);
     map['updated_at'] = Variable<String>(updatedAt);
     return map;
@@ -730,7 +878,9 @@ class Card extends DataClass implements Insertable<Card> {
   CardsCompanion toCompanion(bool nullToAbsent) {
     return CardsCompanion(
       id: Value(id),
-      categoryId: Value(categoryId),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
       labelAz: Value(labelAz),
       imageUri: imageUri == null && nullToAbsent
           ? const Value.absent()
@@ -740,6 +890,13 @@ class Card extends DataClass implements Insertable<Card> {
           : Value(audioUri),
       isHidden: Value(isHidden),
       sortOrder: Value(sortOrder),
+      wordType: Value(wordType),
+      isCore: Value(isCore),
+      priorityLevel: Value(priorityLevel),
+      grammarRole: Value(grammarRole),
+      rootForm: rootForm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rootForm),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -752,12 +909,17 @@ class Card extends DataClass implements Insertable<Card> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Card(
       id: serializer.fromJson<String>(json['id']),
-      categoryId: serializer.fromJson<String>(json['categoryId']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
       labelAz: serializer.fromJson<String>(json['labelAz']),
       imageUri: serializer.fromJson<String?>(json['imageUri']),
       audioUri: serializer.fromJson<String?>(json['audioUri']),
       isHidden: serializer.fromJson<bool>(json['isHidden']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      wordType: serializer.fromJson<String>(json['wordType']),
+      isCore: serializer.fromJson<bool>(json['isCore']),
+      priorityLevel: serializer.fromJson<String>(json['priorityLevel']),
+      grammarRole: serializer.fromJson<String>(json['grammarRole']),
+      rootForm: serializer.fromJson<String?>(json['rootForm']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
     );
@@ -767,12 +929,17 @@ class Card extends DataClass implements Insertable<Card> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'categoryId': serializer.toJson<String>(categoryId),
+      'categoryId': serializer.toJson<String?>(categoryId),
       'labelAz': serializer.toJson<String>(labelAz),
       'imageUri': serializer.toJson<String?>(imageUri),
       'audioUri': serializer.toJson<String?>(audioUri),
       'isHidden': serializer.toJson<bool>(isHidden),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'wordType': serializer.toJson<String>(wordType),
+      'isCore': serializer.toJson<bool>(isCore),
+      'priorityLevel': serializer.toJson<String>(priorityLevel),
+      'grammarRole': serializer.toJson<String>(grammarRole),
+      'rootForm': serializer.toJson<String?>(rootForm),
       'createdAt': serializer.toJson<String>(createdAt),
       'updatedAt': serializer.toJson<String>(updatedAt),
     };
@@ -780,22 +947,32 @@ class Card extends DataClass implements Insertable<Card> {
 
   Card copyWith({
     String? id,
-    String? categoryId,
+    Value<String?> categoryId = const Value.absent(),
     String? labelAz,
     Value<String?> imageUri = const Value.absent(),
     Value<String?> audioUri = const Value.absent(),
     bool? isHidden,
     int? sortOrder,
+    String? wordType,
+    bool? isCore,
+    String? priorityLevel,
+    String? grammarRole,
+    Value<String?> rootForm = const Value.absent(),
     String? createdAt,
     String? updatedAt,
   }) => Card(
     id: id ?? this.id,
-    categoryId: categoryId ?? this.categoryId,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
     labelAz: labelAz ?? this.labelAz,
     imageUri: imageUri.present ? imageUri.value : this.imageUri,
     audioUri: audioUri.present ? audioUri.value : this.audioUri,
     isHidden: isHidden ?? this.isHidden,
     sortOrder: sortOrder ?? this.sortOrder,
+    wordType: wordType ?? this.wordType,
+    isCore: isCore ?? this.isCore,
+    priorityLevel: priorityLevel ?? this.priorityLevel,
+    grammarRole: grammarRole ?? this.grammarRole,
+    rootForm: rootForm.present ? rootForm.value : this.rootForm,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -810,6 +987,15 @@ class Card extends DataClass implements Insertable<Card> {
       audioUri: data.audioUri.present ? data.audioUri.value : this.audioUri,
       isHidden: data.isHidden.present ? data.isHidden.value : this.isHidden,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      wordType: data.wordType.present ? data.wordType.value : this.wordType,
+      isCore: data.isCore.present ? data.isCore.value : this.isCore,
+      priorityLevel: data.priorityLevel.present
+          ? data.priorityLevel.value
+          : this.priorityLevel,
+      grammarRole: data.grammarRole.present
+          ? data.grammarRole.value
+          : this.grammarRole,
+      rootForm: data.rootForm.present ? data.rootForm.value : this.rootForm,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -825,6 +1011,11 @@ class Card extends DataClass implements Insertable<Card> {
           ..write('audioUri: $audioUri, ')
           ..write('isHidden: $isHidden, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('wordType: $wordType, ')
+          ..write('isCore: $isCore, ')
+          ..write('priorityLevel: $priorityLevel, ')
+          ..write('grammarRole: $grammarRole, ')
+          ..write('rootForm: $rootForm, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -840,6 +1031,11 @@ class Card extends DataClass implements Insertable<Card> {
     audioUri,
     isHidden,
     sortOrder,
+    wordType,
+    isCore,
+    priorityLevel,
+    grammarRole,
+    rootForm,
     createdAt,
     updatedAt,
   );
@@ -854,18 +1050,28 @@ class Card extends DataClass implements Insertable<Card> {
           other.audioUri == this.audioUri &&
           other.isHidden == this.isHidden &&
           other.sortOrder == this.sortOrder &&
+          other.wordType == this.wordType &&
+          other.isCore == this.isCore &&
+          other.priorityLevel == this.priorityLevel &&
+          other.grammarRole == this.grammarRole &&
+          other.rootForm == this.rootForm &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
 
 class CardsCompanion extends UpdateCompanion<Card> {
   final Value<String> id;
-  final Value<String> categoryId;
+  final Value<String?> categoryId;
   final Value<String> labelAz;
   final Value<String?> imageUri;
   final Value<String?> audioUri;
   final Value<bool> isHidden;
   final Value<int> sortOrder;
+  final Value<String> wordType;
+  final Value<bool> isCore;
+  final Value<String> priorityLevel;
+  final Value<String> grammarRole;
+  final Value<String?> rootForm;
   final Value<String> createdAt;
   final Value<String> updatedAt;
   final Value<int> rowid;
@@ -877,23 +1083,32 @@ class CardsCompanion extends UpdateCompanion<Card> {
     this.audioUri = const Value.absent(),
     this.isHidden = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.wordType = const Value.absent(),
+    this.isCore = const Value.absent(),
+    this.priorityLevel = const Value.absent(),
+    this.grammarRole = const Value.absent(),
+    this.rootForm = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CardsCompanion.insert({
     required String id,
-    required String categoryId,
+    this.categoryId = const Value.absent(),
     required String labelAz,
     this.imageUri = const Value.absent(),
     this.audioUri = const Value.absent(),
     this.isHidden = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.wordType = const Value.absent(),
+    this.isCore = const Value.absent(),
+    this.priorityLevel = const Value.absent(),
+    this.grammarRole = const Value.absent(),
+    this.rootForm = const Value.absent(),
     required String createdAt,
     required String updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       categoryId = Value(categoryId),
        labelAz = Value(labelAz),
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
@@ -905,6 +1120,11 @@ class CardsCompanion extends UpdateCompanion<Card> {
     Expression<String>? audioUri,
     Expression<bool>? isHidden,
     Expression<int>? sortOrder,
+    Expression<String>? wordType,
+    Expression<bool>? isCore,
+    Expression<String>? priorityLevel,
+    Expression<String>? grammarRole,
+    Expression<String>? rootForm,
     Expression<String>? createdAt,
     Expression<String>? updatedAt,
     Expression<int>? rowid,
@@ -917,6 +1137,11 @@ class CardsCompanion extends UpdateCompanion<Card> {
       if (audioUri != null) 'audio_uri': audioUri,
       if (isHidden != null) 'is_hidden': isHidden,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (wordType != null) 'word_type': wordType,
+      if (isCore != null) 'is_core': isCore,
+      if (priorityLevel != null) 'priority_level': priorityLevel,
+      if (grammarRole != null) 'grammar_role': grammarRole,
+      if (rootForm != null) 'root_form': rootForm,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -925,12 +1150,17 @@ class CardsCompanion extends UpdateCompanion<Card> {
 
   CardsCompanion copyWith({
     Value<String>? id,
-    Value<String>? categoryId,
+    Value<String?>? categoryId,
     Value<String>? labelAz,
     Value<String?>? imageUri,
     Value<String?>? audioUri,
     Value<bool>? isHidden,
     Value<int>? sortOrder,
+    Value<String>? wordType,
+    Value<bool>? isCore,
+    Value<String>? priorityLevel,
+    Value<String>? grammarRole,
+    Value<String?>? rootForm,
     Value<String>? createdAt,
     Value<String>? updatedAt,
     Value<int>? rowid,
@@ -943,6 +1173,11 @@ class CardsCompanion extends UpdateCompanion<Card> {
       audioUri: audioUri ?? this.audioUri,
       isHidden: isHidden ?? this.isHidden,
       sortOrder: sortOrder ?? this.sortOrder,
+      wordType: wordType ?? this.wordType,
+      isCore: isCore ?? this.isCore,
+      priorityLevel: priorityLevel ?? this.priorityLevel,
+      grammarRole: grammarRole ?? this.grammarRole,
+      rootForm: rootForm ?? this.rootForm,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -973,6 +1208,21 @@ class CardsCompanion extends UpdateCompanion<Card> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (wordType.present) {
+      map['word_type'] = Variable<String>(wordType.value);
+    }
+    if (isCore.present) {
+      map['is_core'] = Variable<bool>(isCore.value);
+    }
+    if (priorityLevel.present) {
+      map['priority_level'] = Variable<String>(priorityLevel.value);
+    }
+    if (grammarRole.present) {
+      map['grammar_role'] = Variable<String>(grammarRole.value);
+    }
+    if (rootForm.present) {
+      map['root_form'] = Variable<String>(rootForm.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<String>(createdAt.value);
     }
@@ -995,6 +1245,11 @@ class CardsCompanion extends UpdateCompanion<Card> {
           ..write('audioUri: $audioUri, ')
           ..write('isHidden: $isHidden, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('wordType: $wordType, ')
+          ..write('isCore: $isCore, ')
+          ..write('priorityLevel: $priorityLevel, ')
+          ..write('grammarRole: $grammarRole, ')
+          ..write('rootForm: $rootForm, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -1110,7 +1365,7 @@ class $AppSettingsTableTable extends AppSettingsTable
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('Mənə kömək et'),
+    defaultValue: const Constant('Ver'),
   );
   static const VerificationMeta _basePhrase2AudioUriMeta =
       const VerificationMeta('basePhrase2AudioUri');
@@ -1122,7 +1377,7 @@ class $AppSettingsTableTable extends AppSettingsTable
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: false,
-        defaultValue: const Constant('asset://audio/mene_komek_et.wav'),
+        defaultValue: const Constant('asset://audio/ver.wav'),
       );
   @override
   List<GeneratedColumn> get $columns => [
@@ -1288,13 +1543,13 @@ class AppSettingsTableData extends DataClass
   /// Language mode (always 'az' for MVP)
   final String languageMode;
 
-  /// Base phrase 1 text
+  /// Base phrase 1 text (İstəyirəm = I want)
   final String basePhrase1Text;
 
   /// Base phrase 1 audio URI
   final String basePhrase1AudioUri;
 
-  /// Base phrase 2 text
+  /// Base phrase 2 text (Ver = Give)
   final String basePhrase2Text;
 
   /// Base phrase 2 audio URI
@@ -1604,6 +1859,478 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
   }
 }
 
+class $GrammarVariationsTable extends GrammarVariations
+    with TableInfo<$GrammarVariationsTable, GrammarVariation> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GrammarVariationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wordIdMeta = const VerificationMeta('wordId');
+  @override
+  late final GeneratedColumn<String> wordId = GeneratedColumn<String>(
+    'word_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cards (id)',
+    ),
+  );
+  static const VerificationMeta _formMeta = const VerificationMeta('form');
+  @override
+  late final GeneratedColumn<String> form = GeneratedColumn<String>(
+    'form',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _grammarTypeMeta = const VerificationMeta(
+    'grammarType',
+  );
+  @override
+  late final GeneratedColumn<String> grammarType = GeneratedColumn<String>(
+    'grammar_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _audioUriMeta = const VerificationMeta(
+    'audioUri',
+  );
+  @override
+  late final GeneratedColumn<String> audioUri = GeneratedColumn<String>(
+    'audio_uri',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    wordId,
+    form,
+    label,
+    grammarType,
+    audioUri,
+    sortOrder,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'grammar_variations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GrammarVariation> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('word_id')) {
+      context.handle(
+        _wordIdMeta,
+        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wordIdMeta);
+    }
+    if (data.containsKey('form')) {
+      context.handle(
+        _formMeta,
+        form.isAcceptableOrUnknown(data['form']!, _formMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_formMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('grammar_type')) {
+      context.handle(
+        _grammarTypeMeta,
+        grammarType.isAcceptableOrUnknown(
+          data['grammar_type']!,
+          _grammarTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_grammarTypeMeta);
+    }
+    if (data.containsKey('audio_uri')) {
+      context.handle(
+        _audioUriMeta,
+        audioUri.isAcceptableOrUnknown(data['audio_uri']!, _audioUriMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GrammarVariation map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GrammarVariation(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      wordId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}word_id'],
+      )!,
+      form: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}form'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      grammarType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}grammar_type'],
+      )!,
+      audioUri: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}audio_uri'],
+      ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $GrammarVariationsTable createAlias(String alias) {
+    return $GrammarVariationsTable(attachedDatabase, alias);
+  }
+}
+
+class GrammarVariation extends DataClass
+    implements Insertable<GrammarVariation> {
+  /// UUID primary key
+  final String id;
+
+  /// Reference to parent card
+  final String wordId;
+
+  /// The variation form, e.g., "getdi"
+  final String form;
+
+  /// Display label, e.g., "Keçmiş zaman"
+  final String label;
+
+  /// Grammar type: tense, case_, plural, possessive, person, negative, imperative
+  final String grammarType;
+
+  /// Audio URI (asset:// or file://)
+  final String? audioUri;
+
+  /// Sort order within variations for a word
+  final int sortOrder;
+  const GrammarVariation({
+    required this.id,
+    required this.wordId,
+    required this.form,
+    required this.label,
+    required this.grammarType,
+    this.audioUri,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['word_id'] = Variable<String>(wordId);
+    map['form'] = Variable<String>(form);
+    map['label'] = Variable<String>(label);
+    map['grammar_type'] = Variable<String>(grammarType);
+    if (!nullToAbsent || audioUri != null) {
+      map['audio_uri'] = Variable<String>(audioUri);
+    }
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  GrammarVariationsCompanion toCompanion(bool nullToAbsent) {
+    return GrammarVariationsCompanion(
+      id: Value(id),
+      wordId: Value(wordId),
+      form: Value(form),
+      label: Value(label),
+      grammarType: Value(grammarType),
+      audioUri: audioUri == null && nullToAbsent
+          ? const Value.absent()
+          : Value(audioUri),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory GrammarVariation.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GrammarVariation(
+      id: serializer.fromJson<String>(json['id']),
+      wordId: serializer.fromJson<String>(json['wordId']),
+      form: serializer.fromJson<String>(json['form']),
+      label: serializer.fromJson<String>(json['label']),
+      grammarType: serializer.fromJson<String>(json['grammarType']),
+      audioUri: serializer.fromJson<String?>(json['audioUri']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'wordId': serializer.toJson<String>(wordId),
+      'form': serializer.toJson<String>(form),
+      'label': serializer.toJson<String>(label),
+      'grammarType': serializer.toJson<String>(grammarType),
+      'audioUri': serializer.toJson<String?>(audioUri),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  GrammarVariation copyWith({
+    String? id,
+    String? wordId,
+    String? form,
+    String? label,
+    String? grammarType,
+    Value<String?> audioUri = const Value.absent(),
+    int? sortOrder,
+  }) => GrammarVariation(
+    id: id ?? this.id,
+    wordId: wordId ?? this.wordId,
+    form: form ?? this.form,
+    label: label ?? this.label,
+    grammarType: grammarType ?? this.grammarType,
+    audioUri: audioUri.present ? audioUri.value : this.audioUri,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  GrammarVariation copyWithCompanion(GrammarVariationsCompanion data) {
+    return GrammarVariation(
+      id: data.id.present ? data.id.value : this.id,
+      wordId: data.wordId.present ? data.wordId.value : this.wordId,
+      form: data.form.present ? data.form.value : this.form,
+      label: data.label.present ? data.label.value : this.label,
+      grammarType: data.grammarType.present
+          ? data.grammarType.value
+          : this.grammarType,
+      audioUri: data.audioUri.present ? data.audioUri.value : this.audioUri,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GrammarVariation(')
+          ..write('id: $id, ')
+          ..write('wordId: $wordId, ')
+          ..write('form: $form, ')
+          ..write('label: $label, ')
+          ..write('grammarType: $grammarType, ')
+          ..write('audioUri: $audioUri, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, wordId, form, label, grammarType, audioUri, sortOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GrammarVariation &&
+          other.id == this.id &&
+          other.wordId == this.wordId &&
+          other.form == this.form &&
+          other.label == this.label &&
+          other.grammarType == this.grammarType &&
+          other.audioUri == this.audioUri &&
+          other.sortOrder == this.sortOrder);
+}
+
+class GrammarVariationsCompanion extends UpdateCompanion<GrammarVariation> {
+  final Value<String> id;
+  final Value<String> wordId;
+  final Value<String> form;
+  final Value<String> label;
+  final Value<String> grammarType;
+  final Value<String?> audioUri;
+  final Value<int> sortOrder;
+  final Value<int> rowid;
+  const GrammarVariationsCompanion({
+    this.id = const Value.absent(),
+    this.wordId = const Value.absent(),
+    this.form = const Value.absent(),
+    this.label = const Value.absent(),
+    this.grammarType = const Value.absent(),
+    this.audioUri = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GrammarVariationsCompanion.insert({
+    required String id,
+    required String wordId,
+    required String form,
+    required String label,
+    required String grammarType,
+    this.audioUri = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       wordId = Value(wordId),
+       form = Value(form),
+       label = Value(label),
+       grammarType = Value(grammarType);
+  static Insertable<GrammarVariation> custom({
+    Expression<String>? id,
+    Expression<String>? wordId,
+    Expression<String>? form,
+    Expression<String>? label,
+    Expression<String>? grammarType,
+    Expression<String>? audioUri,
+    Expression<int>? sortOrder,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (wordId != null) 'word_id': wordId,
+      if (form != null) 'form': form,
+      if (label != null) 'label': label,
+      if (grammarType != null) 'grammar_type': grammarType,
+      if (audioUri != null) 'audio_uri': audioUri,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GrammarVariationsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? wordId,
+    Value<String>? form,
+    Value<String>? label,
+    Value<String>? grammarType,
+    Value<String?>? audioUri,
+    Value<int>? sortOrder,
+    Value<int>? rowid,
+  }) {
+    return GrammarVariationsCompanion(
+      id: id ?? this.id,
+      wordId: wordId ?? this.wordId,
+      form: form ?? this.form,
+      label: label ?? this.label,
+      grammarType: grammarType ?? this.grammarType,
+      audioUri: audioUri ?? this.audioUri,
+      sortOrder: sortOrder ?? this.sortOrder,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (wordId.present) {
+      map['word_id'] = Variable<String>(wordId.value);
+    }
+    if (form.present) {
+      map['form'] = Variable<String>(form.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (grammarType.present) {
+      map['grammar_type'] = Variable<String>(grammarType.value);
+    }
+    if (audioUri.present) {
+      map['audio_uri'] = Variable<String>(audioUri.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GrammarVariationsCompanion(')
+          ..write('id: $id, ')
+          ..write('wordId: $wordId, ')
+          ..write('form: $form, ')
+          ..write('label: $label, ')
+          ..write('grammarType: $grammarType, ')
+          ..write('audioUri: $audioUri, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1612,9 +2339,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AppSettingsTableTable appSettingsTable = $AppSettingsTableTable(
     this,
   );
+  late final $GrammarVariationsTable grammarVariations =
+      $GrammarVariationsTable(this);
   late final CategoryDao categoryDao = CategoryDao(this as AppDatabase);
   late final CardDao cardDao = CardDao(this as AppDatabase);
   late final SettingsDao settingsDao = SettingsDao(this as AppDatabase);
+  late final GrammarVariationDao grammarVariationDao = GrammarVariationDao(
+    this as AppDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1623,6 +2355,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     categories,
     cards,
     appSettingsTable,
+    grammarVariations,
   ];
 }
 
@@ -1942,12 +2675,17 @@ typedef $$CategoriesTableProcessedTableManager =
 typedef $$CardsTableCreateCompanionBuilder =
     CardsCompanion Function({
       required String id,
-      required String categoryId,
+      Value<String?> categoryId,
       required String labelAz,
       Value<String?> imageUri,
       Value<String?> audioUri,
       Value<bool> isHidden,
       Value<int> sortOrder,
+      Value<String> wordType,
+      Value<bool> isCore,
+      Value<String> priorityLevel,
+      Value<String> grammarRole,
+      Value<String?> rootForm,
       required String createdAt,
       required String updatedAt,
       Value<int> rowid,
@@ -1955,12 +2693,17 @@ typedef $$CardsTableCreateCompanionBuilder =
 typedef $$CardsTableUpdateCompanionBuilder =
     CardsCompanion Function({
       Value<String> id,
-      Value<String> categoryId,
+      Value<String?> categoryId,
       Value<String> labelAz,
       Value<String?> imageUri,
       Value<String?> audioUri,
       Value<bool> isHidden,
       Value<int> sortOrder,
+      Value<String> wordType,
+      Value<bool> isCore,
+      Value<String> priorityLevel,
+      Value<String> grammarRole,
+      Value<String?> rootForm,
       Value<String> createdAt,
       Value<String> updatedAt,
       Value<int> rowid,
@@ -1973,9 +2716,9 @@ final class $$CardsTableReferences
   static $CategoriesTable _categoryIdTable(_$AppDatabase db) => db.categories
       .createAlias($_aliasNameGenerator(db.cards.categoryId, db.categories.id));
 
-  $$CategoriesTableProcessedTableManager get categoryId {
-    final $_column = $_itemColumn<String>('category_id')!;
-
+  $$CategoriesTableProcessedTableManager? get categoryId {
+    final $_column = $_itemColumn<String>('category_id');
+    if ($_column == null) return null;
     final manager = $$CategoriesTableTableManager(
       $_db,
       $_db.categories,
@@ -1984,6 +2727,30 @@ final class $$CardsTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$GrammarVariationsTable, List<GrammarVariation>>
+  _grammarVariationsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.grammarVariations,
+        aliasName: $_aliasNameGenerator(
+          db.cards.id,
+          db.grammarVariations.wordId,
+        ),
+      );
+
+  $$GrammarVariationsTableProcessedTableManager get grammarVariationsRefs {
+    final manager = $$GrammarVariationsTableTableManager(
+      $_db,
+      $_db.grammarVariations,
+    ).filter((f) => f.wordId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _grammarVariationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -2026,6 +2793,31 @@ class $$CardsTableFilterComposer extends Composer<_$AppDatabase, $CardsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get wordType => $composableBuilder(
+    column: $table.wordType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCore => $composableBuilder(
+    column: $table.isCore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get priorityLevel => $composableBuilder(
+    column: $table.priorityLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get grammarRole => $composableBuilder(
+    column: $table.grammarRole,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rootForm => $composableBuilder(
+    column: $table.rootForm,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
@@ -2057,6 +2849,31 @@ class $$CardsTableFilterComposer extends Composer<_$AppDatabase, $CardsTable> {
           ),
     );
     return composer;
+  }
+
+  Expression<bool> grammarVariationsRefs(
+    Expression<bool> Function($$GrammarVariationsTableFilterComposer f) f,
+  ) {
+    final $$GrammarVariationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.grammarVariations,
+      getReferencedColumn: (t) => t.wordId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarVariationsTableFilterComposer(
+            $db: $db,
+            $table: $db.grammarVariations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -2096,6 +2913,31 @@ class $$CardsTableOrderingComposer
 
   ColumnOrderings<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get wordType => $composableBuilder(
+    column: $table.wordType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCore => $composableBuilder(
+    column: $table.isCore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get priorityLevel => $composableBuilder(
+    column: $table.priorityLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get grammarRole => $composableBuilder(
+    column: $table.grammarRole,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rootForm => $composableBuilder(
+    column: $table.rootForm,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2160,6 +3002,25 @@ class $$CardsTableAnnotationComposer
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
+  GeneratedColumn<String> get wordType =>
+      $composableBuilder(column: $table.wordType, builder: (column) => column);
+
+  GeneratedColumn<bool> get isCore =>
+      $composableBuilder(column: $table.isCore, builder: (column) => column);
+
+  GeneratedColumn<String> get priorityLevel => $composableBuilder(
+    column: $table.priorityLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get grammarRole => $composableBuilder(
+    column: $table.grammarRole,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rootForm =>
+      $composableBuilder(column: $table.rootForm, builder: (column) => column);
+
   GeneratedColumn<String> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -2188,6 +3049,32 @@ class $$CardsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> grammarVariationsRefs<T extends Object>(
+    Expression<T> Function($$GrammarVariationsTableAnnotationComposer a) f,
+  ) {
+    final $$GrammarVariationsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.grammarVariations,
+          getReferencedColumn: (t) => t.wordId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$GrammarVariationsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.grammarVariations,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$CardsTableTableManager
@@ -2203,7 +3090,7 @@ class $$CardsTableTableManager
           $$CardsTableUpdateCompanionBuilder,
           (Card, $$CardsTableReferences),
           Card,
-          PrefetchHooks Function({bool categoryId})
+          PrefetchHooks Function({bool categoryId, bool grammarVariationsRefs})
         > {
   $$CardsTableTableManager(_$AppDatabase db, $CardsTable table)
     : super(
@@ -2219,12 +3106,17 @@ class $$CardsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> categoryId = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
                 Value<String> labelAz = const Value.absent(),
                 Value<String?> imageUri = const Value.absent(),
                 Value<String?> audioUri = const Value.absent(),
                 Value<bool> isHidden = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<String> wordType = const Value.absent(),
+                Value<bool> isCore = const Value.absent(),
+                Value<String> priorityLevel = const Value.absent(),
+                Value<String> grammarRole = const Value.absent(),
+                Value<String?> rootForm = const Value.absent(),
                 Value<String> createdAt = const Value.absent(),
                 Value<String> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -2236,6 +3128,11 @@ class $$CardsTableTableManager
                 audioUri: audioUri,
                 isHidden: isHidden,
                 sortOrder: sortOrder,
+                wordType: wordType,
+                isCore: isCore,
+                priorityLevel: priorityLevel,
+                grammarRole: grammarRole,
+                rootForm: rootForm,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -2243,12 +3140,17 @@ class $$CardsTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                required String categoryId,
+                Value<String?> categoryId = const Value.absent(),
                 required String labelAz,
                 Value<String?> imageUri = const Value.absent(),
                 Value<String?> audioUri = const Value.absent(),
                 Value<bool> isHidden = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<String> wordType = const Value.absent(),
+                Value<bool> isCore = const Value.absent(),
+                Value<String> priorityLevel = const Value.absent(),
+                Value<String> grammarRole = const Value.absent(),
+                Value<String?> rootForm = const Value.absent(),
                 required String createdAt,
                 required String updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -2260,6 +3162,11 @@ class $$CardsTableTableManager
                 audioUri: audioUri,
                 isHidden: isHidden,
                 sortOrder: sortOrder,
+                wordType: wordType,
+                isCore: isCore,
+                priorityLevel: priorityLevel,
+                grammarRole: grammarRole,
+                rootForm: rootForm,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -2270,47 +3177,72 @@ class $$CardsTableTableManager
                     (e.readTable(table), $$CardsTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({categoryId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (categoryId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.categoryId,
-                                referencedTable: $$CardsTableReferences
-                                    ._categoryIdTable(db),
-                                referencedColumn: $$CardsTableReferences
-                                    ._categoryIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({categoryId = false, grammarVariationsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (grammarVariationsRefs) db.grammarVariations,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (categoryId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.categoryId,
+                                    referencedTable: $$CardsTableReferences
+                                        ._categoryIdTable(db),
+                                    referencedColumn: $$CardsTableReferences
+                                        ._categoryIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (grammarVariationsRefs)
+                        await $_getPrefetchedData<
+                          Card,
+                          $CardsTable,
+                          GrammarVariation
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CardsTableReferences
+                              ._grammarVariationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CardsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).grammarVariationsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.wordId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2327,7 +3259,7 @@ typedef $$CardsTableProcessedTableManager =
       $$CardsTableUpdateCompanionBuilder,
       (Card, $$CardsTableReferences),
       Card,
-      PrefetchHooks Function({bool categoryId})
+      PrefetchHooks Function({bool categoryId, bool grammarVariationsRefs})
     >;
 typedef $$AppSettingsTableTableCreateCompanionBuilder =
     AppSettingsTableCompanion Function({
@@ -2623,6 +3555,380 @@ typedef $$AppSettingsTableTableProcessedTableManager =
       AppSettingsTableData,
       PrefetchHooks Function()
     >;
+typedef $$GrammarVariationsTableCreateCompanionBuilder =
+    GrammarVariationsCompanion Function({
+      required String id,
+      required String wordId,
+      required String form,
+      required String label,
+      required String grammarType,
+      Value<String?> audioUri,
+      Value<int> sortOrder,
+      Value<int> rowid,
+    });
+typedef $$GrammarVariationsTableUpdateCompanionBuilder =
+    GrammarVariationsCompanion Function({
+      Value<String> id,
+      Value<String> wordId,
+      Value<String> form,
+      Value<String> label,
+      Value<String> grammarType,
+      Value<String?> audioUri,
+      Value<int> sortOrder,
+      Value<int> rowid,
+    });
+
+final class $$GrammarVariationsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $GrammarVariationsTable,
+          GrammarVariation
+        > {
+  $$GrammarVariationsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CardsTable _wordIdTable(_$AppDatabase db) => db.cards.createAlias(
+    $_aliasNameGenerator(db.grammarVariations.wordId, db.cards.id),
+  );
+
+  $$CardsTableProcessedTableManager get wordId {
+    final $_column = $_itemColumn<String>('word_id')!;
+
+    final manager = $$CardsTableTableManager(
+      $_db,
+      $_db.cards,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_wordIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GrammarVariationsTableFilterComposer
+    extends Composer<_$AppDatabase, $GrammarVariationsTable> {
+  $$GrammarVariationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get form => $composableBuilder(
+    column: $table.form,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get grammarType => $composableBuilder(
+    column: $table.grammarType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get audioUri => $composableBuilder(
+    column: $table.audioUri,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CardsTableFilterComposer get wordId {
+    final $$CardsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.wordId,
+      referencedTable: $db.cards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CardsTableFilterComposer(
+            $db: $db,
+            $table: $db.cards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GrammarVariationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GrammarVariationsTable> {
+  $$GrammarVariationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get form => $composableBuilder(
+    column: $table.form,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get grammarType => $composableBuilder(
+    column: $table.grammarType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get audioUri => $composableBuilder(
+    column: $table.audioUri,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CardsTableOrderingComposer get wordId {
+    final $$CardsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.wordId,
+      referencedTable: $db.cards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CardsTableOrderingComposer(
+            $db: $db,
+            $table: $db.cards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GrammarVariationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GrammarVariationsTable> {
+  $$GrammarVariationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get form =>
+      $composableBuilder(column: $table.form, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<String> get grammarType => $composableBuilder(
+    column: $table.grammarType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get audioUri =>
+      $composableBuilder(column: $table.audioUri, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  $$CardsTableAnnotationComposer get wordId {
+    final $$CardsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.wordId,
+      referencedTable: $db.cards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CardsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GrammarVariationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GrammarVariationsTable,
+          GrammarVariation,
+          $$GrammarVariationsTableFilterComposer,
+          $$GrammarVariationsTableOrderingComposer,
+          $$GrammarVariationsTableAnnotationComposer,
+          $$GrammarVariationsTableCreateCompanionBuilder,
+          $$GrammarVariationsTableUpdateCompanionBuilder,
+          (GrammarVariation, $$GrammarVariationsTableReferences),
+          GrammarVariation,
+          PrefetchHooks Function({bool wordId})
+        > {
+  $$GrammarVariationsTableTableManager(
+    _$AppDatabase db,
+    $GrammarVariationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GrammarVariationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GrammarVariationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GrammarVariationsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> wordId = const Value.absent(),
+                Value<String> form = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<String> grammarType = const Value.absent(),
+                Value<String?> audioUri = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GrammarVariationsCompanion(
+                id: id,
+                wordId: wordId,
+                form: form,
+                label: label,
+                grammarType: grammarType,
+                audioUri: audioUri,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String wordId,
+                required String form,
+                required String label,
+                required String grammarType,
+                Value<String?> audioUri = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GrammarVariationsCompanion.insert(
+                id: id,
+                wordId: wordId,
+                form: form,
+                label: label,
+                grammarType: grammarType,
+                audioUri: audioUri,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$GrammarVariationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({wordId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (wordId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.wordId,
+                                referencedTable:
+                                    $$GrammarVariationsTableReferences
+                                        ._wordIdTable(db),
+                                referencedColumn:
+                                    $$GrammarVariationsTableReferences
+                                        ._wordIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GrammarVariationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GrammarVariationsTable,
+      GrammarVariation,
+      $$GrammarVariationsTableFilterComposer,
+      $$GrammarVariationsTableOrderingComposer,
+      $$GrammarVariationsTableAnnotationComposer,
+      $$GrammarVariationsTableCreateCompanionBuilder,
+      $$GrammarVariationsTableUpdateCompanionBuilder,
+      (GrammarVariation, $$GrammarVariationsTableReferences),
+      GrammarVariation,
+      PrefetchHooks Function({bool wordId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2633,4 +3939,6 @@ class $AppDatabaseManager {
       $$CardsTableTableManager(_db, _db.cards);
   $$AppSettingsTableTableTableManager get appSettingsTable =>
       $$AppSettingsTableTableTableManager(_db, _db.appSettingsTable);
+  $$GrammarVariationsTableTableManager get grammarVariations =>
+      $$GrammarVariationsTableTableManager(_db, _db.grammarVariations);
 }

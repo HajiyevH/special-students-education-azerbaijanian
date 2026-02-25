@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
 import '../../../domain/entities/card.dart' as domain;
+import '../../../domain/entities/grammar_variation.dart';
+import '../../../domain/entities/word_type.dart';
 import '../app_database.dart';
 import '../tables/cards_table.dart';
 
@@ -33,6 +35,33 @@ class CardDao extends DatabaseAccessor<AppDatabase> with _$CardDaoMixin {
 
     final rows = await query.get();
     return rows.map(_rowToEntity).toList();
+  }
+
+  /// Get all core words (always visible, independent of categories)
+  Future<List<domain.AacCard>> getCoreWords({bool visibleOnly = true}) async {
+    final query = select(cards)
+      ..where((t) => t.isCore.equals(true))
+      ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]);
+
+    if (visibleOnly) {
+      query.where((t) => t.isHidden.equals(false));
+    }
+
+    final rows = await query.get();
+    return rows.map(_rowToEntity).toList();
+  }
+
+  /// Watch core words for reactive updates
+  Stream<List<domain.AacCard>> watchCoreWords({bool visibleOnly = true}) {
+    var query = select(cards)
+      ..where((t) => t.isCore.equals(true))
+      ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]);
+
+    if (visibleOnly) {
+      query = query..where((t) => t.isHidden.equals(false));
+    }
+
+    return query.watch().map((rows) => rows.map(_rowToEntity).toList());
   }
 
   /// Get a single card by ID
@@ -130,6 +159,11 @@ class CardDao extends DatabaseAccessor<AppDatabase> with _$CardDaoMixin {
       audioUri: row.audioUri,
       isHidden: row.isHidden,
       sortOrder: row.sortOrder,
+      wordType: WordTypeColors.fromString(row.wordType),
+      isCore: row.isCore,
+      priorityLevel: PriorityLevelParser.fromString(row.priorityLevel),
+      grammarRole: GrammarRoleParser.fromString(row.grammarRole),
+      rootForm: row.rootForm,
       createdAt: DateTime.parse(row.createdAt),
       updatedAt: DateTime.parse(row.updatedAt),
     );
@@ -145,6 +179,11 @@ class CardDao extends DatabaseAccessor<AppDatabase> with _$CardDaoMixin {
       audioUri: Value(entity.audioUri),
       isHidden: Value(entity.isHidden),
       sortOrder: Value(entity.sortOrder),
+      wordType: Value(entity.wordType.name),
+      isCore: Value(entity.isCore),
+      priorityLevel: Value(entity.priorityLevel.name),
+      grammarRole: Value(entity.grammarRole.name),
+      rootForm: Value(entity.rootForm),
       createdAt: Value(entity.createdAt.toIso8601String()),
       updatedAt: Value(entity.updatedAt.toIso8601String()),
     );

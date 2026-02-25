@@ -7,17 +7,19 @@ import 'package:path_provider/path_provider.dart';
 
 import 'daos/card_dao.dart';
 import 'daos/category_dao.dart';
+import 'daos/grammar_variation_dao.dart';
 import 'daos/settings_dao.dart';
 import 'tables/cards_table.dart';
 import 'tables/categories_table.dart';
+import 'tables/grammar_variations_table.dart';
 import 'tables/settings_table.dart';
 
 part 'app_database.g.dart';
 
 /// Main application database
 @DriftDatabase(
-  tables: [Categories, Cards, AppSettingsTable],
-  daos: [CategoryDao, CardDao, SettingsDao],
+  tables: [Categories, Cards, AppSettingsTable, GrammarVariations],
+  daos: [CategoryDao, CardDao, SettingsDao, GrammarVariationDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -26,7 +28,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -38,6 +40,22 @@ class AppDatabase extends _$AppDatabase {
         if (from < 2) {
           // Add showLabels column to app_settings table with default value true
           await m.addColumn(appSettingsTable, appSettingsTable.showLabels);
+        }
+        if (from < 3) {
+          // Add wordType and isCore columns to cards table (preserving existing data)
+          await m.addColumn(cards, cards.wordType);
+          await m.addColumn(cards, cards.isCore);
+          // Make categoryId nullable for core words
+          // Note: SQLite doesn't support ALTER COLUMN, so we keep existing data as-is
+          // New core words can have null categoryId
+        }
+        if (from < 4) {
+          // Add Crescendo vocabulary model columns to cards table
+          await m.addColumn(cards, cards.priorityLevel);
+          await m.addColumn(cards, cards.grammarRole);
+          await m.addColumn(cards, cards.rootForm);
+          // Create grammar variations table
+          await m.createTable(grammarVariations);
         }
       },
     );

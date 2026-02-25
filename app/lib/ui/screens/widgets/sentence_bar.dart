@@ -1,30 +1,76 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../domain/services/az_word_reorder.dart';
+import '../../providers/sentence_provider.dart';
 import '../../theme/app_theme.dart';
 
-/// Sentence bar widget for phrase building
-class SentenceBar extends StatelessWidget {
-  final int selectedBasePhrase;
-  final List<String> tokens;
-  final ValueChanged<int> onBasePhraseChanged;
-  final VoidCallback onSpeak;
-  final VoidCallback onClear;
-  final VoidCallback onBackspace;
+/// Fitzgerald Key colors for word-type color coding on token chips
+class _FitzgeraldKey {
+  static const Color directObject = Color(0xFFFFA000); // Gold - nouns
+  static const Color verb = Color(0xFF4CAF50); // Green
+  static const Color modifier = Color(0xFF2196F3); // Blue
+  static const Color subject = Color(0xFFFBC02D); // Yellow
+  static const Color social = Color(0xFFE91E63); // Pink
+  static const Color question = Color(0xFF9C27B0); // Purple
+  static const Color adverb = Color(0xFF00897B); // Teal
+  static const Color negation = Color(0xFFE57373); // Soft red
+  static const Color indirectObject = Color(0xFFFF8A65); // Light orange
+  static Color forRole(GrammarRole role) {
+    switch (role) {
+      case GrammarRole.directObject:
+        return directObject;
+      case GrammarRole.verb:
+        return verb;
+      case GrammarRole.modifier:
+        return modifier;
+      case GrammarRole.subject:
+        return subject;
+      case GrammarRole.social:
+        return social;
+      case GrammarRole.question:
+        return question;
+      case GrammarRole.adverb:
+        return adverb;
+      case GrammarRole.negation:
+        return negation;
+      case GrammarRole.indirectObject:
+        return indirectObject;
+    }
+  }
 
+  /// Light background tint for a given role
+  static Color backgroundForRole(GrammarRole role) {
+    return forRole(role).withAlpha(30);
+  }
+}
+
+/// Proloquo2Go-style message window for sentence building.
+///
+/// Displays SOV-reordered token chips with Fitzgerald Key colors.
+/// No base phrase dropdown — verbs are tapped from the grid like any word.
+class SentenceBar extends ConsumerWidget {
   const SentenceBar({
     super.key,
-    required this.selectedBasePhrase,
-    required this.tokens,
-    required this.onBasePhraseChanged,
-    required this.onSpeak,
-    required this.onClear,
-    required this.onBackspace,
+    this.onSpeak,
+    this.onBackspace,
+    this.onClear,
   });
 
+  final VoidCallback? onSpeak;
+  final VoidCallback? onBackspace;
+  final VoidCallback? onClear;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sentenceState = ref.watch(sentenceNotifierProvider);
+    final isEmpty = sentenceState.isEmpty;
+    final tokens = sentenceState.processedResult?.orderedTokens ??
+        sentenceState.rawTokens;
+
     return Container(
-      padding: const EdgeInsets.all(12),
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: AppTheme.sentenceBarBackground,
         boxShadow: [
@@ -35,54 +81,80 @@ class SentenceBar extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          // Base phrase selector and action buttons
-          Row(
-            children: [
-              // Base phrase dropdown
-              Expanded(
-                child: _BasePhraseSelector(
-                  selectedIndex: selectedBasePhrase,
-                  onChanged: onBasePhraseChanged,
-                ),
-              ),
-              const SizedBox(width: 8),
-              // Action buttons
-              _ActionButton(
-                icon: Icons.volume_up,
-                label: 'Danış',
-                onPressed: onSpeak,
-                isPrimary: true,
-              ),
-              const SizedBox(width: 8),
-              _ActionButton(
-                icon: Icons.backspace,
-                label: 'Sil',
-                onPressed: onBackspace,
-              ),
-              const SizedBox(width: 8),
-              _ActionButton(
-                icon: Icons.clear_all,
-                label: 'Təmizlə',
-                onPressed: onClear,
-              ),
-            ],
+          // Token area (tappable to speak)
+          Expanded(
+            child: GestureDetector(
+              onTap: isEmpty ? null : onSpeak,
+              behavior: HitTestBehavior.opaque,
+              child: isEmpty
+                  ? const _EmptyPlaceholder()
+                  : _TokenList(tokens: tokens),
+            ),
           ),
-          if (tokens.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            // Token chips
-            SizedBox(
-              height: 40,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: tokens.length,
-                separatorBuilder: (context, index) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  return _TokenChip(label: tokens[index]);
-                },
-              ),
+          const SizedBox(width: 8),
+          // Action buttons
+          _ActionButton(
+            key: const Key('sentence_bar_speak'),
+            icon: Icons.volume_up,
+            tooltip: 'Danış',
+            onPressed: isEmpty ? null : onSpeak,
+            isPrimary: true,
+          ),
+          const SizedBox(width: 4),
+          _ActionButton(
+            key: const Key('sentence_bar_backspace'),
+            icon: Icons.backspace_outlined,
+            tooltip: 'Sil',
+            onPressed: isEmpty ? null : onBackspace,
+          ),
+          const SizedBox(width: 4),
+          _ActionButton(
+            key: const Key('sentence_bar_clear'),
+            icon: Icons.delete_outline,
+            tooltip: 'Təmizlə',
+            onPressed: isEmpty ? null : onClear,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Placeholder shown when no tokens are in the sentence
+class _EmptyPlaceholder extends StatelessWidget {
+  const _EmptyPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'Sözləri seçin...',
+      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            color: AppTheme.textSecondary,
+            fontStyle: FontStyle.italic,
+          ),
+    );
+  }
+}
+
+/// Horizontally scrollable list of token chips
+class _TokenList extends StatelessWidget {
+  const _TokenList({required this.tokens});
+
+  final List<WordToken> tokens;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (var i = 0; i < tokens.length; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            SentenceTokenChip(
+              text: tokens[i].text,
+              role: tokens[i].role,
             ),
           ],
         ],
@@ -91,105 +163,78 @@ class SentenceBar extends StatelessWidget {
   }
 }
 
-class _BasePhraseSelector extends StatelessWidget {
-  final int selectedIndex;
-  final ValueChanged<int> onChanged;
-
-  const _BasePhraseSelector({
-    required this.selectedIndex,
-    required this.onChanged,
+/// A single token chip with Fitzgerald Key color coding
+@visibleForTesting
+class SentenceTokenChip extends StatelessWidget {
+  const SentenceTokenChip({
+    super.key,
+    required this.text,
+    required this.role,
   });
+
+  final String text;
+  final GrammarRole role;
 
   @override
   Widget build(BuildContext context) {
-    final phrases = ['İstəyirəm', 'Mənə kömək et'];
+    final borderColor = _FitzgeraldKey.forRole(role);
+    final bgColor = _FitzgeraldKey.backgroundForRole(role);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.cardBorder),
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor, width: 2),
       ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<int>(
-          value: selectedIndex,
-          isExpanded: true,
-          items: phrases.asMap().entries.map((entry) {
-            return DropdownMenuItem(
-              value: entry.key,
-              child: Text(
-                entry.value,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            );
-          }).toList(),
-          onChanged: (value) {
-            if (value != null) {
-              onChanged(value);
-            }
-          },
-        ),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: AppTheme.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
       ),
     );
   }
 }
 
+/// Action button with ≥48dp touch target
 class _ActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-  final bool isPrimary;
-
   const _ActionButton({
+    super.key,
     required this.icon,
-    required this.label,
+    required this.tooltip,
     required this.onPressed,
     this.isPrimary = false,
   });
 
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final bool isPrimary;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 48,
-      child: ElevatedButton(
+      width: AppTheme.minTouchTarget,
+      height: AppTheme.minTouchTarget,
+      child: IconButton(
+        icon: Icon(icon, size: 24),
+        tooltip: tooltip,
         onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isPrimary ? AppTheme.primaryColor : Colors.white,
-          foregroundColor: isPrimary ? Colors.white : AppTheme.textPrimary,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+        style: IconButton.styleFrom(
+          backgroundColor:
+              isPrimary ? AppTheme.primaryColor : Colors.transparent,
+          foregroundColor: onPressed == null
+              ? AppTheme.textSecondary
+              : isPrimary
+                  ? Colors.white
+                  : AppTheme.textPrimary,
+          disabledForegroundColor: AppTheme.textSecondary.withAlpha(100),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
-            side: isPrimary
-                ? BorderSide.none
-                : const BorderSide(color: AppTheme.cardBorder),
           ),
         ),
-        child: Icon(icon, size: 24),
-      ),
-    );
-  }
-}
-
-class _TokenChip extends StatelessWidget {
-  final String label;
-
-  const _TokenChip({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.primaryColor),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: AppTheme.primaryColor,
-            ),
       ),
     );
   }

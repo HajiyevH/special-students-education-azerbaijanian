@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/card.dart';
 import '../../providers/app_providers.dart';
+import '../../utils/responsive_utils.dart';
 import 'card_editor_screen.dart';
 
 /// Provider to get all cards (including hidden) for a category
@@ -53,9 +54,9 @@ class CardListScreen extends ConsumerWidget {
           }
 
           return GridView.builder(
-            padding: const EdgeInsets.all(8),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
+            padding: ResponsiveUtils.getScreenPadding(context),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: ResponsiveUtils.getAdminCardGridColumns(context),
               childAspectRatio: 0.85,
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
