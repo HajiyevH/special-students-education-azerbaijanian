@@ -40,4 +40,15 @@ post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
   end
+  # Fix DKPhotoGallery/DKImagePickerController asset catalog crash on Simulator (Xcode 16+)
+  problematic_assets = [
+    File.join(__dir__, 'Pods', 'DKPhotoGallery', 'DKPhotoGallery', 'Resource', 'Resources', 'Images.xcassets'),
+    File.join(__dir__, 'Pods', 'DKImagePickerController', 'Sources', 'DKImagePickerController', 'Resource', 'Resources', 'Images.xcassets'),
+  ]
+  problematic_assets.each do |path|
+    if File.exist?(path)
+      FileUtils.rm_rf(path)
+      puts "Removed #{path} to fix simulator build"
+    end
+  end
 end
