@@ -1,18 +1,18 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../providers/app_providers.dart';
+import '../../providers/sentence_provider.dart';
 
 /// Screen for backup and restore functionality
 class BackupRestoreScreen extends ConsumerStatefulWidget {
   const BackupRestoreScreen({super.key});
 
   @override
-  ConsumerState<BackupRestoreScreen> createState() => _BackupRestoreScreenState();
+  ConsumerState<BackupRestoreScreen> createState() =>
+      _BackupRestoreScreenState();
 }
 
 class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
@@ -23,16 +23,14 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ehtiyat Nüsxəsi'),
-      ),
+      appBar: AppBar(title: const Text('Ehtiyat Nüsxəsi')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           // Export Section
           _buildSectionHeader('İxrac'),
           const SizedBox(height: 8),
-          
+
           Card(
             child: Column(
               children: [
@@ -62,7 +60,9 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.download),
-                      label: Text(_isExporting ? 'İxrac edilir...' : 'İxrac et'),
+                      label: Text(
+                        _isExporting ? 'İxrac edilir...' : 'İxrac et',
+                      ),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
@@ -72,7 +72,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
               ],
             ),
           ),
-          
+
           if (_lastExportPath != null) ...[
             const SizedBox(height: 8),
             Card(
@@ -91,13 +91,13 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
               ),
             ),
           ],
-          
+
           const SizedBox(height: 24),
-          
+
           // Import Section
           _buildSectionHeader('İdxal'),
           const SizedBox(height: 8),
-          
+
           Card(
             child: Column(
               children: [
@@ -147,10 +147,14 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                               ? const SizedBox(
                                   width: 20,
                                   height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
                                 )
                               : const Icon(Icons.file_open),
-                          label: Text(_isImporting ? 'İdxal edilir...' : 'Fayl seç'),
+                          label: Text(
+                            _isImporting ? 'İdxal edilir...' : 'Fayl seç',
+                          ),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
@@ -162,13 +166,13 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
               ],
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Info Section
           _buildSectionHeader('Məlumat'),
           const SizedBox(height: 8),
-          
+
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -212,16 +216,16 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
 
   Future<void> _exportBackup() async {
     setState(() => _isExporting = true);
-    
+
     try {
       final backupService = ref.read(backupServiceProvider);
       final zipPath = await backupService.exportBackup();
-      
+
       setState(() {
         _lastExportPath = zipPath;
         _isExporting = false;
       });
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -232,13 +236,10 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
       }
     } catch (e) {
       setState(() => _isExporting = false);
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Xəta: $e'),
-            backgroundColor: Colors.red,
-          ),
+          SnackBar(content: Text('Xəta: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -246,10 +247,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
 
   Future<void> _shareBackup(String path) async {
     try {
-      await Share.shareXFiles(
-        [XFile(path)],
-        subject: 'AAC Ehtiyat Nüsxəsi',
-      );
+      await Share.shareXFiles([XFile(path)], subject: 'AAC Ehtiyat Nüsxəsi');
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -284,40 +282,42 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ],
       ),
     );
-    
+
     if (confirmed != true) return;
-    
+
     // Pick file
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['zip'],
     );
-    
+
     if (result == null || result.files.single.path == null) {
       return;
     }
-    
+
     final filePath = result.files.single.path!;
     setState(() => _isImporting = true);
-    
+
     try {
       final backupService = ref.read(backupServiceProvider);
-      
+
       // Validate first
       final validationError = await backupService.validateBackup(filePath);
       if (validationError != null) {
         throw Exception(validationError);
       }
-      
+
       // Import
       await backupService.importBackup(filePath);
-      
+      if (!mounted) return;
+      ref.read(sentenceNotifierProvider.notifier).clear();
+
       // Refresh providers
       ref.invalidate(visibleCategoriesProvider);
       ref.invalidate(appSettingsProvider);
-      
+
       setState(() => _isImporting = false);
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -325,13 +325,13 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
             backgroundColor: Colors.green,
           ),
         );
-        
+
         // Go back to dashboard
         Navigator.pop(context);
       }
     } catch (e) {
       setState(() => _isImporting = false);
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

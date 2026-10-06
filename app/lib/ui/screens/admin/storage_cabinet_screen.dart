@@ -6,12 +6,11 @@ import '../../../domain/entities/grammar_variation.dart';
 import '../../../domain/entities/word_type.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
+import 'card_editor_screen.dart';
 
 /// Provider for all cards (including hidden) for admin storage cabinet
-final storageCabinetCardsProvider =
-    FutureProvider<List<AacCard>>((ref) async {
-  final db = ref.watch(databaseProvider);
-  return db.cardDao.getAll();
+final storageCabinetCardsProvider = FutureProvider<List<AacCard>>((ref) async {
+  return ref.watch(cardRepositoryProvider).getAll();
 });
 
 /// Admin screen for managing vocabulary across priority tiers (L1/L2/Storage).
@@ -39,9 +38,7 @@ class _StorageCabinetScreenState extends ConsumerState<StorageCabinetScreen> {
           PopupMenuButton<PriorityLevel?>(
             icon: Icon(
               Icons.filter_list,
-              color: _filterLevel != null
-                  ? AppTheme.primaryColor
-                  : null,
+              color: _filterLevel != null ? AppTheme.primaryColor : null,
             ),
             tooltip: 'Səviyyəyə görə süz',
             onSelected: (level) => setState(() => _filterLevel = level),
@@ -82,8 +79,7 @@ class _StorageCabinetScreenState extends ConsumerState<StorageCabinetScreen> {
           Expanded(
             child: cardsAsync.when(
               data: (cards) => _buildWordList(cards),
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => Center(child: Text('Xəta: $error')),
             ),
           ),
@@ -103,8 +99,9 @@ class _StorageCabinetScreenState extends ConsumerState<StorageCabinetScreen> {
     }
 
     if (_filterLevel != null) {
-      filtered =
-          filtered.where((c) => c.priorityLevel == _filterLevel).toList();
+      filtered = filtered
+          .where((c) => c.priorityLevel == _filterLevel)
+          .toList();
     }
 
     if (filtered.isEmpty) {
@@ -160,14 +157,19 @@ class _WordListItem extends StatelessWidget {
   final AacCard card;
   final ValueChanged<PriorityLevel> onPriorityChanged;
 
-  const _WordListItem({
-    required this.card,
-    required this.onPriorityChanged,
-  });
+  const _WordListItem({required this.card, required this.onPriorityChanged});
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => CardEditorScreen(
+            card: card,
+            categoryId: card.categoryId ?? 'core-words',
+          ),
+        ),
+      ),
       title: Text(
         card.labelAz,
         style: const TextStyle(fontWeight: FontWeight.w500),
@@ -251,10 +253,7 @@ class _GrammarRoleBadge extends StatelessWidget {
       ),
       child: Text(
         _grammarRoleLabel(role),
-        style: TextStyle(
-          fontSize: 11,
-          color: Colors.grey.shade700,
-        ),
+        style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
       ),
     );
   }

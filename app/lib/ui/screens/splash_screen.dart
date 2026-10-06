@@ -25,12 +25,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   Future<void> _initializeApp() async {
     try {
       setState(() => _status = 'Verilənlər bazası hazırlanır...');
-      
+
       // Trigger app initialization (seeds database on first run)
       await ref.read(appInitializerProvider.future);
-      
+      if (!mounted) return;
+
       setState(() => _status = 'Hazırdır!');
-      
+
       // Small delay to show success
       await Future<void>.delayed(const Duration(milliseconds: 500));
 
@@ -40,6 +41,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         );
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _status = 'Xəta: $e';
         _hasError = true;
@@ -66,10 +68,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Text(
-              'Səsim',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
+            Text('Səsim', style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 8),
             Text(
               _status,
@@ -92,6 +91,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                     _hasError = false;
                     _status = 'Yüklənir...';
                   });
+                  ref.invalidate(appInitializerProvider);
                   _initializeApp();
                 },
                 child: const Text('Yenidən cəhd et'),

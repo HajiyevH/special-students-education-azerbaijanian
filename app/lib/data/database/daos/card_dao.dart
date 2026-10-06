@@ -15,7 +15,8 @@ class CardDao extends DatabaseAccessor<AppDatabase> with _$CardDaoMixin {
 
   /// Get all cards ordered by sortOrder
   Future<List<domain.AacCard>> getAll() async {
-    final query = select(cards)..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]);
+    final query = select(cards)
+      ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]);
     final rows = await query.get();
     return rows.map(_rowToEntity).toList();
   }
@@ -85,26 +86,42 @@ class CardDao extends DatabaseAccessor<AppDatabase> with _$CardDaoMixin {
 
   /// Update an existing card
   Future<void> updateCard(domain.AacCard card) async {
-    await (update(cards)..where((t) => t.id.equals(card.id)))
-        .write(_entityToCompanion(card));
+    await (update(
+      cards,
+    )..where((t) => t.id.equals(card.id))).write(_entityToCompanion(card));
   }
 
   /// Delete a card by ID
   Future<void> deleteCard(String id) async {
-    await (delete(cards)..where((t) => t.id.equals(id))).go();
+    await transaction(() async {
+      await attachedDatabase.grammarVariationDao.deleteVariationsForWord(id);
+      await (delete(cards)..where((t) => t.id.equals(id))).go();
+    });
   }
 
   /// Delete all cards in a category
   Future<void> deleteByCategory(String categoryId) async {
-    await (delete(cards)..where((t) => t.categoryId.equals(categoryId))).go();
+    await transaction(() async {
+      final existing = await getByCategory(categoryId, visibleOnly: false);
+      for (final card in existing) {
+        await attachedDatabase.grammarVariationDao.deleteVariationsForWord(
+          card.id,
+        );
+      }
+      await (delete(cards)..where((t) => t.categoryId.equals(categoryId))).go();
+    });
   }
 
   /// Update sort order for cards within a category
-  Future<void> updateSortOrder(String categoryId, List<String> orderedIds) async {
+  Future<void> updateSortOrder(
+    String categoryId,
+    List<String> orderedIds,
+  ) async {
     await transaction(() async {
       for (var i = 0; i < orderedIds.length; i++) {
-        await (update(cards)..where((t) => t.id.equals(orderedIds[i])))
-            .write(CardsCompanion(sortOrder: Value(i)));
+        await (update(cards)..where((t) => t.id.equals(orderedIds[i]))).write(
+          CardsCompanion(sortOrder: Value(i)),
+        );
       }
     });
   }
@@ -145,7 +162,8 @@ class CardDao extends DatabaseAccessor<AppDatabase> with _$CardDaoMixin {
 
   /// Watch all cards
   Stream<List<domain.AacCard>> watchAll() {
-    final query = select(cards)..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]);
+    final query = select(cards)
+      ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]);
     return query.watch().map((rows) => rows.map(_rowToEntity).toList());
   }
 

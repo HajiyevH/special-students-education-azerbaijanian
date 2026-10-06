@@ -53,13 +53,17 @@ class CategoryDao extends DatabaseAccessor<AppDatabase>
 
   /// Update an existing category
   Future<void> updateCategory(domain.Category category) async {
-    await (update(categories)..where((t) => t.id.equals(category.id)))
-        .write(_entityToCompanion(category));
+    await (update(categories)..where((t) => t.id.equals(category.id))).write(
+      _entityToCompanion(category),
+    );
   }
 
   /// Delete a category by ID
   Future<void> deleteCategory(String id) async {
-    await (delete(categories)..where((t) => t.id.equals(id))).go();
+    await transaction(() async {
+      await attachedDatabase.cardDao.deleteByCategory(id);
+      await (delete(categories)..where((t) => t.id.equals(id))).go();
+    });
   }
 
   /// Update sort order for multiple categories

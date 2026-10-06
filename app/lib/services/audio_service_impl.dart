@@ -1,16 +1,25 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as path;
 import 'package:record/record.dart';
 
 import 'audio_service.dart';
 
 /// Concrete implementation of AudioService using just_audio and record
 class AudioServiceImpl implements AudioService {
-  final AudioPlayer _player = AudioPlayer();
-  final AudioRecorder _recorder = AudioRecorder();
-  
+  final AudioPlayer _player;
+  final AudioRecorder _recorder;
+  int _operation = 0;
+  Future<void> _loadQueue = Future<void>.value();
+
+  AudioServiceImpl({AudioPlayer? player, AudioRecorder? recorder})
+    : _player = player ?? AudioPlayer(),
+      _recorder = recorder ?? AudioRecorder();
+
   bool _isRecording = false;
   String? _appDirectory;
 
@@ -30,27 +39,41 @@ class AudioServiceImpl implements AudioService {
 
   @override
   Future<void> play(String? uri) async {
-    if (uri == null || uri.isEmpty) return;
+    final operation = ++_operation;
+    await _playClip(uri, operation);
+  }
 
+  Future<void> _playClip(String? uri, int operation) async {
+    if (uri == null || uri.trim().isEmpty) return;
     try {
-      await _player.stop();
-      
-      if (uri.startsWith('asset://')) {
-        // Convert asset:// URI to Flutter asset path
-        final assetPath = uri.replaceFirst('asset://', 'assets/');
-        await _player.setAsset(assetPath);
-      } else if (uri.startsWith('file://')) {
-        // File URI - resolve to absolute path for recorded audio
-        final relativePath = uri.replaceFirst('file://', '');
-        final appDir = await _getAppDirectory();
-        final absolutePath = '$appDir/$relativePath';
-        await _player.setFilePath(absolutePath);
-      } else {
-        // Assume it's a direct path or URL
-        await _player.setUrl(uri);
-      }
-      
-      await _player.play();
+      Future<void>? playback;
+      // Serialize source changes. New taps cancel older requests and sequences.
+      _loadQueue = _loadQueue.catchError((Object _) {}).then((_) async {
+        if (operation != _operation) return;
+        await _player.stop();
+        if (operation != _operation) return;
+        if (uri.startsWith('asset://')) {
+          // Convert asset:// URI to Flutter asset path
+          final assetPath = uri.replaceFirst('asset://', 'assets/');
+          await _player.setAsset(assetPath);
+        } else {
+          // File URI - resolve to absolute path for recorded audio
+          final filePath = uri.startsWith('file:///')
+              ? Uri.parse(uri).toFilePath()
+              : uri.startsWith('file://')
+              ? path.join(await _getAppDirectory(), uri.substring(7))
+              : uri;
+          if (!await File(filePath).exists()) {
+            throw FileSystemException('Audio file not found', filePath);
+          }
+          await _player.setFilePath(filePath);
+        }
+        if (operation != _operation) return;
+        // just_audio completes this future when playback ends or is stopped.
+        playback = _player.play();
+      });
+      await _loadQueue;
+      if (playback != null) await playback;
     } on PlatformException catch (e) {
       // Asset not found - log for debugging
       debugPrint('Audio asset not found: $uri - Error: $e');
@@ -62,16 +85,13 @@ class AudioServiceImpl implements AudioService {
 
   @override
   Future<void> playSequence(List<String?> uris) async {
+    final operation = ++_operation;
     for (final uri in uris) {
-      if (uri == null || uri.isEmpty) continue;
-      
-      await play(uri);
-      
-      // Wait for playback to complete
-      await _player.playerStateStream.firstWhere(
-        (state) => state.processingState == ProcessingState.completed,
-      );
-      
+      if (operation != _operation) return;
+      if (uri == null || uri.trim().isEmpty) continue;
+      await _playClip(uri, operation);
+      if (operation != _operation) return;
+
       // Small gap between clips for natural speech flow
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
@@ -79,11 +99,14 @@ class AudioServiceImpl implements AudioService {
 
   @override
   Future<void> stop() async {
+    ++_operation;
+    await _loadQueue.catchError((Object _) {});
     await _player.stop();
   }
 
   @override
   Future<void> startRecording(String path) async {
+    await stop();
     if (_isRecording) {
       await stopRecording();
     }
@@ -93,8 +116,6 @@ class AudioServiceImpl implements AudioService {
       throw Exception('Microphone permission not granted');
     }
 
-    _isRecording = true;
-
     await _recorder.start(
       const RecordConfig(
         encoder: AudioEncoder.aacLc,
@@ -103,6 +124,7 @@ class AudioServiceImpl implements AudioService {
       ),
       path: path,
     );
+    _isRecording = true;
   }
 
   @override
@@ -111,12 +133,13 @@ class AudioServiceImpl implements AudioService {
 
     final path = await _recorder.stop();
     _isRecording = false;
-    
+
     return path;
   }
 
   @override
   Future<void> dispose() async {
+    await stop();
     if (_isRecording) {
       await _recorder.stop();
     }

@@ -1,9 +1,6 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+import 'connection_native.dart'
+    if (dart.library.js_interop) 'connection_preview.dart';
 
 import 'daos/card_dao.dart';
 import 'daos/category_dao.dart';
@@ -22,13 +19,13 @@ part 'app_database.g.dart';
   daos: [CategoryDao, CardDao, SettingsDao, GrammarVariationDao],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase() : super(openConnection());
 
   /// Constructor for testing with custom executor
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration {
@@ -57,15 +54,12 @@ class AppDatabase extends _$AppDatabase {
           // Create grammar variations table
           await m.createTable(grammarVariations);
         }
+        if (from < 5) {
+          // Older upgrades added metadata without rebuilding categoryId's
+          // NOT NULL constraint. Preserve rows and allow category-free core words.
+          await m.alterTable(TableMigration(cards));
+        }
       },
     );
   }
-}
-
-LazyDatabase _openConnection() {
-  return LazyDatabase(() async {
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dbFolder.path, 'aac_app.sqlite'));
-    return NativeDatabase.createInBackground(file);
-  });
 }

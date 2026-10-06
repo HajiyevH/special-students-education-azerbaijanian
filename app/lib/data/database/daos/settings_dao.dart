@@ -34,14 +34,16 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
       await _insertDefaults();
     }
 
-    await (update(appSettingsTable)..where((t) => t.id.equals(1)))
-        .write(_entityToCompanion(settings));
+    await (update(
+      appSettingsTable,
+    )..where((t) => t.id.equals(1))).write(_entityToCompanion(settings));
   }
 
   /// Reset to default settings
   Future<void> reset() async {
-    await (update(appSettingsTable)..where((t) => t.id.equals(1)))
-        .write(_entityToCompanion(AppSettings.defaults));
+    await (update(appSettingsTable)..where((t) => t.id.equals(1))).write(
+      _entityToCompanion(AppSettings.defaults),
+    );
   }
 
   /// Watch settings for changes
@@ -64,9 +66,7 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
 
   /// Insert default settings
   Future<void> _insertDefaults() async {
-    await into(appSettingsTable).insert(
-      AppSettingsTableCompanion.insert(),
-    );
+    await into(appSettingsTable).insert(AppSettingsTableCompanion.insert());
   }
 
   /// Convert database row to domain entity
@@ -74,13 +74,13 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
     // Fix legacy .m4a extensions to .wav (migration fix)
     var phrase1Audio = row.basePhrase1AudioUri;
     var phrase2Audio = row.basePhrase2AudioUri;
-    if (phrase1Audio.endsWith('.m4a')) {
-      phrase1Audio = phrase1Audio.replaceAll('.m4a', '.wav');
+    if (phrase1Audio == 'asset://audio/isteyirem.m4a') {
+      phrase1Audio = 'asset://audio/isteyirem.wav';
     }
-    if (phrase2Audio.endsWith('.m4a')) {
-      phrase2Audio = phrase2Audio.replaceAll('.m4a', '.wav');
+    if (phrase2Audio == 'asset://audio/mene_komek_et.m4a') {
+      phrase2Audio = 'asset://audio/mene_komek_et.wav';
     }
-    
+
     return AppSettings(
       gridSize: row.gridSize,
       animationsEnabled: row.animationsEnabled,

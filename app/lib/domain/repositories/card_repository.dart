@@ -1,12 +1,18 @@
 import '../entities/card.dart';
+import '../entities/grammar_variation.dart';
 
 /// Repository interface for Card operations
 abstract class CardRepository {
   /// Get all cards ordered by sort_order
   Future<List<AacCard>> getAll();
+  Stream<List<AacCard>> watchAll();
+  Future<List<GrammarVariation>> getVariations(String wordId);
 
   /// Get cards by category ID, optionally filtering hidden cards
-  Future<List<AacCard>> getByCategory(String categoryId, {bool visibleOnly = true});
+  Future<List<AacCard>> getByCategory(
+    String categoryId, {
+    bool visibleOnly = true,
+  });
 
   /// Get all core words (always visible, independent of categories)
   Future<List<AacCard>> getCoreWords({bool visibleOnly = true});
@@ -30,7 +36,10 @@ abstract class CardRepository {
   Future<bool> hasAny();
 
   /// Watch cards for a specific category
-  Stream<List<AacCard>> watchByCategory(String categoryId, {bool visibleOnly = true});
+  Stream<List<AacCard>> watchByCategory(
+    String categoryId, {
+    bool visibleOnly = true,
+  });
 
   /// Watch core words for reactive updates
   Stream<List<AacCard>> watchCoreWords({bool visibleOnly = true});

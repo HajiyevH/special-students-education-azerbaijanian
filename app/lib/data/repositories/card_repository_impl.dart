@@ -1,4 +1,5 @@
 import '../../domain/entities/card.dart' as domain;
+import '../../domain/entities/grammar_variation.dart';
 import '../../domain/repositories/card_repository.dart';
 import '../database/daos/card_dao.dart';
 
@@ -10,13 +11,17 @@ class CardRepositoryImpl implements CardRepository {
 
   @override
   Future<List<domain.AacCard>> getAll() => _dao.getAll();
+  @override
+  Stream<List<domain.AacCard>> watchAll() => _dao.watchAll();
+  @override
+  Future<List<GrammarVariation>> getVariations(String wordId) =>
+      _dao.attachedDatabase.grammarVariationDao.getVariationsForWord(wordId);
 
   @override
   Future<List<domain.AacCard>> getByCategory(
     String categoryId, {
     bool visibleOnly = true,
-  }) =>
-      _dao.getByCategory(categoryId, visibleOnly: visibleOnly);
+  }) => _dao.getByCategory(categoryId, visibleOnly: visibleOnly);
 
   @override
   Future<List<domain.AacCard>> getCoreWords({bool visibleOnly = true}) =>
@@ -45,8 +50,7 @@ class CardRepositoryImpl implements CardRepository {
   Stream<List<domain.AacCard>> watchByCategory(
     String categoryId, {
     bool visibleOnly = true,
-  }) =>
-      _dao.watchByCategory(categoryId, visibleOnly: visibleOnly);
+  }) => _dao.watchByCategory(categoryId, visibleOnly: visibleOnly);
 
   @override
   Stream<List<domain.AacCard>> watchCoreWords({bool visibleOnly = true}) =>

@@ -27,6 +27,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _loadSettings() async {
     final settingsRepo = ref.read(settingsRepositoryProvider);
     final settings = await settingsRepo.get();
+    if (!mounted) return;
     setState(() {
       // Clamp gridSize to valid slider range (2-6) to prevent crash
       _gridSize = settings.gridSize.clamp(2, 6);
@@ -39,16 +40,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _saveSettings() async {
     final settingsRepo = ref.read(settingsRepositoryProvider);
     final settings = await settingsRepo.get();
-    
+
     final updated = settings.copyWith(
       gridSize: _gridSize,
       animationsEnabled: _animationsEnabled,
       showLabels: _showLabels,
     );
-    
+
     await settingsRepo.update(updated);
     ref.invalidate(appSettingsProvider);
-    
+
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -76,8 +77,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           if (_hasChanges)
             TextButton.icon(
               onPressed: _saveSettings,
-              icon: const Icon(Icons.save, color: Colors.white),
-              label: const Text('Saxla', style: TextStyle(color: Colors.white)),
+              icon: const Icon(Icons.save),
+              label: const Text('Saxla'),
             ),
         ],
       ),
@@ -87,7 +88,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           // Display Settings Section
           _buildSectionHeader('Ekran'),
           const SizedBox(height: 8),
-          
+
           // Grid size
           Card(
             child: Padding(
@@ -108,7 +109,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Row(
                     children: [
                       IconButton(
-                        onPressed: _gridSize > 2 
+                        onPressed: _gridSize > 2
                             ? () => setState(() {
                                 _gridSize--;
                                 _hasChanges = true;
@@ -144,7 +145,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         width: 40,
                         child: Text(
                           '$_gridSize',
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -154,9 +158,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Animations toggle
           Card(
             child: SwitchListTile(
@@ -171,9 +175,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               },
             ),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Show labels toggle
           Card(
             child: SwitchListTile(
@@ -188,13 +192,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               },
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Info Section
           _buildSectionHeader('Məlumat'),
           const SizedBox(height: 8),
-          
+
           Card(
             child: Column(
               children: [
@@ -224,13 +228,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ],
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Reset Section
           _buildSectionHeader('Sıfırlama'),
           const SizedBox(height: 8),
-          
+
           Card(
             child: ListTile(
               leading: const Icon(Icons.restore, color: Colors.orange),
@@ -261,15 +265,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<String> _getDatabaseInfo() async {
     final categoryRepo = ref.read(categoryRepositoryProvider);
     final cardRepo = ref.read(cardRepositoryProvider);
-    
+
     final categories = await categoryRepo.getAll();
     final cards = await cardRepo.getAll();
-    
+
     return '${categories.length} kateqoriya, ${cards.length} kart';
   }
 
   void _confirmResetSettings() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Təsdiq'),
@@ -299,7 +303,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await settingsRepo.reset();
     ref.invalidate(appSettingsProvider);
     await _loadSettings();
-    
+
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

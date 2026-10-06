@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:aac_app/services/file_service_impl.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late FileServiceImpl fileService;
   late Directory tempDir;
 
@@ -41,7 +42,10 @@ void main() {
 
     group('isAssetUri', () {
       test('returns true for asset:// URIs', () {
-        expect(fileService.isAssetUri('asset://symbols/food/bread.png'), isTrue);
+        expect(
+          fileService.isAssetUri('asset://symbols/food/bread.png'),
+          isTrue,
+        );
       });
 
       test('returns false for file:// URIs', () {
@@ -49,14 +53,25 @@ void main() {
       });
 
       test('returns false for other URIs', () {
-        expect(fileService.isAssetUri('https://example.com/image.png'), isFalse);
+        expect(
+          fileService.isAssetUri('https://example.com/image.png'),
+          isFalse,
+        );
       });
     });
 
     group('fileExists', () {
-      test('returns true for asset:// URIs (assumed to exist)', () async {
-        final exists = await fileService.fileExists('asset://symbols/food/bread.png');
+      test('returns true for bundled assets that exist', () async {
+        final exists = await fileService.fileExists(
+          'asset://symbols/food/bread.png',
+        );
         expect(exists, isTrue);
+      });
+      test('returns false for a missing bundled asset', () async {
+        expect(
+          await fileService.fileExists('asset://audio/not-present.wav'),
+          false,
+        );
       });
     });
 
@@ -67,7 +82,7 @@ void main() {
         final audioDir = Directory('${tempDir.path}/audio');
         await imagesDir.create(recursive: true);
         await audioDir.create(recursive: true);
-        
+
         final imageFile = File('${imagesDir.path}/test-card.png');
         final audioFile = File('${audioDir.path}/test-card.m4a');
         await imageFile.writeAsBytes([1, 2, 3, 4]);

@@ -24,9 +24,10 @@ class SeedImporter {
     required AppDatabase database,
     AssetBundle? assetBundle,
     AssetValidator? assetValidator,
-  })  : _database = database,
-        _assetBundle = assetBundle ?? rootBundle,
-        _assetValidator = assetValidator ?? AssetValidator(assetBundle: assetBundle);
+  }) : _database = database,
+       _assetBundle = assetBundle ?? rootBundle,
+       _assetValidator =
+           assetValidator ?? AssetValidator(assetBundle: assetBundle);
 
   /// Check if seed data has already been imported
   Future<bool> needsSeeding() async {
@@ -54,14 +55,14 @@ class SeedImporter {
   /// Import seed data from a JSON string
   Future<void> importFromJson(String jsonString) async {
     final data = json.decode(jsonString) as Map<String, dynamic>;
-    
+
     final categoriesJson = data['categories'] as List<dynamic>;
     final cardsJson = data['cards'] as List<dynamic>;
     final grammarVariationsJson =
         data['grammar_variations'] as List<dynamic>? ?? [];
-    
+
     final now = DateTime.now();
-    
+
     // Parse categories
     final categories = categoriesJson.map((c) {
       final map = c as Map<String, dynamic>;
@@ -79,11 +80,11 @@ class SeedImporter {
     final invalidAssets = await _assetValidator.validateCardAssets(
       cardsJson.cast<Map<String, dynamic>>(),
     );
-    
+
     if (invalidAssets.isNotEmpty) {
       debugPrint(
         '[AssetValidator] Found ${invalidAssets.length} card(s) with missing assets:\n'
-        '${invalidAssets.entries.map((e) => '  - ${e.key}: ${e.value.join(", ")}').join('\n')}'
+        '${invalidAssets.entries.map((e) => '  - ${e.key}: ${e.value.join(", ")}').join('\n')}',
       );
     }
 
@@ -99,13 +100,21 @@ class SeedImporter {
       final priorityLevelStr = map['priority_level'] as String?;
       final grammarRoleStr = map['grammar_role'] as String?;
       final rootForm = map['root_form'] as String?;
-      
+
       return domain.AacCard(
         id: cardId,
         categoryId: categoryId,
         labelAz: map['label_az'] as String,
-        imageUri: imageUri?.isEmpty ?? true ? null : imageUri,
-        audioUri: audioUri?.isEmpty ?? true ? null : audioUri,
+        imageUri:
+            (imageUri?.isEmpty ?? true) ||
+                (invalidAssets[cardId]?.contains(imageUri) ?? false)
+            ? null
+            : imageUri,
+        audioUri:
+            (audioUri?.isEmpty ?? true) ||
+                (invalidAssets[cardId]?.contains(audioUri) ?? false)
+            ? null
+            : audioUri,
         isHidden: map['is_hidden'] as bool,
         sortOrder: map['sort_order'] as int,
         wordType: WordTypeColors.fromString(wordTypeStr),
@@ -116,21 +125,7 @@ class SeedImporter {
         createdAt: now,
         updatedAt: now,
       );
-    })
-    .where((card) {
-      // Filter out cards with missing image assets
-      if (card.imageUri != null && invalidAssets.containsKey(card.id)) {
-        final invalid = invalidAssets[card.id] ?? [];
-        if (invalid.contains(card.imageUri)) {
-          debugPrint(
-            '[SeedImporter] Filtering out card "${card.id}" due to missing image asset'
-          );
-          return false;
-        }
-      }
-      return true;
-    })
-    .toList();
+    }).toList();
 
     // Parse grammar variations
     final insertedCardIds = cards.map((c) => c.id).toSet();
@@ -154,21 +149,25 @@ class SeedImporter {
         .toList();
 
     // Insert into database (categories first due to foreign key)
-    await _database.categoryDao.insertAll(categories);
-    await _database.cardDao.insertAll(cards);
+    await _database.transaction(() async {
+      await _database.categoryDao.insertAll(categories);
+      await _database.cardDao.insertAll(cards);
 
-    // Insert grammar variations (after cards due to foreign key)
-    if (grammarVariationCompanions.isNotEmpty) {
-      await _database.grammarVariationDao
-          .insertVariations(grammarVariationCompanions);
-      debugPrint(
-        '[SeedImporter] Imported ${grammarVariationCompanions.length} grammar variation(s)',
-      );
-    }
-    
+      // Insert grammar variations (after cards due to foreign key)
+      if (grammarVariationCompanions.isNotEmpty) {
+        await _database.grammarVariationDao.insertVariations(
+          grammarVariationCompanions,
+        );
+        debugPrint(
+          '[SeedImporter] Imported ${grammarVariationCompanions.length} grammar variation(s)',
+        );
+      }
+    });
+
     if (invalidAssets.isNotEmpty) {
-      final filteredCount = cardsJson.length - cards.length;
-      debugPrint('[SeedImporter] Filtered out $filteredCount card(s) with missing assets');
+      debugPrint(
+        '[SeedImporter] Unavailable media cleared; all vocabulary retained',
+      );
     }
   }
 
@@ -176,10 +175,10 @@ class SeedImporter {
   Future<SeedStats> getSeedStats() async {
     final categoryDao = _database.categoryDao;
     final cardDao = _database.cardDao;
-    
+
     final categories = await categoryDao.getAll();
     final cards = await cardDao.getAll();
-    
+
     return SeedStats(
       categoryCount: categories.length,
       cardCount: cards.length,
