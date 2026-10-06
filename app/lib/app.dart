@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'ui/screens/splash_screen.dart';
@@ -14,6 +15,13 @@ class AacApp extends StatelessWidget {
       title: 'AAC Azərbaycan',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      builder: kIsWeb
+          ? (context, child) => Banner(
+              message: 'Ön baxış',
+              location: BannerLocation.bottomEnd,
+              child: child!,
+            )
+          : null,
       home: const SplashScreen(),
     );
   }
@@ -25,8 +33,6 @@ class AacAppRoot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ProviderScope(
-      child: AacApp(),
-    );
+    return const ProviderScope(child: AacApp());
   }
 }
