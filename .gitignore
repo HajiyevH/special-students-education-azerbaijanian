@@ -6,6 +6,7 @@
 *.p12
 secrets/
 credentials/
+tools/.elevenlabs-output/
 config/secrets.yaml
 
 # Azure TTS Keys (if stored locally)

@@ -1,96 +1,65 @@
-# AAC Asset Generation Tools
+# Azerbaijani AAC audio and symbols
 
-This directory contains tools for generating assets for the Azerbaijani AAC app.
+## ElevenLabs workflow
 
-## generate_assets.py
+To prepare all applicable vocabulary forms first, run `dart run tool/prepare_word_forms.dart` from `app/`. This uses the runtime grammar rules, preserves matching existing recordings, and updates both seed files without network calls. It currently prepares 2,426 form entries; most still require language/pronunciation review. Generate audio in small reviewed batches rather than treating the full list as approved for paid generation.
 
-Automatically downloads pictogram images from ARASAAC and generates Azerbaijani audio using Azure Text-to-Speech.
+`generate_elevenlabs_audio.py` uses Python's standard library; no new dependency is needed. It generates individual Azerbaijani word/form clips with `eleven_v3`, `language_code: az`, and MP3 output. The installed app stays offline.
 
-### Prerequisites
+1. Choose a voice from your ElevenLabs account. Configure these values in the ignored project `.env` file (or the process environment):
 
-```bash
-# Install Python dependencies
-pip install requests
-
-# Set up Azure Speech Service (for audio generation)
-# 1. Create a Speech resource at https://portal.azure.com
-# 2. Get your key and region from the resource's "Keys and Endpoint" page
-export AZURE_SPEECH_KEY="your-subscription-key"
-export AZURE_SPEECH_REGION="westeurope"  # or your region
+```dotenv
+ELEVENLABS_API_KEY=your-local-key
+ELEVENLABS_VOICE_ID=your-selected-voice-id
 ```
 
-### Usage
+Do not commit that file. An alternate credentials file can be supplied using `--env-file /path/to/local.env`.
 
-```bash
-# From project root directory:
+2. Preview the five pronunciation samples without using credits:
 
-# Full run - download images AND generate audio
-python tools/generate_assets.py
-
-# Download images only (no Azure account needed)
-python tools/generate_assets.py --images-only
-
-# Generate audio only (if you have images already)
-python tools/generate_assets.py --audio-only
-
-# Preview what would happen without making changes
-python tools/generate_assets.py --dry-run
-
-# Process a single word (for testing)
-python tools/generate_assets.py --word apple
-
-# Force re-download even if files exist
-python tools/generate_assets.py --force
-
-# Verbose output
-python tools/generate_assets.py -v
+```sh
+python3 tools/generate_elevenlabs_audio.py --dry-run --sample
 ```
 
-### Data Files
+3. Generate those samples, then listen to them with a fluent Azerbaijani speaker:
 
-- `words.csv` - Source file listing all words with English and Azerbaijani translations
-- Columns: `category_en`, `category_az`, `en`, `az`
-
-### Output Structure
-
-```
-app/assets/
-├── symbols/
-│   ├── core/       # yes.png, no.png, more.png
-│   ├── food/       # apple.png, bread.png, ...
-│   ├── drinks/     # water.png, juice.png, ...
-│   ├── toys/       # ball.png, doll.png, ...
-│   ├── actions/    # want.png, help.png, ...
-│   ├── feelings/   # happy.png, sad.png, ...
-│   ├── people/     # mom.png, dad.png, ...
-│   └── places/     # school.png, home.png, ...
-└── audio/
-    ├── isteyirem.wav           # Base phrase: "İstəyirəm"
-    ├── mene_komek_et.wav       # Base phrase: "Mənə kömək et"
-    ├── core/       # beli.wav, xeyr.wav, ...
-    ├── food/       # alma.wav, corek.wav, ...
-    └── ...
+```sh
+python3 tools/generate_elevenlabs_audio.py --generate --sample
 ```
 
-### Licenses
+Samples include “Mən”, “Alma”, “İstəyirəm”, “Mən alma istəyirəm”, and “Su ver”. Check vowel sounds, stress, calm delivery, and whether isolated words sound natural when concatenated. A supported language does not guarantee a suitable accent for every voice.
 
-- **ARASAAC Pictograms**: [CC BY-NC-SA 4.0](https://arasaac.org/terms-of-use)
-  - Free for non-commercial use
-  - Must provide attribution: "Pictographic symbols used are the property of the Government of Aragón and have been created by Sergio Palao for ARASAAC"
-  
-- **Azure TTS**: Pay-per-use, see [Azure pricing](https://azure.microsoft.com/pricing/details/cognitive-services/speech-services/)
-  - Free tier: 500,000 characters/month
+4. Generate vocabulary in small batches after choosing the voice:
 
-### Troubleshooting
+```sh
+python3 tools/generate_elevenlabs_audio.py --generate --limit 5
+```
 
-**No pictogram found for a word:**
-- Try a synonym in the CSV (e.g., "washroom" instead of "bathroom")
-- ARASAAC has best coverage for common AAC vocabulary
+Repeat to generate further clips; cached clips are skipped. `--limit` controls the maximum number of requests per run, and the plan reports the selected text-character count. Cache keys include text, voice, model, language, and stability. Generated samples and vocabulary are kept in ignored `tools/.elevenlabs-output/` until reviewed.
 
-**Azure TTS fails:**
-- Check your API key and region are correct
-- Verify your subscription is active
-- Check quota limits
+5. After reviewing the generated vocabulary, install the clips:
 
-**Images are too large:**
-- Default size is 500px. Edit `ARASAAC_IMAGE_SIZE` in the script to reduce.
+```sh
+python3 tools/generate_elevenlabs_audio.py --apply
+```
+
+This copies matching clips into `app/assets/audio/elevenlabs/`, updates audio references in both seed copies, and preserves card and grammar metadata. It only applies available vocabulary clips for the selected voice. Rebuild/reinstall on a test installation to exercise the new starter audio; existing customized databases are intentionally not overwritten.
+
+API errors stop the batch. The script does not print credentials and does not retry chargeable requests automatically. Generation uses account credits; dry runs and applying cached audio do not.
+
+Official references: [model language coverage](https://elevenlabs.io/docs/overview/models), [speech API](https://elevenlabs.io/docs/api-reference/text-to-speech/convert).
+
+## Symbols
+
+Bundled pictograms use ARASAAC. New core-symbol IDs and source URLs are recorded in `app/assets/symbols/CORE_SOURCES.json`. Pictograms by Sergio Palao for ARASAAC, Government of Aragón; CC BY-NC-SA 4.0. Preserve attribution and the license on distribution.
+
+## Legacy tools
+
+`generate_assets.py` and `words.csv` describe the earlier Azure/CSV workflow. That generator can rewrite seed content from the smaller CSV vocabulary. Do not run it against the current canonical vocabulary without explicitly reviewing its output. The current ElevenLabs workflow updates audio references only.
+
+## Checks
+
+```sh
+python3 -m unittest discover -s tools/tests -v
+python3 tools/generate_elevenlabs_audio.py --dry-run
+```

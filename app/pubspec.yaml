@@ -66,6 +66,7 @@ flutter:
     - assets/symbols/places/
     - assets/audio/
     - assets/audio/core/
+    - assets/audio/elevenlabs/
     - assets/audio/food/
     - assets/audio/drinks/
     - assets/audio/toys/
