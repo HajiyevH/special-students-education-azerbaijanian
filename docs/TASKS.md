@@ -10,6 +10,10 @@ This document contains the prioritized task backlog for MVP development. Each ta
 
 ---
 
+## Current foundation pass
+
+The reliability and child-board pass is documented in [FOUNDATION_PASS.md](FOUNDATION_PASS.md). Recorded-audio paths, sequencing cancellation, recording state, backup metadata/rollback, starter assets, reactive vocabulary, card metadata editing, and responsive board layout have been updated. ElevenLabs sample generation needs a selected voice and local API credentials. Native audio acceptance remains pending; historic completion counts below are not a fresh device-quality guarantee.
+
 ## 🔴 Critical Issues
 
 ### T-BUG-001 🔴 [aac_audio_engineer] Fix User-Recorded Audio Playback
@@ -703,7 +707,7 @@ T001 (Scaffold)
 ## Remaining Work Items
 
 ### T-BUG-001 🔴 [aac_audio_engineer] Fix User-Recorded Audio Playback
-**Status**: OPEN — see Critical Issues section above
+**Status**: IMPLEMENTED, DEVICE QA PENDING — sequencing/path/recording fixes and native-plugin regression tests are in place; verify recording and preview on iOS/macOS before closing.
 
 ### T-FUTURE-001 ⬜ [data_modeler] Full Suffix Application in Linguistic Engine
 **Priority:** LOW | **Complexity:** MEDIUM
@@ -738,7 +742,7 @@ Optional high-contrast theme for visually impaired users.
 1. **Always check SPEC.md** before implementing - it's the source of truth for behavior
 2. **Always check ARCHITECTURE.md** before implementing - it's the source of truth for structure
 3. **One task = one PR** - don't combine tasks
-4. **Run tests before PR** - `flutter test` must pass (399 tests)
+4. **Run tests before PR** - `flutter test` must pass
 5. **Update docs if behavior changes** - especially SPEC.md
 6. **Stop if ambiguous** - open discussion instead of guessing
 7. **All sentence building MUST respect Azerbaijani SOV word order** - see AzWordReorder

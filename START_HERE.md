@@ -1,3 +1,5 @@
+> Historical deployment notes (February 2026). See [README.md](README.md) and [docs/FOUNDATION_PASS.md](docs/FOUNDATION_PASS.md) for current behavior and validation.
+
 # 🚀 Implementation Started - Azerbaijani AAC App
 
 ## ✅ Deployment Successful!

@@ -1,145 +1,59 @@
-# Autism AAC Education App (Azerbaijani)
+# Səsim — Azerbaijani AAC
 
-An offline-first AAC (Augmentative and Alternative Communication) mobile app for Azerbaijani-speaking autistic children, designed for use in schools and therapy centers.
+An offline communication app for Azerbaijani-speaking autistic children, used with teachers, therapists, and families.
 
-## What It Does
+Children tap picture cards to hear words and build a sentence. The sentence window orders words as **Subject–Object–Verb**: “Mən alma istəyirəm” and “Su ver.” One explicit subject automatically selects present-tense verb or adjective agreement: “Mən gedirəm”, “Sən qəzəblisən”. Commands without a subject keep their original form. Long-press a word to choose other tenses or noun cases explicitly; arbitrary sentences are not automatically conjugated.
 
-**Tap symbols → Speak Azerbaijani.** Build simple phrases for needs and requests during therapy sessions.
+The child board has a sentence window, core words, category tabs, and a picture grid. Additional category words appear under “Daha çox” only when available. Core words remain accessible while browsing categories. The layout adapts to phones and tablets, including landscape.
 
-- 🎯 **Child Mode**: Tap picture cards to play audio, build phrases
-- 🛠️ **Admin Mode**: Teachers/therapists customize content, record audio, manage boards
-- 📱 **100% Offline**: Works without internet after install
-- 🔒 **Privacy First**: No accounts, no data leaves the device
+Staff can manage categories and cards, choose grammar roles and vocabulary levels, add pictures, record audio, change display settings, and export or restore ZIP backups. No account, backend, or internet connection is needed in the installed app.
 
-## Quick Start
+## Development
 
-### Prerequisites
-- Flutter SDK 3.16+
-- Dart 3.2+
-- Android Studio / Xcode (for device builds)
+The app lives in `app/`. Use the Dart SDK constraint in [pubspec.yaml](app/pubspec.yaml) when selecting a Flutter SDK.
 
-### Setup
-```bash
-# Clone the repository
-git clone https://github.com/your-org/special-students-education-azerbaijanian.git
-cd special-students-education-azerbaijanian
-
-# Navigate to Flutter app
+```sh
 cd app
-
-# Get dependencies
 flutter pub get
-
-# Generate Drift database code
 dart run build_runner build --delete-conflicting-outputs
-
-# Run tests
 flutter test
-
-# Run on device/emulator
+flutter analyze
 flutter run
 ```
 
-## Project Structure
+Riverpod wires the UI to repositories and services. Drift stores categories, cards, settings, and grammar variations in SQLite. `just_audio` plays clips; `record` records staff audio. Media lives in app documents storage.
 
-```
-├── docs/
-│   ├── SPEC.md           # Product specification (source of truth)
-│   ├── ARCHITECTURE.md   # Engineering contract
-│   └── TASKS.md          # Implementation backlog
-├── data/
-│   └── seed.json         # Starter content (7 categories, 70+ cards)
-├── assets/
-│   ├── symbols/          # AAC pictographic symbols
-│   ├── audio/            # Bundled audio files
-│   └── SYMBOLS_LICENSE.md
-├── app/                  # Flutter application
-│   └── lib/
-│       ├── domain/       # Entities, use cases, interfaces
-│       ├── data/         # Drift DB, repositories
-│       ├── services/     # Audio, file, backup services
-│       └── ui/           # Screens, widgets, providers
-└── AGENTS.md             # Guidelines for AI agents
+The canonical bundled vocabulary is `app/assets/data/seed.json`; `data/seed.json` must match it. It currently contains 104 cards, 38 core words, seven fringe categories, and a core-word category for management. Existing installations are not reset or overwritten when starter content changes. [Adjective predicate agreement](docs/PREDICATE_AGREEMENT.md) now adapts forms such as “Mən qəzəbliyəm” and “Sən qəzəblisən”; exact inflected audio clips are required for sentence playback.
+
+## ElevenLabs audio
+
+ElevenLabs is a development tool for generating reviewed audio that is bundled with the app. Credentials stay on the development machine. The app does not call ElevenLabs.
+
+```sh
+python3 tools/generate_elevenlabs_audio.py --dry-run --sample
 ```
 
-## Features (MVP)
+See [tools/README.md](tools/README.md) for sample generation, voice selection, and installing reviewed clips. Generation needs an ElevenLabs API key and voice ID; no account credits are used by a dry run.
 
-### Child Mode
-- Category-based navigation (Food, Drinks, Toys, Actions, Feelings, People, Places)
-- Tap card → play Azerbaijani audio
-- Phrase builder with base phrases:
-  - "İstəyirəm..." (I want...)
-  - "Mənə kömək et" (Help me)
-- Speak button plays full phrase sequence
+## Project instructions and verification
 
-### Admin Mode
-- Add/edit cards with custom images and recorded audio
-- Hide/show cards for different sessions
-- Reorder categories and cards
-- Backup/restore full app state as zip file
-- Configurable grid size (6/12/20 cards)
+- [AGENTS.md](AGENTS.md): contribution rules and Azerbaijani SOV requirement.
+- [docs/SPEC.md](docs/SPEC.md): product behavior.
+- [docs/architecture.md](docs/architecture.md): architecture contract.
+- [docs/TASKS.md](docs/TASKS.md): backlog.
+- [docs/FOUNDATION_PASS.md](docs/FOUNDATION_PASS.md): current changes, checks, and remaining validation.
 
-## Documentation
+Automated tests cover sentence order, persistence, backup rollback, playback sequencing, and responsive UI. Native recording/playback still requires device checks. Automated language checks do not replace listening to the generated Azerbaijani voice with a fluent speaker.
 
-| Document | Purpose |
-|----------|---------|
-| [docs/SPEC.md](docs/SPEC.md) | Product requirements, screens, data model |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Technical architecture, dependencies, code structure |
-| [docs/TASKS.md](docs/TASKS.md) | Implementation tasks with priorities |
-| [AGENTS.md](AGENTS.md) | Guidelines for AI agent contributions |
+Pictograms are by Sergio Palao for ARASAAC, Government of Aragón, under CC BY-NC-SA. Additional core-symbol sources are recorded in `app/assets/symbols/CORE_SOURCES.json`. Consult [the symbol license](assets/SYMBOLS_LICENSE.md) before distribution.
+# Live browser preview
 
-## Contributing
+Vocabulary forms now cover verbs, nouns, pronouns and adjectives. **Long-press a card** to choose a form. See [word-form behavior and examples](docs/WORD_FORMS.md). Most generated forms still need reviewed ElevenLabs audio.
 
-This project uses **agent-driven development**. See [AGENTS.md](AGENTS.md) for contribution rules.
+To review the UI without Xcode, run from `app/`:
 
-### For Human Contributors
-1. Read [docs/SPEC.md](docs/SPEC.md) for product context
-2. Pick a task from [docs/TASKS.md](docs/TASKS.md)
-3. Follow architecture in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-4. Submit PR with tests
+```sh
+flutter run -d web-server --web-hostname 127.0.0.1 --web-port 8080 --no-pub
+```
 
-### For AI Agents
-1. Work only on assigned issue
-2. Follow SPEC.md (behavior) and ARCHITECTURE.md (structure)
-3. No new features outside scope
-4. Stop and ask if ambiguous
-
-## Tech Stack
-
-- **Framework**: Flutter (Android + iOS)
-- **State Management**: Riverpod
-- **Database**: Drift (SQLite)
-- **Audio**: just_audio (playback) + record (recording)
-- **Backup**: archive (zip)
-
-## Symbol Attribution
-
-This app uses AAC symbols from [ARASAAC](https://arasaac.org) under CC BY-NC-SA license.
-
-> Pictograms by Sergio Palao from ARASAAC (arasaac.org), License: CC BY-NC-SA, Government of Aragon, Spain
-
-See [assets/SYMBOLS_LICENSE.md](assets/SYMBOLS_LICENSE.md) for full attribution.
-
-## License
-
-[MIT License](LICENSE) - See LICENSE file for details.
-
-## Roadmap
-
-### MVP (Current)
-- ✅ Offline-first operation
-- ✅ Basic tap-to-speak
-- ✅ Phrase building
-- ✅ Admin content management
-- ✅ Backup/restore
-
-### Future Phases
-- Organization accounts & content packs
-- Cloud sync (optional)
-- Server-side TTS
-- Analytics dashboard (opt-in)
-
----
-
-**Built for Azerbaijani autism education** 🇦🇿
-
+Open http://127.0.0.1:8080. The preview runs the actual Flutter screens with bundled vocabulary and a temporary browser database. Refresh resets edits. Native recording, custom file media and backups require device testing. See [preview details](app/web/README.md).

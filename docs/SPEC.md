@@ -1,5 +1,30 @@
 # Autism AAC Education App (Azerbaijani) — MVP Specification
 
+
+## Current implementation contract (October 2026)
+
+This section resolves older wording elsewhere in this document.
+
+- Startup opens `MainAacScreen`, the unified child board, after seeding. It does not require a separate category-home step.
+- The sentence window contains words tapped from the board, ordered into Azerbaijani SOV. There is no base-phrase dropdown. Old base-phrase settings are retained for compatibility only.
+- Present adjective predicates automatically agree with one explicit subject: a personal pronoun (mən, sən, o, biz, siz, onlar) or a noun subject carrying person/number metadata. This applies to one unbound bare adjective with no noun object, verb, question or negation; optional adverbs are allowed. Attributive adjectives and ambiguous clauses remain unchanged. Base action cards automatically become present-tense statements with one explicit subject; no-subject cards keep their original command/label. Noun subjects use their grammatical person/number metadata. Explicit tense choices are preserved. Noun case selection stays explicit; arbitrary verb-specific case inference remains future work.
+- The vocabulary-wide form picker generates explicit verb tenses/persons/negatives/commands, noun cases/plurals/possessives/nominal predicates, pronoun cases, question-pronoun cases and negative predicate forms. Generated text works on existing installations; stored forms/audio take precedence. See [WORD_FORMS.md](WORD_FORMS.md) for rules and approved automatic behavior. The seed currently contains 2,426 form entries. Staff can supply grammatical roots; new irregular words need review.
+- Changed predicates require exact whole-word audio from stored person variations. Bare-adjective audio remains tap feedback only. Sentence playback is blocked with an Azerbaijani message if the inflected predicate has no audio. Offline ElevenLabs generation includes all six supported adjective forms.
+- Unbound modifiers precede the first direct object (or the first indirect object if there is no direct object). Explicit `modifies` targets take precedence.
+- The board keeps core vocabulary accessible, uses role colors consistently, adapts to short landscape screens, and respects label/animation settings. Readable touch targets constrain the number of columns on small screens.
+- “Daha çox” appears only if L2 category words exist. Hidden, core, and Storage words are excluded from the fringe grid.
+- The starter pack has 104 cards, including 38 core words, seven fringe categories, and a management category for core words. Both seed copies must match. Media is optional: missing starter media is cleared without dropping vocabulary. Starter imports are transactional. Siz and Onlar use the existing group pictogram with distinct labels.
+- Staff can edit word type, grammar role, core status, and vocabulary level. Existing metadata survives ordinary label/media edits. One UUID identifies a new card and all its media.
+- Backup v2 preserves card metadata, grammar variations, all settings, and media. Legacy v1 backups are accepted with defaults for fields they never stored. Legacy grid values are clamped to the current 2–6 column range.
+- Restore validates paths, references, and data before changes. SQL and staged media swaps roll back on handled failures. This is not a crash-recovery guarantee across abrupt process termination; restoring interrupted staging after a power loss remains future work.
+- Schema v5 rebuilds the card table to repair older non-null category constraints without losing cards. Card/category deletion also removes associated grammar variations.
+- ElevenLabs generates reviewed bundled audio during development, using Azerbaijani-capable `eleven_v3`. The app has no ElevenLabs credentials, runtime TTS, or network dependency. Generating starter assets is allowed; runtime TTS remains out of scope.
+- Existing customized installations are not overwritten by changed starter content. Test starter changes on a fresh test database; never reset a user's database to apply new assets.
+
+Azerbaijani examples: “Mən alma istəyirəm”, “Su ver”, “Böyük alma istəyirəm”. Imperative verb cards use forms such as “Ver”, “Gəl”, “Ye”, “İç”, and “Danış”, rather than infinitives.
+
+Language references: [AX Azerbaijani grammar](https://docs.ax-semantics.com/reference/language_reference/azerbaijani.html), [Khazar University Azerbaijani curriculum](https://khazar.org/uploads/files/azelang_depart/Azerbaijani_Language%20_for_Foreigners_Vefa_Aslanova.pdf).
+
 ## 1. Purpose
 Build an offline-first AAC-style mobile app for Azerbaijani-speaking autistic children used in schools/therapy centers:
 - tap picture/symbol -> play Azerbaijani audio

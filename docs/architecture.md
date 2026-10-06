@@ -2,6 +2,19 @@
 
 This document defines the engineering contract for the MVP. All agents must follow this structure.
 
+
+## Current wiring (October 2026)
+
+The startup route is `SplashScreen → MainAacScreen`. The older home/category screens remain compatibility code. UI vocabulary providers use repository streams for reactive updates; providers are the composition root for database/repository/service instances. `CardRepository` also exposes grammar variation lookup and all-card streams.
+
+The vocabulary and sentence domains remain separate from playback. `AudioServiceImpl` serializes source changes, cancels outdated taps/sequences, resolves local file paths, and awaits `just_audio.play()` completion without a second completion-stream wait. The card editor delegates recording to the same service, stopping playback before microphone use.
+
+Backup v2 exports grammar variations and full card/settings metadata. Imports parse and validate before mutations, run writes inside a Drift transaction, and stage/rename media on the app-documents filesystem. On a handled failure, the database rolls back and previous media directories are restored. Crash recovery for abrupt termination during filesystem/SQL coordination is not implemented.
+
+Schema v5 rebuilds Cards to make categoryId nullable on databases whose earlier upgrades did not rebuild that column. Deletion removes dependent variations transactionally. No new runtime dependency was introduced for this pass.
+
+`tools/generate_elevenlabs_audio.py` is a development-only, standard-library Python tool. It reads credentials locally, caches by text/voice/model, produces samples for pronunciation review, and bundles reviewed audio only with `--apply`. Installed applications retain their offline behavior. The older dependency examples and proposed use-case filenames below are illustrative; `app/pubspec.yaml` and the implemented repository/provider files define the actual baseline.
+
 ## 1. Architecture Overview
 
 ```
@@ -14,7 +27,7 @@ This document defines the engineering contract for the MVP. All agents must foll
 │   (Domain Services: AzLinguisticEngine, SentenceBuilder)     │
 ├─────────────────────────────────────────────────────────────┤
 │                       Data Layer                             │
-│   (Drift DB v4, Repository Implementations, DTOs)            │
+│   (Drift DB v5, Repository Implementations, DTOs)            │
 ├─────────────────────────────────────────────────────────────┤
 │                     Services Layer                           │
 │   (AudioService, FileService, BackupService)                 │
@@ -68,9 +81,9 @@ app/
 │   │       ├── export_backup.dart
 │   │       └── import_backup.dart
 │   │
-│   ├── data/                     # Drift DB v4 + implementations
+│   ├── data/                     # Drift DB v5 + implementations
 │   │   ├── database/
-│   │   │   ├── app_database.dart     # Schema v4, migration strategy
+│   │   │   ├── app_database.dart     # Schema v5, migration strategy
 │   │   │   ├── tables/
 │   │   │   │   ├── categories_table.dart
 │   │   │   │   ├── cards_table.dart           # Extended: wordType, isCore, priorityLevel, grammarRole, rootForm
@@ -262,9 +275,10 @@ class AppSettingsTable extends Table {
 
 ### Migration Strategy
 - **Version 1**: Initial schema (categories, cards, settings)
-- **Version 2**: Added wordType, isCore columns to Cards
-- **Version 3**: Added priorityLevel, grammarRole, rootForm columns to Cards; made categoryId nullable
-- **Version 4**: Added GrammarVariations table for word form storage
+- **Version 2**: Added showLabels to settings
+- **Version 3**: Added wordType and isCore to Cards
+- **Version 4**: Added priorityLevel, grammarRole, rootForm and GrammarVariations
+- **Version 5**: Rebuild Cards to repair legacy non-null categoryId constraints
 - Uses Drift's `MigrationStrategy` with `onUpgrade` for incremental migrations
 - Never delete user data without explicit backup warning
 
@@ -386,6 +400,9 @@ class WordToken {
 
 ### AzLinguisticEngine
 Main orchestrator that processes tokens into grammatically correct output.
+
+Raw tokens retain verb roots, adjective roots and subject person/number metadata. For a single explicit subject and supported predicate, the engine applies present agreement before SOV ordering. Explicitly selected forms have no automatic root binding and retain their tense/case. Rebuilding from raw tokens on undo restores commands when the subject is removed. Form recordings arrive asynchronously through the provider; changed forms require exact matching audio, and the board blocks playback when that audio is missing.
+
 ```dart
 class AzLinguisticEngine {
   SentenceResult process(List<WordToken> tokens);
