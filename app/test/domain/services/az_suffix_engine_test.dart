@@ -15,6 +15,9 @@ void main() {
   });
 
   group('Accusative', () {
+    test('uppercase Azerbaijani I keeps back-vowel harmony', () {
+      expect(engine.applyCaseSuffix('QAPI', CaseType.accusative), 'QAPInı');
+    });
     test('kitab → kitabı (hard, after consonant)', () {
       expect(engine.applyCaseSuffix('kitab', CaseType.accusative), 'kitabı');
     });
@@ -27,9 +30,9 @@ void main() {
       expect(engine.applyCaseSuffix('su', CaseType.accusative), 'suyu');
     });
 
-    test('alma → almanı (after vowel, y buffer, hard)', () {
-      // alma ends with 'a' (vowel) → buffer 'y' + ı
-      expect(engine.applyCaseSuffix('alma', CaseType.accusative), 'almayı');
+    test('alma → almanı (after vowel, n buffer, hard)', () {
+      // alma ends with 'a' → Azerbaijani buffer 'n' + ı
+      expect(engine.applyCaseSuffix('alma', CaseType.accusative), 'almanı');
     });
 
     test('süd → südü (rounded front vowel)', () {
@@ -72,13 +75,10 @@ void main() {
       expect(engine.applyCaseSuffix('kitab', CaseType.locative), 'kitabda');
     });
 
-    test(
-      'at → atta → should be "atda" — wait, t is voiceless → atta? No: -ta',
-      () {
-        // 't' is voiceless → -ta (hard word)
-        expect(engine.applyCaseSuffix('at', CaseType.locative), 'atta');
-      },
-    );
+    test('at → atda (Azerbaijani keeps d)', () {
+      // Azerbaijani uses -da/-də after voiceless consonants too.
+      expect(engine.applyCaseSuffix('at', CaseType.locative), 'atda');
+    });
 
     test('küçə → küçədə (after vowel, soft)', () {
       expect(engine.applyCaseSuffix('küçə', CaseType.locative), 'küçədə');
@@ -98,8 +98,8 @@ void main() {
       expect(engine.applyCaseSuffix('kitab', CaseType.ablative), 'kitabdan');
     });
 
-    test('at → attan (voiceless, hard)', () {
-      expect(engine.applyCaseSuffix('at', CaseType.ablative), 'attan');
+    test('at → atdan (voiceless, hard)', () {
+      expect(engine.applyCaseSuffix('at', CaseType.ablative), 'atdan');
     });
   });
 
@@ -108,8 +108,8 @@ void main() {
       expect(engine.applyCaseSuffix('qələm', CaseType.instrumental), 'qələmlə');
     });
 
-    test('baba → babayla (vowel, hard)', () {
-      expect(engine.applyCaseSuffix('baba', CaseType.instrumental), 'babayla');
+    test('baba → baba ilə (vowel, hard)', () {
+      expect(engine.applyCaseSuffix('baba', CaseType.instrumental), 'baba ilə');
     });
 
     test('kitab → kitabla (consonant, hard)', () {
@@ -140,6 +140,11 @@ void main() {
   });
 
   group('Person suffix', () {
+    test('rounded vowels and get stem use Azerbaijani forms', () {
+      expect(engine.applyPersonSuffix('oxu', PersonType.men), 'oxuyuram');
+      expect(engine.applyPersonSuffix('gör', PersonType.siz), 'görürsünüz');
+      expect(engine.applyPersonSuffix('get', PersonType.men), 'gedirəm');
+    });
     test('istə (soft) + men → istəyirəm', () {
       expect(engine.applyPersonSuffix('istə', PersonType.men), 'istəyirəm');
     });
@@ -166,6 +171,12 @@ void main() {
   });
 
   group('Negative', () {
+    test('negation handles vowel stems and preserves voiced consonants', () {
+      expect(engine.makeNegative('istəyirəm'), 'istəmirəm');
+      expect(engine.makeNegative('oxuyuram'), 'oxumuram');
+      expect(engine.makeNegative('bilir'), 'bilmir');
+      expect(engine.makeNegative('qırır'), 'qırmır');
+    });
     test('gedir → getmir (devoice d→t)', () {
       expect(engine.makeNegative('gedir'), 'getmir');
     });
@@ -190,7 +201,7 @@ void main() {
 
     test('single character word', () {
       // 'o' is a vowel → accusative with buffer
-      expect(engine.applyCaseSuffix('o', CaseType.accusative), 'oyu');
+      expect(engine.applyCaseSuffix('o', CaseType.accusative), 'onu');
     });
   });
 }

@@ -1,10 +1,14 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../domain/entities/card.dart';
-import '../../domain/entities/grammar_variation.dart';
+import '../../domain/entities/word_type.dart';
 import '../../domain/services/az_linguistic_engine.dart';
 import '../../domain/services/az_word_reorder.dart';
 import '../../domain/services/sentence_builder.dart';
+import '../../domain/services/az_verb_morphology.dart';
+import '../../domain/services/az_suffix_engine.dart';
+import '../../domain/services/az_word_forms.dart';
+import '../../domain/entities/grammar_variation.dart';
 
 part 'sentence_provider.g.dart';
 
@@ -51,14 +55,56 @@ class SentenceNotifier extends _$SentenceNotifier {
   }
 
   /// Add a word from an AacCard to the sentence
-  void addWord(AacCard card) {
+  WordToken addWord(AacCard card) {
     final token = WordToken(
       text: card.labelAz,
       role: card.grammarRole,
       audioUri: card.audioUri,
+      adjectiveRoot: card.wordType == WordType.adjective
+          ? (card.rootForm ?? card.labelAz)
+          : null,
+      verbRoot: card.wordType == WordType.verb
+          ? AzVerbMorphology().resolveRoot(card.labelAz, card.rootForm)
+          : null,
+      subjectPerson:
+          card.wordType == WordType.noun &&
+              card.grammarRole == GrammarRole.subject
+          ? (card.labelAz.endsWith('lar') || card.labelAz.endsWith('lər')
+                ? PersonType.onlar
+                : PersonType.o)
+          : null,
     );
     _builder.addWord(token);
     _updateState();
+    return token;
+  }
+
+  void setFormAudio(WordToken token, Map<String, String> audio) {
+    _builder.setFormAudio(token, audio);
+    _updateState();
+  }
+
+  /// Explicitly selected tense/case forms are not automatically re-inflected.
+  void addVariation(AacCard card, GrammarVariation form) {
+    final role = AzWordForms().roleFor(
+      form,
+      card.grammarRole,
+      card.wordType.name,
+    );
+    addToken(
+      WordToken(
+        text: form.form,
+        role: role,
+        audioUri: form.audioUri,
+        requiresExactAudio: true,
+        subjectPerson:
+            role == GrammarRole.subject && card.wordType == WordType.noun
+            ? (form.type == GrammarType.plural
+                  ? PersonType.onlar
+                  : PersonType.o)
+            : null,
+      ),
+    );
   }
 
   /// Add a raw WordToken to the sentence

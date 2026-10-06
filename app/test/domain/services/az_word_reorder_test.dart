@@ -12,6 +12,23 @@ void main() {
       tokens.map((t) => t.text).toList();
 
   group('AzWordReorder', () {
+    test(
+      'unbound adjective tapped from the board precedes the direct noun',
+      () {
+        final input = [
+          const WordToken(text: 'İstəyirəm', role: GrammarRole.verb),
+          const WordToken(text: 'Mənə', role: GrammarRole.indirectObject),
+          const WordToken(text: 'Alma', role: GrammarRole.directObject),
+          const WordToken(text: 'Böyük', role: GrammarRole.modifier),
+        ];
+        expect(texts(reorder.reorder(input)), [
+          'Mənə',
+          'Böyük',
+          'Alma',
+          'İstəyirəm',
+        ]);
+      },
+    );
     test('empty list returns empty list', () {
       expect(reorder.reorder([]), isEmpty);
     });
@@ -84,10 +101,7 @@ void main() {
         const WordToken(text: 'İstəyirəm', role: GrammarRole.verb),
         const WordToken(text: 'Alma', role: GrammarRole.directObject),
       ];
-      expect(
-        texts(reorder.reorder(input)),
-        ['Böyük', 'Alma', 'İstəyirəm'],
-      );
+      expect(texts(reorder.reorder(input)), ['Böyük', 'Alma', 'İstəyirəm']);
     });
 
     test('adverb placed after subject before objects', () {
@@ -97,10 +111,12 @@ void main() {
         const WordToken(text: 'Getmək', role: GrammarRole.verb),
         const WordToken(text: 'Məktəb', role: GrammarRole.directObject),
       ];
-      expect(
-        texts(reorder.reorder(input)),
-        ['Mən', 'Sabah', 'Məktəb', 'Getmək'],
-      );
+      expect(texts(reorder.reorder(input)), [
+        'Mən',
+        'Sabah',
+        'Məktəb',
+        'Getmək',
+      ]);
     });
 
     test('multiple modifiers with different nouns', () {
@@ -118,10 +134,7 @@ void main() {
         ),
         const WordToken(text: 'Ev', role: GrammarRole.directObject),
       ];
-      expect(
-        texts(reorder.reorder(input)),
-        ['Böyük', 'Alma', 'Kiçik', 'Ev'],
-      );
+      expect(texts(reorder.reorder(input)), ['Böyük', 'Alma', 'Kiçik', 'Ev']);
     });
 
     test('negation placed just before verb', () {
@@ -131,10 +144,12 @@ void main() {
         const WordToken(text: 'Alma', role: GrammarRole.directObject),
         const WordToken(text: 'İstəyirəm', role: GrammarRole.verb),
       ];
-      expect(
-        texts(reorder.reorder(input)),
-        ['Mən', 'Alma', 'Deyil', 'İstəyirəm'],
-      );
+      expect(texts(reorder.reorder(input)), [
+        'Mən',
+        'Alma',
+        'Deyil',
+        'İstəyirəm',
+      ]);
     });
 
     test('no verb present orders other elements normally', () {
@@ -151,10 +166,7 @@ void main() {
         const WordToken(text: 'İçmək', role: GrammarRole.verb),
         const WordToken(text: 'Getmək', role: GrammarRole.verb),
       ];
-      expect(
-        texts(reorder.reorder(input)),
-        ['Yemək', 'İçmək', 'Getmək'],
-      );
+      expect(texts(reorder.reorder(input)), ['Yemək', 'İçmək', 'Getmək']);
     });
 
     test('multiple objects with indirect before direct', () {
@@ -164,10 +176,7 @@ void main() {
         const WordToken(text: 'Vermək', role: GrammarRole.verb),
         const WordToken(text: 'Sənə', role: GrammarRole.indirectObject),
       ];
-      expect(
-        texts(reorder.reorder(input)),
-        ['Mən', 'Sənə', 'Kitab', 'Vermək'],
-      );
+      expect(texts(reorder.reorder(input)), ['Mən', 'Sənə', 'Kitab', 'Vermək']);
     });
 
     test('full sentence: subject + adverb + indirect + direct + verb', () {
@@ -178,10 +187,13 @@ void main() {
         const WordToken(text: 'Sənə', role: GrammarRole.indirectObject),
         const WordToken(text: 'Mən', role: GrammarRole.subject),
       ];
-      expect(
-        texts(reorder.reorder(input)),
-        ['Mən', 'Sabah', 'Sənə', 'Kitab', 'Vermək'],
-      );
+      expect(texts(reorder.reorder(input)), [
+        'Mən',
+        'Sabah',
+        'Sənə',
+        'Kitab',
+        'Vermək',
+      ]);
     });
 
     test('question with indirect object', () {
@@ -190,10 +202,7 @@ void main() {
         const WordToken(text: 'Sənə', role: GrammarRole.indirectObject),
         const WordToken(text: 'Vermək', role: GrammarRole.verb),
       ];
-      expect(
-        texts(reorder.reorder(input)),
-        ['Sənə', 'Kim', 'Vermək'],
-      );
+      expect(texts(reorder.reorder(input)), ['Sənə', 'Kim', 'Vermək']);
     });
 
     test('modifier without modifies target goes after objects', () {
@@ -202,10 +211,7 @@ void main() {
         const WordToken(text: 'Mən', role: GrammarRole.subject),
         const WordToken(text: 'Etmək', role: GrammarRole.verb),
       ];
-      expect(
-        texts(reorder.reorder(input)),
-        ['Mən', 'Yaxşı', 'Etmək'],
-      );
+      expect(texts(reorder.reorder(input)), ['Mən', 'Yaxşı', 'Etmək']);
     });
 
     test('preserves audioUri and modifies through reorder', () {
@@ -235,10 +241,7 @@ void main() {
         const WordToken(text: 'Yox', role: GrammarRole.negation),
         const WordToken(text: 'Getmək', role: GrammarRole.verb),
       ];
-      expect(
-        texts(reorder.reorder(input)),
-        ['Mən', 'Niyə', 'Yox', 'Getmək'],
-      );
+      expect(texts(reorder.reorder(input)), ['Mən', 'Niyə', 'Yox', 'Getmək']);
     });
   });
 }

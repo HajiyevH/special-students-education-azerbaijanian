@@ -1,5 +1,7 @@
-import 'az_vowel_harmony.dart';
+import 'az_predicate_agreement.dart';
 import 'az_word_reorder.dart';
+import 'az_verb_morphology.dart';
+import 'az_suffix_engine.dart';
 import '../entities/grammar_variation.dart';
 
 /// Result of processing a list of word tokens through the linguistic engine
@@ -35,8 +37,12 @@ class SentenceResult {
           explanation == other.explanation;
 
   @override
-  int get hashCode =>
-      Object.hash(displayText, orderedTokens.length, audioUris.length, explanation);
+  int get hashCode => Object.hash(
+    displayText,
+    orderedTokens.length,
+    audioUris.length,
+    explanation,
+  );
 
   @override
   String toString() =>
@@ -47,14 +53,14 @@ class SentenceResult {
 /// Takes raw tapped words and produces grammatically correct output.
 class AzLinguisticEngine {
   final AzWordReorder _reorder = AzWordReorder();
-  // ignore: unused_field – will be used when suffix engine is added
-  final AzVowelHarmony _harmony = AzVowelHarmony();
+  final _agreement = AzPredicateAgreement();
+  final _verbs = AzVerbMorphology();
 
   /// Process a list of word tokens into a grammatically correct sentence.
   ///
   /// Steps:
-  /// 1. Reorder tokens into SOV order
-  /// 2. Apply suffixes based on grammatical context (future enhancement)
+  /// 1. Apply present verb and adjective agreement in supported clauses
+  /// 2. Reorder tokens into SOV order
   /// 3. Build display text and audio sequence
   SentenceResult process(List<WordToken> tokens) {
     if (tokens.isEmpty) {
@@ -65,15 +71,15 @@ class AzLinguisticEngine {
       );
     }
 
-    // Step 1: Reorder into SOV
-    final ordered = _reorder.reorder(tokens);
+    // Step 1: Apply agreement and reorder into SOV
+    final ordered = _reorder.reorder(_agreeVerbs(_agreePredicate(tokens)));
 
     // Step 2: Build display text
     final displayText = ordered.map((t) => t.text).join(' ');
 
     // Step 3: Collect audio URIs in order, skip nulls
     final audioUris = ordered
-        .where((t) => t.audioUri != null)
+        .where((t) => t.audioUri != null && t.audioUri!.trim().isNotEmpty)
         .map((t) => t.audioUri!)
         .toList();
 
@@ -90,9 +96,95 @@ class AzLinguisticEngine {
 
   /// Preview: show what the sentence would look like without full processing.
   String preview(List<WordToken> tokens) {
-    if (tokens.isEmpty) return '';
-    final ordered = _reorder.reorder(tokens);
-    return ordered.map((t) => t.text).join(' ');
+    return process(tokens).displayText;
+  }
+
+  List<WordToken> _agreePredicate(List<WordToken> tokens) {
+    final subjects = tokens
+        .where((t) => t.role == GrammarRole.subject)
+        .toList();
+    final adjectives = tokens
+        .where(
+          (t) =>
+              t.adjectiveRoot != null &&
+              t.role == GrammarRole.modifier &&
+              t.modifies == null,
+        )
+        .toList();
+    // One-clause present statements only. A noun or verb makes the adjective
+    // a modifier; ambiguous/multiple subjects or predicates stay untouched.
+    if (subjects.length != 1 ||
+        adjectives.length != 1 ||
+        tokens.any(
+          (t) =>
+              t.role != GrammarRole.subject &&
+              t.role != GrammarRole.modifier &&
+              t.role != GrammarRole.adverb,
+        ) ||
+        tokens.where((t) => t.role == GrammarRole.modifier).length != 1)
+      return tokens;
+    final adjective = adjectives.single;
+    final person = _subjectPerson(subjects.single);
+    if (person == null) return tokens;
+    final form = _agreement.agree(
+      adjective.adjectiveRoot!,
+      AzPredicateAgreement.pronouns[person.index],
+    );
+    if (form == null) return tokens;
+    return tokens
+        .map(
+          (t) => identical(t, adjective)
+              ? WordToken(
+                  text: form,
+                  role: GrammarRole.verb,
+                  audioUri: adjective.formAudioUris[form],
+                  adjectiveRoot: adjective.adjectiveRoot,
+                  formAudioUris: adjective.formAudioUris,
+                  requiresExactAudio: true,
+                )
+              : t,
+        )
+        .toList();
+  }
+
+  List<WordToken> _agreeVerbs(List<WordToken> tokens) {
+    final subjects = tokens
+        .where((t) => t.role == GrammarRole.subject)
+        .toList();
+    final verbs = tokens.where((t) => t.role == GrammarRole.verb).toList();
+    if (subjects.length != 1 ||
+        verbs.length != 1 ||
+        verbs.single.verbRoot == null ||
+        tokens.any((t) => t.role == GrammarRole.negation))
+      return tokens;
+    final person = _subjectPerson(subjects.single);
+    if (person == null) return tokens;
+    final verb = verbs.single;
+    final form = _verbs.conjugate(verb.verbRoot!, AzTense.present, person);
+    final sameWord = AzPredicateAgreement.lower(verb.text) == form;
+    return tokens
+        .map(
+          (t) => identical(t, verb)
+              ? WordToken(
+                  text: form,
+                  role: GrammarRole.verb,
+                  verbRoot: verb.verbRoot,
+                  audioUri:
+                      verb.formAudioUris[form] ??
+                      (sameWord ? verb.audioUri : null),
+                  formAudioUris: verb.formAudioUris,
+                  requiresExactAudio: true,
+                )
+              : t,
+        )
+        .toList();
+  }
+
+  PersonType? _subjectPerson(WordToken subject) {
+    final index = AzPredicateAgreement.pronouns.indexOf(
+      AzPredicateAgreement.lower(subject.text),
+    );
+    return index >= 0 ? PersonType.values[index] : subject.subjectPerson;
   }
 
   String _buildExplanation(

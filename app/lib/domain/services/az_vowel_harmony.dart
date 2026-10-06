@@ -10,15 +10,20 @@ enum SuffixType { general, possessive }
 class AzVowelHarmony {
   static const _hardVowels = {'a', 'ı', 'o', 'u'};
   static const _softVowels = {'e', 'ə', 'i', 'ö', 'ü'};
+  String _lower(String char) => char == 'I'
+      ? 'ı'
+      : char == 'İ'
+      ? 'i'
+      : char.toLowerCase();
 
   /// Returns true if [char] is a hard (back) vowel: a, ı, o, u.
   bool isHardVowel(String char) {
-    return _hardVowels.contains(char.toLowerCase());
+    return _hardVowels.contains(_lower(char));
   }
 
   /// Returns true if [char] is a soft (front) vowel: e, ə, i, ö, ü.
   bool isSoftVowel(String char) {
-    return _softVowels.contains(char.toLowerCase());
+    return _softVowels.contains(_lower(char));
   }
 
   /// Returns true if [char] is any Azerbaijani vowel.
@@ -29,7 +34,7 @@ class AzVowelHarmony {
   /// Finds the last vowel in [word], or null if none exists.
   String? getLastVowel(String word) {
     for (var i = word.length - 1; i >= 0; i--) {
-      final char = word[i].toLowerCase();
+      final char = _lower(word[i]);
       if (isVowel(char)) return char;
     }
     return null;

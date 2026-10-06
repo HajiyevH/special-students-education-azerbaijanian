@@ -6,13 +6,13 @@ part of 'vocabulary_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$coreWordsL1Hash() => r'ae417ff1f8135f14d9bf54cd7938027be5daa2d3';
+String _$coreWordsL1Hash() => r'e658be4c19c5d65d264f88767b2ad6a9e65413bb';
 
 /// Provider for core words at L1 priority (always visible on main screen)
 ///
 /// Copied from [coreWordsL1].
 @ProviderFor(coreWordsL1)
-final coreWordsL1Provider = AutoDisposeFutureProvider<List<AacCard>>.internal(
+final coreWordsL1Provider = AutoDisposeStreamProvider<List<AacCard>>.internal(
   coreWordsL1,
   name: r'coreWordsL1Provider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -24,8 +24,8 @@ final coreWordsL1Provider = AutoDisposeFutureProvider<List<AacCard>>.internal(
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
-typedef CoreWordsL1Ref = AutoDisposeFutureProviderRef<List<AacCard>>;
-String _$categoryWordsL1Hash() => r'3474df800192a36a4b2404dbcb9e4e8cc5a5dd23';
+typedef CoreWordsL1Ref = AutoDisposeStreamProviderRef<List<AacCard>>;
+String _$categoryWordsL1Hash() => r'c733a4d0e6964b13373e1c991b1f6c84f57cf67a';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -95,7 +95,7 @@ class CategoryWordsL1Family extends Family<AsyncValue<List<AacCard>>> {
 /// Provider for fringe words in a category at L1 priority
 ///
 /// Copied from [categoryWordsL1].
-class CategoryWordsL1Provider extends AutoDisposeFutureProvider<List<AacCard>> {
+class CategoryWordsL1Provider extends AutoDisposeStreamProvider<List<AacCard>> {
   /// Provider for fringe words in a category at L1 priority
   ///
   /// Copied from [categoryWordsL1].
@@ -127,7 +127,7 @@ class CategoryWordsL1Provider extends AutoDisposeFutureProvider<List<AacCard>> {
 
   @override
   Override overrideWith(
-    FutureOr<List<AacCard>> Function(CategoryWordsL1Ref provider) create,
+    Stream<List<AacCard>> Function(CategoryWordsL1Ref provider) create,
   ) {
     return ProviderOverride(
       origin: this,
@@ -144,7 +144,7 @@ class CategoryWordsL1Provider extends AutoDisposeFutureProvider<List<AacCard>> {
   }
 
   @override
-  AutoDisposeFutureProviderElement<List<AacCard>> createElement() {
+  AutoDisposeStreamProviderElement<List<AacCard>> createElement() {
     return _CategoryWordsL1ProviderElement(this);
   }
 
@@ -164,13 +164,13 @@ class CategoryWordsL1Provider extends AutoDisposeFutureProvider<List<AacCard>> {
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
-mixin CategoryWordsL1Ref on AutoDisposeFutureProviderRef<List<AacCard>> {
+mixin CategoryWordsL1Ref on AutoDisposeStreamProviderRef<List<AacCard>> {
   /// The parameter `categoryId` of this provider.
   String get categoryId;
 }
 
 class _CategoryWordsL1ProviderElement
-    extends AutoDisposeFutureProviderElement<List<AacCard>>
+    extends AutoDisposeStreamProviderElement<List<AacCard>>
     with CategoryWordsL1Ref {
   _CategoryWordsL1ProviderElement(super.provider);
 
@@ -178,7 +178,7 @@ class _CategoryWordsL1ProviderElement
   String get categoryId => (origin as CategoryWordsL1Provider).categoryId;
 }
 
-String _$categoryWordsL2Hash() => r'7b7b99c5713c4a22584f3c97df1aa35811828737';
+String _$categoryWordsL2Hash() => r'93a1afad431a9a115085ff23ab8a84caa4f37624';
 
 /// Provider for fringe words in a category at L2 priority
 ///
@@ -227,7 +227,7 @@ class CategoryWordsL2Family extends Family<AsyncValue<List<AacCard>>> {
 /// Provider for fringe words in a category at L2 priority
 ///
 /// Copied from [categoryWordsL2].
-class CategoryWordsL2Provider extends AutoDisposeFutureProvider<List<AacCard>> {
+class CategoryWordsL2Provider extends AutoDisposeStreamProvider<List<AacCard>> {
   /// Provider for fringe words in a category at L2 priority
   ///
   /// Copied from [categoryWordsL2].
@@ -259,7 +259,7 @@ class CategoryWordsL2Provider extends AutoDisposeFutureProvider<List<AacCard>> {
 
   @override
   Override overrideWith(
-    FutureOr<List<AacCard>> Function(CategoryWordsL2Ref provider) create,
+    Stream<List<AacCard>> Function(CategoryWordsL2Ref provider) create,
   ) {
     return ProviderOverride(
       origin: this,
@@ -276,7 +276,7 @@ class CategoryWordsL2Provider extends AutoDisposeFutureProvider<List<AacCard>> {
   }
 
   @override
-  AutoDisposeFutureProviderElement<List<AacCard>> createElement() {
+  AutoDisposeStreamProviderElement<List<AacCard>> createElement() {
     return _CategoryWordsL2ProviderElement(this);
   }
 
@@ -296,13 +296,13 @@ class CategoryWordsL2Provider extends AutoDisposeFutureProvider<List<AacCard>> {
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
-mixin CategoryWordsL2Ref on AutoDisposeFutureProviderRef<List<AacCard>> {
+mixin CategoryWordsL2Ref on AutoDisposeStreamProviderRef<List<AacCard>> {
   /// The parameter `categoryId` of this provider.
   String get categoryId;
 }
 
 class _CategoryWordsL2ProviderElement
-    extends AutoDisposeFutureProviderElement<List<AacCard>>
+    extends AutoDisposeStreamProviderElement<List<AacCard>>
     with CategoryWordsL2Ref {
   _CategoryWordsL2ProviderElement(super.provider);
 
@@ -310,7 +310,7 @@ class _CategoryWordsL2ProviderElement
   String get categoryId => (origin as CategoryWordsL2Provider).categoryId;
 }
 
-String _$wordVariationsHash() => r'21e37b03b3230210471e4c94236714f1399a4859';
+String _$wordVariationsHash() => r'bea264c768ed7f0c28595f3eacfe9ba88dbea974';
 
 /// Provider for grammar variations of a specific word
 ///
@@ -445,7 +445,7 @@ class _WordVariationsProviderElement
   String get wordId => (origin as WordVariationsProvider).wordId;
 }
 
-String _$wordSearchHash() => r'4f3d84d49ec101c4edf1e3cbd62e87204d9df8b4';
+String _$wordSearchHash() => r'6b319c337cb35c4011704e1247db87a3a0ed9a21';
 
 /// Provider for searching words across all categories by label
 ///

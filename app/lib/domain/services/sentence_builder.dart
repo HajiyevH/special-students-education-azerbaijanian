@@ -22,6 +22,22 @@ class SentenceBuilder {
     _tokens.add(token);
   }
 
+  void setFormAudio(WordToken token, Map<String, String> audio) {
+    final index = _tokens.indexWhere((t) => identical(t, token));
+    if (index < 0) return; // The sentence may have been cleared during loading.
+    _tokens[index] = WordToken(
+      text: token.text,
+      role: token.role,
+      audioUri: token.audioUri,
+      modifies: token.modifies,
+      adjectiveRoot: token.adjectiveRoot,
+      verbRoot: token.verbRoot,
+      subjectPerson: token.subjectPerson,
+      requiresExactAudio: token.requiresExactAudio,
+      formAudioUris: Map.unmodifiable(audio),
+    );
+  }
+
   /// Add a word from simple parameters
   void addWordFromParams({
     required String text,

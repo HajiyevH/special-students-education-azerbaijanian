@@ -1,4 +1,5 @@
 import '../entities/grammar_variation.dart';
+import 'az_suffix_engine.dart';
 export '../entities/grammar_variation.dart' show GrammarRole;
 
 /// A word token with its text, grammar role, and optional metadata.
@@ -7,12 +8,22 @@ class WordToken {
   final GrammarRole role;
   final String? audioUri;
   final String? modifies; // for adjectives: ID/text of the noun they modify
+  final String? adjectiveRoot;
+  final String? verbRoot;
+  final PersonType? subjectPerson;
+  final Map<String, String> formAudioUris;
+  final bool requiresExactAudio;
 
   const WordToken({
     required this.text,
     required this.role,
     this.audioUri,
     this.modifies,
+    this.adjectiveRoot,
+    this.verbRoot,
+    this.subjectPerson,
+    this.formAudioUris = const {},
+    this.requiresExactAudio = false,
   });
 
   @override
@@ -23,10 +34,25 @@ class WordToken {
           text == other.text &&
           role == other.role &&
           audioUri == other.audioUri &&
-          modifies == other.modifies;
+          modifies == other.modifies &&
+          adjectiveRoot == other.adjectiveRoot &&
+          verbRoot == other.verbRoot &&
+          subjectPerson == other.subjectPerson &&
+          requiresExactAudio == other.requiresExactAudio &&
+          identical(formAudioUris, other.formAudioUris);
 
   @override
-  int get hashCode => Object.hash(text, role, audioUri, modifies);
+  int get hashCode => Object.hash(
+    text,
+    role,
+    audioUri,
+    modifies,
+    adjectiveRoot,
+    verbRoot,
+    subjectPerson,
+    requiresExactAudio,
+    formAudioUris,
+  );
 
   @override
   String toString() => 'WordToken($text, ${role.name})';
@@ -93,12 +119,17 @@ class AzWordReorder {
 
     // 3. Indirect objects (with their modifiers)
     for (final obj in indirectObjects) {
-      _addWithModifiers(result, obj, modifiers);
+      _addWithModifiers(
+        result,
+        obj,
+        modifiers,
+        allowUnbound: directObjects.isEmpty,
+      );
     }
 
     // 4. Direct objects (with their modifiers)
     for (final obj in directObjects) {
-      _addWithModifiers(result, obj, modifiers);
+      _addWithModifiers(result, obj, modifiers, allowUnbound: true);
     }
 
     // 5. Question words (near verb, just before negation and verb)
@@ -121,13 +152,14 @@ class AzWordReorder {
   void _addWithModifiers(
     List<WordToken> result,
     WordToken noun,
-    List<WordToken> modifiers,
-  ) {
+    List<WordToken> modifiers, {
+    bool allowUnbound = false,
+  }) {
     final matched = <WordToken>[];
     final remaining = <WordToken>[];
 
     for (final m in modifiers) {
-      if (m.modifies != null && m.modifies == noun.text) {
+      if ((m.modifies == null && allowUnbound) || m.modifies == noun.text) {
         matched.add(m);
       } else {
         remaining.add(m);

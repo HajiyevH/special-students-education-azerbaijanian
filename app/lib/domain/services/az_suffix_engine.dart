@@ -4,6 +4,7 @@
 /// plurals, negation) to Azerbaijani words using vowel harmony rules.
 
 import 'az_vowel_harmony.dart';
+import 'az_stem_rules.dart';
 
 enum CaseType {
   nominative, // Base form (no suffix)
@@ -12,6 +13,7 @@ enum CaseType {
   locative, // -da/də       (at/in: "evdə")
   ablative, // -dan/dən     (from: "məktəbdən")
   instrumental, // -la/lə       (with: "qələmlə")
+  genitive, // -(n)ın/in/un/ün (whose)
 }
 
 enum PersonType {
@@ -25,8 +27,6 @@ enum PersonType {
 
 class AzSuffixEngine {
   final AzVowelHarmony _harmony = AzVowelHarmony();
-
-  static const _voicelessConsonants = {'k', 'p', 't', 'ç', 'ş', 'f', 'h', 's'};
 
   /// Apply a case suffix to a noun.
   String applyCaseSuffix(String word, CaseType caseType) {
@@ -45,6 +45,20 @@ class AzSuffixEngine {
         return _applyAblative(word);
       case CaseType.instrumental:
         return _applyInstrumental(word);
+      case CaseType.genitive:
+        const pronouns = {
+          'mən': 'mənim',
+          'sən': 'sənin',
+          'biz': 'bizim',
+          'siz': 'sizin',
+          'o': 'onun',
+        };
+        if (pronouns.containsKey(word)) return pronouns[word]!;
+        final high = _fourWayVowelSuffix(word);
+        final stem = _harmony.needsBufferConsonant(word)
+            ? '$word${word == 'su' ? 'y' : 'n'}'
+            : AzStemRules.beforeVowel(word);
+        return '$stem${high}n';
     }
   }
 
@@ -56,23 +70,25 @@ class AzSuffixEngine {
     final isHard = vowelClass == VowelClass.hard;
 
     // Vowel-ending stems get buffer 'y'; consonant-ending stems used as-is
-    final stem = _harmony.needsBufferConsonant(verbStem)
-        ? '${verbStem}y'
-        : verbStem;
+    final stem =
+        const {'get': 'ged', 'et': 'ed'}[verbStem] ??
+        (_harmony.needsBufferConsonant(verbStem) ? '${verbStem}y' : verbStem);
+    final tense = '${_fourWayVowelSuffix(verbStem)}r';
+    final highVowel = _fourWayVowelSuffix(verbStem);
 
     switch (person) {
       case PersonType.men:
-        return '$stem${isHard ? 'ır' : 'ir'}${isHard ? 'a' : 'ə'}m';
+        return '$stem$tense${isHard ? 'a' : 'ə'}m';
       case PersonType.sen:
-        return '$stem${isHard ? 'ır' : 'ir'}s${isHard ? 'a' : 'ə'}n';
+        return '$stem${tense}s${isHard ? 'a' : 'ə'}n';
       case PersonType.o:
-        return '$stem${isHard ? 'ır' : 'ir'}';
+        return '$stem$tense';
       case PersonType.biz:
-        return '$stem${isHard ? 'ırı' : 'iri'}${isHard ? 'q' : 'k'}';
+        return '$stem$tense$highVowel${isHard ? 'q' : 'k'}';
       case PersonType.siz:
-        return '$stem${isHard ? 'ırsını' : 'irsini'}z';
+        return '$stem${tense}s${highVowel}n${highVowel}z';
       case PersonType.onlar:
-        return '$stem${isHard ? 'ır' : 'ir'}l${isHard ? 'a' : 'ə'}r';
+        return '$stem${tense}l${isHard ? 'a' : 'ə'}r';
     }
   }
 
@@ -94,11 +110,11 @@ class AzSuffixEngine {
     if (word.isEmpty) return word;
 
     // Find the tense marker position (-ır or -ir)
-    final irIndex = word.indexOf('ir');
-    final hardIrIndex = word.indexOf('ır');
-    final markerIndex = hardIrIndex >= 0 ? hardIrIndex : irIndex;
+    final match = RegExp(
+      r'^(.*?)(ır|ir|ur|ür)(am|əm|san|sən|ıq|ik|uq|ük|sınız|siniz|sunuz|sünüz|lar|lər)?$',
+    ).firstMatch(word);
 
-    if (markerIndex < 0) {
+    if (match == null) {
       // No tense marker found — append -ma/-mə to the stem
       final neg = _harmony.selectSuffix(word, {
         VowelClass.hard: 'ma',
@@ -107,12 +123,18 @@ class AzSuffixEngine {
       return '$word$neg';
     }
 
-    final stem = word.substring(0, markerIndex);
-    final ending = word.substring(markerIndex);
+    var stem = match.group(1)!;
+    final ending = '${match.group(2)}${match.group(3) ?? ''}';
+    if (stem.endsWith('y') &&
+        stem.length > 1 &&
+        _harmony.isVowel(stem[stem.length - 2])) {
+      stem = stem.substring(0, stem.length - 1);
+    }
 
     // Apply voicing assimilation: soften last consonant of stem if needed
     // e.g., "ged" + "ir" → stem is "ged", but negative is "get" + "mir"
-    final softenedStem = _devoiceFinal(stem);
+    final softenedStem =
+        const {'ged': 'get', 'ed': 'et', 'qayıd': 'qayıt'}[stem] ?? stem;
 
     final neg = _harmony.selectSuffix(stem, {
       VowelClass.hard: 'm',
@@ -146,15 +168,18 @@ class AzSuffixEngine {
   }
 
   String _applyAccusative(String word) {
+    const pronouns = {'mən': 'məni', 'sən': 'səni', 'o': 'onu'};
+    if (pronouns.containsKey(word)) return pronouns[word]!;
     final vowelSuffix = _fourWayVowelSuffix(word);
     if (_harmony.needsBufferConsonant(word)) {
-      // After vowel: buffer 'y' + suffix for plain accusative
-      return '${word}y$vowelSuffix';
+      // Azerbaijani uses n after vowels; su has the lexical form suyu.
+      return '$word${word == 'su' ? 'y' : 'n'}$vowelSuffix';
     }
-    return '$word$vowelSuffix';
+    return '${AzStemRules.beforeVowel(word)}$vowelSuffix';
   }
 
   String _applyDative(String word) {
+    if (word == 'o') return 'ona';
     final suffix = _harmony.selectSuffix(word, {
       VowelClass.hard: 'a',
       VowelClass.soft: 'ə',
@@ -162,49 +187,44 @@ class AzSuffixEngine {
     if (_harmony.needsBufferConsonant(word)) {
       return '${word}y$suffix';
     }
-    return '$word$suffix';
+    return '${AzStemRules.beforeVowel(word)}$suffix';
   }
 
   String _applyLocative(String word) {
+    if (word == 'o') return 'onda';
     final suffix = _harmony.selectSuffix(word, {
       VowelClass.hard: 'a',
       VowelClass.soft: 'ə',
     });
-    final lastChar = word[word.length - 1].toLowerCase();
-    final prefix = _voicelessConsonants.contains(lastChar) ? 't' : 'd';
-    return '$word$prefix$suffix';
+    return '${word}d$suffix';
   }
 
   String _applyAblative(String word) {
+    if (word == 'o') return 'ondan';
     final suffix = _harmony.selectSuffix(word, {
       VowelClass.hard: 'an',
       VowelClass.soft: 'ən',
     });
-    final lastChar = word[word.length - 1].toLowerCase();
-    final prefix = _voicelessConsonants.contains(lastChar) ? 't' : 'd';
-    return '$word$prefix$suffix';
+    return '${word}d$suffix';
   }
 
   String _applyInstrumental(String word) {
+    const pronouns = {
+      'mən': 'mənimlə',
+      'sən': 'səninlə',
+      'o': 'onunla',
+      'biz': 'bizimlə',
+      'siz': 'sizinlə',
+      'onlar': 'onlarla',
+    };
+    if (pronouns.containsKey(word)) return pronouns[word]!;
     final suffix = _harmony.selectSuffix(word, {
       VowelClass.hard: 'la',
       VowelClass.soft: 'lə',
     });
     if (_harmony.needsBufferConsonant(word)) {
-      return '${word}y$suffix';
+      return '$word ilə';
     }
     return '$word$suffix';
-  }
-
-  /// Devoice final consonant (d→t, b→p, g→k, c→ç) for negative forms.
-  String _devoiceFinal(String stem) {
-    if (stem.isEmpty) return stem;
-    final last = stem[stem.length - 1];
-    const devoiceMap = {'d': 't', 'b': 'p', 'g': 'k', 'c': 'ç'};
-    final replacement = devoiceMap[last.toLowerCase()];
-    if (replacement != null) {
-      return stem.substring(0, stem.length - 1) + replacement;
-    }
-    return stem;
   }
 }
