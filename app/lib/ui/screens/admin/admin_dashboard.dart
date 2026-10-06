@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../domain/entities/category.dart' as domain;
 import '../../providers/app_providers.dart';
 import 'backup_restore_screen.dart';
 import 'card_list_screen.dart';
 import 'category_list_screen.dart';
 import 'settings_screen.dart';
+import 'storage_cabinet_screen.dart';
 
 /// Admin dashboard screen
 class AdminDashboard extends StatelessWidget {
@@ -15,9 +15,7 @@ class AdminDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Admin Panel'),
-      ),
+      appBar: AppBar(title: const Text('İdarəetmə')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -26,6 +24,17 @@ class AdminDashboard extends StatelessWidget {
             title: 'Kartlar',
             subtitle: 'Kartları əlavə et və redaktə et',
             onTap: () => _showCategoryPicker(context),
+          ),
+          const SizedBox(height: 12),
+          _AdminTile(
+            icon: Icons.inventory_2_outlined,
+            title: 'Söz ehtiyatı',
+            subtitle: 'Əsas, əlavə və gizli sözləri idarə et',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const StorageCabinetScreen(),
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           _AdminTile(
@@ -60,9 +69,7 @@ class AdminDashboard extends StatelessWidget {
             subtitle: 'Tətbiq parametrlərini dəyiş',
             onTap: () {
               Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const SettingsScreen(),
-                ),
+                MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
               );
             },
           ),

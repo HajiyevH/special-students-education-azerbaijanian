@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../domain/entities/card.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/grammar_colors.dart';
 
 /// A card tile widget displaying an AAC symbol with label
-/// 
+///
 /// Features:
 /// - Displays image (from asset:// or file://)
 /// - Shows label below image
@@ -20,6 +22,7 @@ class CardTile extends StatefulWidget {
   final bool isSelected;
   final bool showLabel;
   final bool hasVariations;
+  final bool animationsEnabled;
 
   const CardTile({
     super.key,
@@ -29,13 +32,15 @@ class CardTile extends StatefulWidget {
     this.isSelected = false,
     this.showLabel = true,
     this.hasVariations = false,
+    this.animationsEnabled = true,
   });
 
   @override
   State<CardTile> createState() => _CardTileState();
 }
 
-class _CardTileState extends State<CardTile> with SingleTickerProviderStateMixin {
+class _CardTileState extends State<CardTile>
+    with SingleTickerProviderStateMixin {
   late AnimationController _tapController;
   late Animation<double> _scaleAnimation;
   late Animation<double> _glowAnimation;
@@ -49,14 +54,18 @@ class _CardTileState extends State<CardTile> with SingleTickerProviderStateMixin
     );
 
     // Scale animation: 1.0 -> 1.05 -> 1.0 (subtle pulse)
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.0).animate(
-      CurvedAnimation(parent: _tapController, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = TweenSequence<double>(
+      [
+        TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.02), weight: 1),
+        TweenSequenceItem(tween: Tween(begin: 1.02, end: 1.0), weight: 1),
+      ],
+    ).animate(CurvedAnimation(parent: _tapController, curve: Curves.easeInOut));
 
     // Glow animation: border width expands for feedback
-    _glowAnimation = Tween<double>(begin: 1.0, end: 4.0).animate(
-      CurvedAnimation(parent: _tapController, curve: Curves.easeOut),
-    );
+    _glowAnimation = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 2.0, end: 4.0), weight: 1),
+      TweenSequenceItem(tween: Tween(begin: 4.0, end: 2.0), weight: 1),
+    ]).animate(CurvedAnimation(parent: _tapController, curve: Curves.easeOut));
   }
 
   @override
@@ -67,97 +76,116 @@ class _CardTileState extends State<CardTile> with SingleTickerProviderStateMixin
 
   void _handleTap() {
     // Play visual feedback animation
-    _tapController.forward(from: 0.0);
+    if (widget.animationsEnabled && !MediaQuery.disableAnimationsOf(context)) {
+      _tapController.forward(from: 0.0);
+    }
     // Execute the tap callback immediately (non-blocking)
     widget.onTap?.call();
   }
 
   void _handleLongPress() {
     // Play visual feedback animation
-    _tapController.forward(from: 0.0);
+    if (widget.animationsEnabled && !MediaQuery.disableAnimationsOf(context)) {
+      _tapController.forward(from: 0.0);
+    }
     // Execute the long press callback immediately (non-blocking)
     widget.onLongPress?.call();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: _handleTap,
-        onLongPress: _handleLongPress,
-        borderRadius: BorderRadius.circular(AppTheme.cardBorderRadius),
-        child: AnimatedBuilder(
-          animation: Listenable.merge([_scaleAnimation, _glowAnimation]),
-          builder: (context, child) {
-            return Transform.scale(
-              scale: 1.0 + (_scaleAnimation.value * 0.02), // Subtle scale: 1% at peak
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                decoration: BoxDecoration(
-                  color: widget.isSelected ? AppTheme.cardHighlight : AppTheme.cardBackground,
-                  borderRadius: BorderRadius.circular(AppTheme.cardBorderRadius),
-                  border: Border.all(
-                    color: widget.isSelected ? AppTheme.primaryColor : AppTheme.cardBorder,
-                    width: widget.isSelected ? 2 : _glowAnimation.value,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
+    return Semantics(
+      label: widget.card.labelAz,
+      button: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: _handleTap,
+          onLongPress: _handleLongPress,
+          borderRadius: BorderRadius.circular(AppTheme.cardBorderRadius),
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_scaleAnimation, _glowAnimation]),
+            builder: (context, child) {
+              return Transform.scale(
+                scale: widget.animationsEnabled ? _scaleAnimation.value : 1.0,
+                child: AnimatedContainer(
+                  duration: widget.animationsEnabled
+                      ? const Duration(milliseconds: 150)
+                      : Duration.zero,
+                  decoration: BoxDecoration(
+                    color: widget.isSelected
+                        ? AppTheme.cardHighlight
+                        : AppTheme.cardBackground,
+                    borderRadius: BorderRadius.circular(
+                      AppTheme.cardBorderRadius,
                     ),
-                    // Tap feedback glow shadow
-                    if (_glowAnimation.value > 1.0)
+                    border: Border.all(
+                      color: widget.isSelected
+                          ? AppTheme.primaryColor
+                          : GrammarColors.forRole(widget.card.grammarRole),
+                      width: widget.isSelected || !widget.animationsEnabled
+                          ? 2
+                          : _glowAnimation.value,
+                    ),
+                    boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primaryColor.withValues(alpha: ((_glowAnimation.value - 1.0) / 3.0) * 0.3),
-                        blurRadius: 8 * (_glowAnimation.value - 1.0),
-                        spreadRadius: 2 * (_glowAnimation.value - 1.0),
+                        color: Colors.black.withValues(alpha: 0.08),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
                       ),
-                  ],
-                ),
-                child: Stack(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(4.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: _buildImage(),
+                      // Tap feedback glow shadow
+                      if (_glowAnimation.value > 1.0)
+                        BoxShadow(
+                          color: AppTheme.primaryColor.withValues(
+                            alpha: ((_glowAnimation.value - 1.0) / 3.0) * 0.3,
                           ),
-                          if (widget.showLabel) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              widget.card.labelAz,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: AppTheme.textPrimary,
+                          blurRadius: 8 * (_glowAnimation.value - 1.0),
+                          spreadRadius: 2 * (_glowAnimation.value - 1.0),
+                        ),
+                    ],
+                  ),
+                  child: Stack(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Expanded(flex: 3, child: _buildImage()),
+                            if (widget.showLabel || !widget.card.hasImage) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                widget.card.labelAz,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.textPrimary,
+                                ),
                               ),
-                            ),
+                            ],
                           ],
-                        ],
-                      ),
-                    ),
-                    if (widget.hasVariations)
-                      Positioned(
-                        top: 0,
-                        right: 0,
-                        child: CustomPaint(
-                          size: const Size(16, 16),
-                          painter: _TrianglePainter(color: Colors.grey.shade600),
                         ),
                       ),
-                  ],
+                      if (widget.hasVariations)
+                        Positioned(
+                          top: 0,
+                          right: 0,
+                          child: CustomPaint(
+                            size: const Size(16, 16),
+                            painter: _TrianglePainter(
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -165,11 +193,11 @@ class _CardTileState extends State<CardTile> with SingleTickerProviderStateMixin
 
   Widget _buildImage() {
     final uri = widget.card.imageUri;
-    
+
     if (uri == null || uri.isEmpty) {
       return _buildPlaceholder();
     }
-    
+
     if (uri.startsWith('asset://')) {
       // Convert asset://symbols/food/apple.png to assets/symbols/food/apple.png
       final assetPath = uri.replaceFirst('asset://', 'assets/');
@@ -177,7 +205,7 @@ class _CardTileState extends State<CardTile> with SingleTickerProviderStateMixin
         borderRadius: BorderRadius.circular(8),
         child: Image.asset(
           assetPath,
-          fit: BoxFit.cover,
+          fit: BoxFit.contain,
           width: double.infinity,
           height: double.infinity,
           errorBuilder: (context, error, stackTrace) => _buildPlaceholder(),
@@ -191,7 +219,7 @@ class _CardTileState extends State<CardTile> with SingleTickerProviderStateMixin
         placeholder: _buildPlaceholder(),
       );
     }
-    
+
     // Fallback
     return _buildPlaceholder();
   }
@@ -203,11 +231,7 @@ class _CardTileState extends State<CardTile> with SingleTickerProviderStateMixin
         borderRadius: BorderRadius.circular(8),
       ),
       child: const Center(
-        child: Icon(
-          Icons.image_outlined,
-          size: 32,
-          color: Colors.grey,
-        ),
+        child: Icon(Icons.image_outlined, size: 32, color: Colors.grey),
       ),
     );
   }
@@ -218,10 +242,7 @@ class _FileImage extends StatelessWidget {
   final String relativePath;
   final Widget placeholder;
 
-  const _FileImage({
-    required this.relativePath,
-    required this.placeholder,
-  });
+  const _FileImage({required this.relativePath, required this.placeholder});
 
   @override
   Widget build(BuildContext context) {
@@ -231,14 +252,14 @@ class _FileImage extends StatelessWidget {
         if (!snapshot.hasData) {
           return placeholder;
         }
-        
+
         final fullPath = '${snapshot.data}/$relativePath';
         final file = File(fullPath);
-        
+
         if (!file.existsSync()) {
           return placeholder;
         }
-        
+
         return Image.file(
           file,
           fit: BoxFit.contain,
@@ -251,7 +272,7 @@ class _FileImage extends StatelessWidget {
   Future<String> _getAppDocumentsPath() async {
     // Use path_provider to get documents directory
     // This is a simplified version - in production, inject FileService
-    return '/'; // Placeholder - the actual implementation uses FileService
+    return (await getApplicationDocumentsDirectory()).path;
   }
 }
 
@@ -277,5 +298,6 @@ class _TrianglePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TrianglePainter oldDelegate) => color != oldDelegate.color;
+  bool shouldRepaint(_TrianglePainter oldDelegate) =>
+      color != oldDelegate.color;
 }

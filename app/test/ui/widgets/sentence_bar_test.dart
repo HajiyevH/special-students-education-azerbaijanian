@@ -45,21 +45,16 @@ class _FakeSentenceNotifier extends SentenceNotifier {
 SentenceState _stateWithTokens(List<WordToken> rawTokens) {
   final engine = AzLinguisticEngine();
   final result = engine.process(rawTokens);
-  return SentenceState(
-    rawTokens: rawTokens,
-    processedResult: result,
-  );
+  return SentenceState(rawTokens: rawTokens, processedResult: result);
 }
 
 void main() {
   group('SentenceBar', () {
     // 1. Renders empty state with placeholder text
     testWidgets('renders empty state with placeholder text', (tester) async {
-      await tester.pumpWidget(_buildTestWidget(
-        state: const SentenceState(),
-      ));
+      await tester.pumpWidget(_buildTestWidget(state: const SentenceState()));
 
-      expect(find.text('Sözləri seçin...'), findsOneWidget);
+      expect(find.text('Söz seçin'), findsOneWidget);
     });
 
     // 2. Shows token chips when words added
@@ -71,7 +66,7 @@ void main() {
       await tester.pumpWidget(_buildTestWidget(state: state));
 
       expect(find.byType(SentenceTokenChip), findsOneWidget);
-      expect(find.text('Sözləri seçin...'), findsNothing);
+      expect(find.text('Söz seçin'), findsNothing);
     });
 
     // 3. Token chips show correct text
@@ -103,19 +98,22 @@ void main() {
       expect(chipFinder, findsNWidgets(2));
 
       // Check the noun chip (directObject → gold border)
-      final nounChip =
-          tester.widget<SentenceTokenChip>(find.widgetWithText(SentenceTokenChip, 'alma'));
+      final nounChip = tester.widget<SentenceTokenChip>(
+        find.widgetWithText(SentenceTokenChip, 'alma'),
+      );
       expect(nounChip.role, GrammarRole.directObject);
 
       // Check the verb chip (verb → green border)
-      final verbChip =
-          tester.widget<SentenceTokenChip>(find.widgetWithText(SentenceTokenChip, 'istəyirəm'));
+      final verbChip = tester.widget<SentenceTokenChip>(
+        find.widgetWithText(SentenceTokenChip, 'istəyirəm'),
+      );
       expect(verbChip.role, GrammarRole.verb);
     });
 
     // 5. Speak button is present and ≥48dp
-    testWidgets('speak button is present and meets minimum touch target',
-        (tester) async {
+    testWidgets('speak button is present and meets minimum touch target', (
+      tester,
+    ) async {
       final state = _stateWithTokens([
         const WordToken(text: 'su', role: GrammarRole.directObject),
       ]);
@@ -130,15 +128,15 @@ void main() {
     });
 
     // 6. Backspace button is present and ≥48dp
-    testWidgets('backspace button is present and meets minimum touch target',
-        (tester) async {
+    testWidgets('backspace button is present and meets minimum touch target', (
+      tester,
+    ) async {
       final state = _stateWithTokens([
         const WordToken(text: 'su', role: GrammarRole.directObject),
       ]);
       await tester.pumpWidget(_buildTestWidget(state: state));
 
-      final backspaceButton =
-          find.byKey(const Key('sentence_bar_backspace'));
+      final backspaceButton = find.byKey(const Key('sentence_bar_backspace'));
       expect(backspaceButton, findsOneWidget);
 
       final box = tester.renderObject<RenderBox>(backspaceButton);
@@ -147,8 +145,9 @@ void main() {
     });
 
     // 7. Clear button is present and ≥48dp
-    testWidgets('clear button is present and meets minimum touch target',
-        (tester) async {
+    testWidgets('clear button is present and meets minimum touch target', (
+      tester,
+    ) async {
       final state = _stateWithTokens([
         const WordToken(text: 'su', role: GrammarRole.directObject),
       ]);
@@ -169,27 +168,24 @@ void main() {
         const WordToken(text: 'su', role: GrammarRole.directObject),
       ]);
 
-      await tester.pumpWidget(_buildTestWidget(
-        state: state,
-        onSpeak: () => called = true,
-      ));
+      await tester.pumpWidget(
+        _buildTestWidget(state: state, onSpeak: () => called = true),
+      );
 
       await tester.tap(find.byKey(const Key('sentence_bar_speak')));
       expect(called, isTrue);
     });
 
     // 9. Tapping backspace calls onBackspace callback
-    testWidgets('tapping backspace calls onBackspace callback',
-        (tester) async {
+    testWidgets('tapping backspace calls onBackspace callback', (tester) async {
       var called = false;
       final state = _stateWithTokens([
         const WordToken(text: 'su', role: GrammarRole.directObject),
       ]);
 
-      await tester.pumpWidget(_buildTestWidget(
-        state: state,
-        onBackspace: () => called = true,
-      ));
+      await tester.pumpWidget(
+        _buildTestWidget(state: state, onBackspace: () => called = true),
+      );
 
       await tester.tap(find.byKey(const Key('sentence_bar_backspace')));
       expect(called, isTrue);
@@ -202,10 +198,9 @@ void main() {
         const WordToken(text: 'su', role: GrammarRole.directObject),
       ]);
 
-      await tester.pumpWidget(_buildTestWidget(
-        state: state,
-        onClear: () => called = true,
-      ));
+      await tester.pumpWidget(
+        _buildTestWidget(state: state, onClear: () => called = true),
+      );
 
       await tester.tap(find.byKey(const Key('sentence_bar_clear')));
       expect(called, isTrue);
@@ -238,9 +233,7 @@ void main() {
 
     // 12. Sentence bar minimum height is 56dp
     testWidgets('sentence bar has minimum height of 56dp', (tester) async {
-      await tester.pumpWidget(_buildTestWidget(
-        state: const SentenceState(),
-      ));
+      await tester.pumpWidget(_buildTestWidget(state: const SentenceState()));
 
       final barFinder = find.byType(SentenceBar);
       expect(barFinder, findsOneWidget);
@@ -255,12 +248,14 @@ void main() {
       var backspaceCalled = false;
       var clearCalled = false;
 
-      await tester.pumpWidget(_buildTestWidget(
-        state: const SentenceState(),
-        onSpeak: () => speakCalled = true,
-        onBackspace: () => backspaceCalled = true,
-        onClear: () => clearCalled = true,
-      ));
+      await tester.pumpWidget(
+        _buildTestWidget(
+          state: const SentenceState(),
+          onSpeak: () => speakCalled = true,
+          onBackspace: () => backspaceCalled = true,
+          onClear: () => clearCalled = true,
+        ),
+      );
 
       // Buttons should be present but disabled (tapping should not call callbacks)
       await tester.tap(find.byKey(const Key('sentence_bar_speak')));
@@ -301,10 +296,9 @@ void main() {
         const WordToken(text: 'su', role: GrammarRole.directObject),
       ]);
 
-      await tester.pumpWidget(_buildTestWidget(
-        state: state,
-        onSpeak: () => called = true,
-      ));
+      await tester.pumpWidget(
+        _buildTestWidget(state: state, onSpeak: () => called = true),
+      );
 
       // Tap on the token chip text (which is inside the GestureDetector area)
       await tester.tap(find.text('su'));
@@ -313,16 +307,15 @@ void main() {
 
     // 16. No base phrase dropdown exists
     testWidgets('no base phrase dropdown exists', (tester) async {
-      await tester.pumpWidget(_buildTestWidget(
-        state: const SentenceState(),
-      ));
+      await tester.pumpWidget(_buildTestWidget(state: const SentenceState()));
 
       expect(find.byType(DropdownButton<int>), findsNothing);
     });
 
     // 17. All grammar roles produce distinct chip colors
-    testWidgets('different grammar roles produce different chip colors',
-        (tester) async {
+    testWidgets('different grammar roles produce different chip colors', (
+      tester,
+    ) async {
       final state = _stateWithTokens([
         const WordToken(text: 'Mən', role: GrammarRole.subject),
         const WordToken(text: 'böyük', role: GrammarRole.modifier),
@@ -338,12 +331,15 @@ void main() {
 
       // Verify each chip has a distinct role
       final roles = chips.map((c) => c.role).toSet();
-      expect(roles, containsAll([
-        GrammarRole.subject,
-        GrammarRole.modifier,
-        GrammarRole.directObject,
-        GrammarRole.verb,
-      ]));
+      expect(
+        roles,
+        containsAll([
+          GrammarRole.subject,
+          GrammarRole.modifier,
+          GrammarRole.directObject,
+          GrammarRole.verb,
+        ]),
+      );
     });
 
     // 18. Horizontal scroll present for token list

@@ -1,0 +1,137 @@
+{
+  "attribution": "Pictograms by Sergio Palao for ARASAAC, Government of Aragon. CC BY-NC-SA 4.0.",
+  "sources": [
+    {
+      "card_id": "core-008-done",
+      "arasaac_id": 5358,
+      "source_url": "https://static.arasaac.org/pictograms/5358/5358_500.png",
+      "filename": "core-008-done.png"
+    },
+    {
+      "card_id": "core-010-you",
+      "arasaac_id": 2608,
+      "source_url": "https://static.arasaac.org/pictograms/2608/2608_500.png",
+      "filename": "core-010-you.png"
+    },
+    {
+      "card_id": "core-012-what",
+      "arasaac_id": 22620,
+      "source_url": "https://static.arasaac.org/pictograms/22620/22620_500.png",
+      "filename": "core-012-what.png"
+    },
+    {
+      "card_id": "core-013-heshe",
+      "arasaac_id": 6480,
+      "source_url": "https://static.arasaac.org/pictograms/6480/6480_500.png",
+      "filename": "core-013-heshe.png"
+    },
+    {
+      "card_id": "core-014-we",
+      "arasaac_id": 7185,
+      "source_url": "https://static.arasaac.org/pictograms/7185/7185_500.png",
+      "filename": "core-014-we.png"
+    },
+    {
+      "card_id": "core-015-come",
+      "arasaac_id": 11708,
+      "source_url": "https://static.arasaac.org/pictograms/11708/11708_500.png",
+      "filename": "core-015-come.png"
+    },
+    {
+      "card_id": "core-016-give",
+      "arasaac_id": 17038,
+      "source_url": "https://static.arasaac.org/pictograms/17038/17038_500.png",
+      "filename": "core-016-give.png"
+    },
+    {
+      "card_id": "core-020-talk",
+      "arasaac_id": 3345,
+      "source_url": "https://static.arasaac.org/pictograms/3345/3345_500.png",
+      "filename": "core-020-talk.png"
+    },
+    {
+      "card_id": "core-021-big",
+      "arasaac_id": 4658,
+      "source_url": "https://static.arasaac.org/pictograms/4658/4658_500.png",
+      "filename": "core-021-big.png"
+    },
+    {
+      "card_id": "core-022-small",
+      "arasaac_id": 4716,
+      "source_url": "https://static.arasaac.org/pictograms/4716/4716_500.png",
+      "filename": "core-022-small.png"
+    },
+    {
+      "card_id": "core-023-many",
+      "arasaac_id": 5521,
+      "source_url": "https://static.arasaac.org/pictograms/5521/5521_500.png",
+      "filename": "core-023-many.png"
+    },
+    {
+      "card_id": "core-024-good",
+      "arasaac_id": 5397,
+      "source_url": "https://static.arasaac.org/pictograms/5397/5397_500.png",
+      "filename": "core-024-good.png"
+    },
+    {
+      "card_id": "core-025-bad",
+      "arasaac_id": 5504,
+      "source_url": "https://static.arasaac.org/pictograms/5504/5504_500.png",
+      "filename": "core-025-bad.png"
+    },
+    {
+      "card_id": "core-026-hello",
+      "arasaac_id": 6009,
+      "source_url": "https://static.arasaac.org/pictograms/6009/6009_500.png",
+      "filename": "core-026-hello.png"
+    },
+    {
+      "card_id": "core-027-thanks",
+      "arasaac_id": 8129,
+      "source_url": "https://static.arasaac.org/pictograms/8129/8129_500.png",
+      "filename": "core-027-thanks.png"
+    },
+    {
+      "card_id": "core-028-sorry",
+      "arasaac_id": 11625,
+      "source_url": "https://static.arasaac.org/pictograms/11625/11625_500.png",
+      "filename": "core-028-sorry.png"
+    },
+    {
+      "card_id": "core-029-please",
+      "arasaac_id": 8194,
+      "source_url": "https://static.arasaac.org/pictograms/8194/8194_500.png",
+      "filename": "core-029-please.png"
+    },
+    {
+      "card_id": "core-030-who",
+      "arasaac_id": 9853,
+      "source_url": "https://static.arasaac.org/pictograms/9853/9853_500.png",
+      "filename": "core-030-who.png"
+    },
+    {
+      "card_id": "core-031-where",
+      "arasaac_id": 7764,
+      "source_url": "https://static.arasaac.org/pictograms/7764/7764_500.png",
+      "filename": "core-031-where.png"
+    },
+    {
+      "card_id": "core-032-why",
+      "arasaac_id": 24763,
+      "source_url": "https://static.arasaac.org/pictograms/24763/24763_500.png",
+      "filename": "core-032-why.png"
+    },
+    {
+      "card_id": "core-035-here",
+      "arasaac_id": 5382,
+      "source_url": "https://static.arasaac.org/pictograms/5382/5382_500.png",
+      "filename": "core-035-here.png"
+    },
+    {
+      "card_id": "core-036-there",
+      "arasaac_id": 5375,
+      "source_url": "https://static.arasaac.org/pictograms/5375/5375_500.png",
+      "filename": "core-036-there.png"
+    }
+  ]
+}

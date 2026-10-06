@@ -4,9 +4,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:record/record.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../domain/entities/card.dart';
+import '../../../domain/entities/grammar_variation.dart';
+import '../../../domain/entities/word_type.dart';
+import '../../../services/audio_service.dart';
 import '../../providers/app_providers.dart';
 
 /// Screen for creating and editing cards
@@ -14,43 +17,50 @@ class CardEditorScreen extends ConsumerStatefulWidget {
   final AacCard? card;
   final String categoryId;
 
-  const CardEditorScreen({
-    super.key,
-    this.card,
-    required this.categoryId,
-  });
+  const CardEditorScreen({super.key, this.card, required this.categoryId});
 
   @override
   ConsumerState<CardEditorScreen> createState() => _CardEditorScreenState();
 }
 
 class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
+  late final String _cardId;
   late TextEditingController _labelAzController;
-  late TextEditingController _labelEnController;
+  late TextEditingController _rootFormController;
   String? _imageUri;
   String? _audioUri;
+  late WordType _wordType;
+  late GrammarRole _grammarRole;
+  late PriorityLevel _priorityLevel;
+  late bool _isCore;
   bool _isRecording = false;
   final _formKey = GlobalKey<FormState>();
-  final _audioRecorder = AudioRecorder();
+  AudioService? _recordingService;
 
   @override
   void initState() {
     super.initState();
+    _cardId = widget.card?.id ?? const Uuid().v4();
     _labelAzController = TextEditingController(
       text: widget.card?.labelAz ?? '',
     );
-    _labelEnController = TextEditingController(
-      text: widget.card?.labelAz ?? '', // Note: using labelAz as fallback since labelEn is not in entity
-    );
     _imageUri = widget.card?.imageUri;
+    _rootFormController = TextEditingController(
+      text: widget.card?.rootForm ?? '',
+    );
     _audioUri = widget.card?.audioUri;
+    _wordType = widget.card?.wordType ?? WordType.noun;
+    _grammarRole = widget.card?.grammarRole ?? GrammarRole.directObject;
+    _priorityLevel = widget.card?.priorityLevel ?? PriorityLevel.level1;
+    _isCore = widget.card?.isCore ?? false;
   }
 
   @override
   void dispose() {
     _labelAzController.dispose();
-    _labelEnController.dispose();
-    _audioRecorder.dispose();
+    _rootFormController.dispose();
+    if (_isRecording)
+      _recordingService?.stopRecording().catchError((Object _) => null);
     super.dispose();
   }
 
@@ -71,31 +81,121 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
               TextFormField(
                 controller: _labelAzController,
                 decoration: const InputDecoration(
-                  labelText: 'Etiket (Azərbaycan)',
+                  labelText: 'Söz',
                   hintText: 'məs. "Alma"',
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.label),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Azərbaycan etiketi tələb olunur';
+                    return 'Sözü daxil edin';
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 16),
 
-              // Label field (English)
               TextFormField(
-                controller: _labelEnController,
+                controller: _rootFormController,
                 decoration: const InputDecoration(
-                  labelText: 'Etiket (English)',
-                  hintText: 'e.g. "Apple"',
+                  labelText: 'Əsas forma',
+                  hintText: 'məs. getmək, kitab, qəzəbli',
+                  helperText: 'Feil üçün məsdər; isim üçün tək forma.',
                   border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.label),
                 ),
+                validator: (value) {
+                  if (_wordType == WordType.verb &&
+                      value != null &&
+                      value.trim().isNotEmpty &&
+                      !value.trim().endsWith('maq') &&
+                      !value.trim().endsWith('mək'))
+                    return 'Feilin məsdər formasını daxil edin';
+                  return null;
+                },
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<WordType>(
+                initialValue: _wordType,
+                decoration: const InputDecoration(
+                  labelText: 'Sözün növü',
+                  border: OutlineInputBorder(),
+                ),
+                items: WordType.values
+                    .map(
+                      (type) => DropdownMenuItem(
+                        value: type,
+                        child: Text(type.labelAz),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value == null) return;
+                  setState(() {
+                    _wordType = value;
+                    _grammarRole = switch (value) {
+                      WordType.verb => GrammarRole.verb,
+                      WordType.pronoun => GrammarRole.subject,
+                      WordType.adjective => GrammarRole.modifier,
+                      WordType.social => GrammarRole.social,
+                      WordType.question => GrammarRole.question,
+                      _ => GrammarRole.directObject,
+                    };
+                  });
+                },
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<GrammarRole>(
+                key: ValueKey(_grammarRole),
+                initialValue: _grammarRole,
+                decoration: const InputDecoration(
+                  labelText: 'Cümlədə rolu',
+                  border: OutlineInputBorder(),
+                ),
+                items: GrammarRole.values
+                    .map(
+                      (role) => DropdownMenuItem(
+                        value: role,
+                        child: Text(_roleLabel(role)),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) setState(() => _grammarRole = value);
+                },
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<PriorityLevel>(
+                initialValue: _priorityLevel,
+                decoration: const InputDecoration(
+                  labelText: 'Görünmə səviyyəsi',
+                  border: OutlineInputBorder(),
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: PriorityLevel.level1,
+                    child: Text('Həmişə göstər'),
+                  ),
+                  DropdownMenuItem(
+                    value: PriorityLevel.level2,
+                    child: Text('Daha çox bölməsində göstər'),
+                  ),
+                  DropdownMenuItem(
+                    value: PriorityLevel.storage,
+                    child: Text('Gizli saxla'),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value != null) setState(() => _priorityLevel = value);
+                },
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Əsas söz'),
+                subtitle: const Text('Bütün kateqoriyalarda istifadə olunur'),
+                value: _isCore,
+                onChanged: (value) => setState(() => _isCore = value),
+              ),
+              const SizedBox(height: 16),
 
               // Image picker section
               Card(
@@ -131,11 +231,16 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.image_not_supported,
-                                    size: 40, color: Colors.grey),
+                                Icon(
+                                  Icons.image_not_supported,
+                                  size: 40,
+                                  color: Colors.grey,
+                                ),
                                 SizedBox(height: 8),
-                                Text('Şəkil seçilməyib',
-                                    style: TextStyle(color: Colors.grey)),
+                                Text(
+                                  'Şəkil seçilməyib',
+                                  style: TextStyle(color: Colors.grey),
+                                ),
                               ],
                             ),
                           ),
@@ -193,17 +298,18 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.check_circle,
-                                  color: Colors.green),
-                              const SizedBox(width: 8),
-                              const Expanded(
-                                child: Text('Səs qeyd olundu'),
+                              const Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
                               ),
+                              const SizedBox(width: 8),
+                              const Expanded(child: Text('Səs qeyd olundu')),
                               IconButton(
                                 icon: const Icon(Icons.play_arrow),
                                 onPressed: () {
-                                  final audioService =
-                                      ref.read(audioServiceProvider);
+                                  final audioService = ref.read(
+                                    audioServiceProvider,
+                                  );
                                   audioService.play(_audioUri);
                                 },
                               ),
@@ -222,8 +328,10 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                             children: [
                               Icon(Icons.mic_off, color: Colors.grey),
                               SizedBox(width: 8),
-                              Text('Səs qeyd olunmayıb',
-                                  style: TextStyle(color: Colors.grey)),
+                              Text(
+                                'Səs qeyd olunmayıb',
+                                style: TextStyle(color: Colors.grey),
+                              ),
                             ],
                           ),
                         ),
@@ -320,8 +428,11 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(
                 color: Colors.grey[300],
-                child: const Icon(Icons.broken_image,
-                    size: 40, color: Colors.grey),
+                child: const Icon(
+                  Icons.broken_image,
+                  size: 40,
+                  color: Colors.grey,
+                ),
               ),
             ),
           ),
@@ -353,8 +464,11 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
                     color: Colors.grey[300],
-                    child: const Icon(Icons.broken_image,
-                        size: 40, color: Colors.grey),
+                    child: const Icon(
+                      Icons.broken_image,
+                      size: 40,
+                      color: Colors.grey,
+                    ),
                   ),
                 ),
               ),
@@ -371,8 +485,11 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
         borderRadius: BorderRadius.circular(8),
         color: Colors.grey[300],
       ),
-      child:
-          const Icon(Icons.image_not_supported, size: 40, color: Colors.grey),
+      child: const Icon(
+        Icons.image_not_supported,
+        size: 40,
+        color: Colors.grey,
+      ),
     );
   }
 
@@ -388,8 +505,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
         final fileService = ref.read(fileServiceProvider);
 
         // Generate card ID (use existing if editing, or new one)
-        final cardId = widget.card?.id ??
-            'card-${DateTime.now().millisecondsSinceEpoch}';
+        final cardId = _cardId;
 
         // Save the image
         final savedUri = await fileService.saveImage(cardId, File(filePath));
@@ -400,9 +516,9 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Şəkil seçilmədi: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Şəkil seçilmədi: $e')));
     }
   }
 
@@ -418,8 +534,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
         final fileService = ref.read(fileServiceProvider);
 
         // Generate card ID (use existing if editing, or new one)
-        final cardId = widget.card?.id ??
-            'card-${DateTime.now().millisecondsSinceEpoch}';
+        final cardId = _cardId;
 
         // Save the audio
         final savedUri = await fileService.saveAudio(cardId, File(filePath));
@@ -430,58 +545,51 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Səs seçilmədi: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Səs seçilmədi: $e')));
     }
   }
 
   Future<void> _startRecording() async {
     try {
-      if (!await _audioRecorder.hasPermission()) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Mikrofon icazəsi verilməyib'),
-          ),
-        );
-        return;
-      }
-
+      final audioService = ref.read(audioServiceProvider);
+      _recordingService = audioService;
       final recordingDir = await getApplicationDocumentsDirectory();
       final recordingPath =
           '${recordingDir.path}/recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
 
-      await _audioRecorder.start(
-        const RecordConfig(encoder: AudioEncoder.aacLc),
-        path: recordingPath,
-      );
-
+      await audioService.startRecording(recordingPath);
+      if (!mounted) {
+        await audioService.stopRecording();
+        return;
+      }
       setState(() => _isRecording = true);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Qeyd başlana bilmədi: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Qeyd başlana bilmədi: $e')));
     }
   }
 
   Future<void> _stopRecording() async {
     try {
-      final recordingPath = await _audioRecorder.stop();
+      final recordingPath = await _recordingService?.stopRecording();
+      if (!mounted) return;
 
       if (recordingPath != null) {
         final fileService = ref.read(fileServiceProvider);
 
         // Generate card ID
-        final cardId = widget.card?.id ??
-            'card-${DateTime.now().millisecondsSinceEpoch}';
+        final cardId = _cardId;
 
         // Save the recording
         final savedUri = await fileService.saveAudio(
           cardId,
           File(recordingPath),
         );
+        if (!mounted) return;
 
         setState(() {
           _audioUri = savedUri;
@@ -489,18 +597,18 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
         });
 
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Səs qeyd olundu')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Səs qeyd olundu')));
       } else {
         setState(() => _isRecording = false);
       }
     } catch (e) {
-      setState(() => _isRecording = false);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Qeyd dayandırıla bilmədi: $e')),
-      );
+      setState(() => _isRecording = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Qeyd dayandırıla bilmədi: $e')));
     }
   }
 
@@ -511,14 +619,22 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       final cardRepo = ref.read(cardRepositoryProvider);
       final now = DateTime.now();
 
+      final original = widget.card;
       final card = AacCard(
-        id: widget.card?.id ?? 'card-${now.millisecondsSinceEpoch}',
-        categoryId: widget.categoryId,
+        id: _cardId,
+        categoryId: _isCore ? original?.categoryId : widget.categoryId,
         labelAz: _labelAzController.text.trim(),
         imageUri: _imageUri,
         audioUri: _audioUri,
         sortOrder: widget.card?.sortOrder ?? 0,
         isHidden: widget.card?.isHidden ?? false,
+        wordType: _wordType,
+        isCore: _isCore,
+        priorityLevel: _priorityLevel,
+        grammarRole: _grammarRole,
+        rootForm: _rootFormController.text.trim().isEmpty
+            ? null
+            : _rootFormController.text.trim(),
         createdAt: widget.card?.createdAt ?? now,
         updatedAt: now,
       );
@@ -533,14 +649,28 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(widget.card == null ? 'Kart əlavə olundu' : 'Kart güncəlləndi'),
+          content: Text(
+            widget.card == null ? 'Kart əlavə olundu' : 'Kart güncəlləndi',
+          ),
         ),
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Xəta: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Xəta: $e')));
     }
   }
 }
+
+String _roleLabel(GrammarRole role) => switch (role) {
+  GrammarRole.subject => 'Mübtəda (kim?)',
+  GrammarRole.directObject => 'Tamamlıq (nə?)',
+  GrammarRole.indirectObject => 'Kimə? / Nəyə?',
+  GrammarRole.verb => 'Hərəkət',
+  GrammarRole.modifier => 'Əlamət',
+  GrammarRole.adverb => 'Zaman / Tərz',
+  GrammarRole.question => 'Sual',
+  GrammarRole.negation => 'İnkar',
+  GrammarRole.social => 'Ünsiyyət',
+};

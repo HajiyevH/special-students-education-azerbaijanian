@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/card.dart';
 import '../../providers/vocabulary_providers.dart';
+import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
 import 'card_tile.dart';
 
@@ -41,27 +42,39 @@ class _FringeWordGridState extends ConsumerState<FringeWordGrid> {
   @override
   Widget build(BuildContext context) {
     final l1Words = ref.watch(categoryWordsL1Provider(widget.categoryId));
+    final l2Words = ref.watch(categoryWordsL2Provider(widget.categoryId));
 
     return l1Words.when(
-      data: (words) => _buildContent(context, words),
+      data: (words) => _buildContent(
+        context,
+        words,
+        hasMore: l2Words.valueOrNull?.isNotEmpty ?? false,
+      ),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(child: Text('Xəta: $e')),
     );
   }
 
-  Widget _buildContent(BuildContext context, List<AacCard> l1Words) {
+  Widget _buildContent(
+    BuildContext context,
+    List<AacCard> l1Words, {
+    required bool hasMore,
+  }) {
     if (!_showL2) {
-      return _buildSingleGrid(context, l1Words, showMoreButton: true);
+      return _buildSingleGrid(context, l1Words, showMoreButton: hasMore);
     }
 
     // When L2 is shown, combine L1 + L2 words in a single grid
     final l2Words = ref.watch(categoryWordsL2Provider(widget.categoryId));
 
     return l2Words.when(
-      data: (l2) => _buildSingleGrid(context, [...l1Words, ...l2], showMoreButton: false),
+      data: (l2) =>
+          _buildSingleGrid(context, [...l1Words, ...l2], showMoreButton: false),
       loading: () => Column(
         children: [
-          Expanded(child: _buildSingleGrid(context, l1Words, showMoreButton: false)),
+          Expanded(
+            child: _buildSingleGrid(context, l1Words, showMoreButton: false),
+          ),
           const Padding(
             padding: EdgeInsets.all(8.0),
             child: CircularProgressIndicator(),
@@ -70,11 +83,10 @@ class _FringeWordGridState extends ConsumerState<FringeWordGrid> {
       ),
       error: (e, _) => Column(
         children: [
-          Expanded(child: _buildSingleGrid(context, l1Words, showMoreButton: false)),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text('Xəta: $e'),
+          Expanded(
+            child: _buildSingleGrid(context, l1Words, showMoreButton: false),
           ),
+          Padding(padding: const EdgeInsets.all(8.0), child: Text('Xəta: $e')),
         ],
       ),
     );
@@ -86,6 +98,7 @@ class _FringeWordGridState extends ConsumerState<FringeWordGrid> {
     required bool showMoreButton,
   }) {
     final itemCount = words.length + (showMoreButton ? 1 : 0);
+    final settings = ref.watch(appSettingsProvider).valueOrNull;
 
     if (itemCount == 0) {
       return Center(
@@ -96,9 +109,9 @@ class _FringeWordGridState extends ConsumerState<FringeWordGrid> {
             const SizedBox(height: 16),
             Text(
               'Bu kateqoriyada söz yoxdur',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Colors.grey,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(color: Colors.grey),
             ),
           ],
         ),
@@ -106,12 +119,12 @@ class _FringeWordGridState extends ConsumerState<FringeWordGrid> {
     }
 
     return GridView.builder(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(12),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: widget.crossAxisCount,
-        crossAxisSpacing: 8,
-        mainAxisSpacing: 8,
-        childAspectRatio: 0.8,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        mainAxisExtent: 144,
       ),
       itemCount: itemCount,
       itemBuilder: (context, index) {
@@ -123,6 +136,8 @@ class _FringeWordGridState extends ConsumerState<FringeWordGrid> {
         final card = words[index];
         return CardTile(
           card: card,
+          showLabel: settings?.showLabels ?? true,
+          animationsEnabled: settings?.animationsEnabled ?? true,
           onTap: () => widget.onWordTapped?.call(card),
           onLongPress: () => widget.onWordLongPressed?.call(card),
         );
@@ -161,11 +176,7 @@ class _MoreButton extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.expand_more,
-                size: 32,
-                color: AppTheme.primaryColor,
-              ),
+              Icon(Icons.expand_more, size: 32, color: AppTheme.primaryColor),
               const SizedBox(height: 4),
               Text(
                 'Daha çox',

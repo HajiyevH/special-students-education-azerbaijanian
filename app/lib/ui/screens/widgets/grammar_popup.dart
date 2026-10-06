@@ -13,7 +13,7 @@ String grammarTypeLabel(GrammarType type) {
     case GrammarType.plural:
       return 'Cəm';
     case GrammarType.possessive:
-      return 'Yiyəlik';
+      return 'Mənsubiyyət';
     case GrammarType.person:
       return 'Şəxs';
     case GrammarType.negative:
@@ -25,7 +25,7 @@ String grammarTypeLabel(GrammarType type) {
 
 /// Shows grammar variations for a word.
 /// Triggered by long-press on a CardTile.
-class GrammarPopup extends StatelessWidget {
+class GrammarPopup extends StatefulWidget {
   final String wordLabel;
   final List<GrammarVariation> variations;
   final void Function(GrammarVariation variation)? onSelect;
@@ -40,7 +40,24 @@ class GrammarPopup extends StatelessWidget {
   });
 
   @override
+  State<GrammarPopup> createState() => _GrammarPopupState();
+}
+
+class _GrammarPopupState extends State<GrammarPopup> {
+  GrammarType? _selectedType;
+  String get wordLabel => widget.wordLabel;
+  List<GrammarVariation> get variations => widget.variations;
+  void Function(GrammarVariation)? get onSelect => widget.onSelect;
+  void Function(GrammarVariation)? get onPreview => widget.onPreview;
+
+  @override
   Widget build(BuildContext context) {
+    final types = variations.map((v) => v.type).toSet().toList();
+    final filter = variations.length > 12;
+    final selected = _selectedType ?? types.firstOrNull;
+    final visible = filter
+        ? variations.where((v) => v.type == selected).toList()
+        : variations;
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -51,15 +68,31 @@ class GrammarPopup extends StatelessWidget {
           children: [
             _buildHeader(context),
             const Divider(height: 1),
+            if (filter)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    for (final type in types)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(grammarTypeLabel(type)),
+                          selected: type == selected,
+                          onSelected: (_) =>
+                              setState(() => _selectedType = type),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             if (variations.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(24.0),
                 child: Text(
                   'Variasiya yoxdur',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: AppTheme.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 16, color: AppTheme.textSecondary),
                 ),
               )
             else
@@ -67,9 +100,9 @@ class GrammarPopup extends StatelessWidget {
                 child: ListView.builder(
                   shrinkWrap: true,
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  itemCount: variations.length,
+                  itemCount: visible.length,
                   itemBuilder: (context, index) =>
-                      _buildVariationTile(context, variations[index]),
+                      _buildVariationTile(context, visible[index]),
                 ),
               ),
           ],
@@ -116,7 +149,11 @@ class GrammarPopup extends StatelessWidget {
                 width: AppTheme.minTouchTarget,
                 height: AppTheme.minTouchTarget,
                 child: IconButton(
-                  onPressed: () => onPreview?.call(variation),
+                  onPressed:
+                      (variation.audioUri?.isNotEmpty ?? false) &&
+                          onPreview != null
+                      ? () => onPreview?.call(variation)
+                      : null,
                   icon: const Icon(Icons.play_arrow, size: 24),
                   tooltip: 'Dinlə',
                   padding: EdgeInsets.zero,
@@ -124,22 +161,27 @@ class GrammarPopup extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  variation.form,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-              ),
-              Text(
-                variation.label.isNotEmpty
-                    ? variation.label
-                    : grammarTypeLabel(variation.type),
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppTheme.textSecondary,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      variation.form,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      variation.label.isNotEmpty
+                          ? variation.label
+                          : grammarTypeLabel(variation.type),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

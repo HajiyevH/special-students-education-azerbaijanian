@@ -1,3 +1,5 @@
+import 'package:aac_app/domain/entities/app_settings.dart';
+import 'package:aac_app/ui/providers/app_providers.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -40,11 +42,16 @@ Widget _buildTestApp({
 }) {
   return ProviderScope(
     overrides: [
+      appSettingsProvider.overrideWith(
+        (_) => Stream.value(AppSettings.defaults),
+      ),
       coreWordsL1Provider.overrideWith((_) {
         return providerValue.when(
-          data: (d) => Future.value(d),
-          loading: () => Completer<List<AacCard>>().future, // never completes, no timer
-          error: (e, s) => Future.error(e, s),
+          data: (d) => Stream.value(d),
+          loading: () => Stream.fromFuture(
+            Completer<List<AacCard>>().future,
+          ), // never completes, no timer
+          error: (e, s) => Stream.error(e, s),
         );
       }),
     ],
@@ -62,15 +69,15 @@ Widget _buildTestApp({
 
 /// Sample core words for testing
 List<AacCard> _sampleWords() => [
-      _makeCard(id: '1', label: 'Mən', role: GrammarRole.subject),
-      _makeCard(id: '2', label: 'Sən', role: GrammarRole.subject),
-      _makeCard(id: '3', label: 'İstəyirəm', role: GrammarRole.verb),
-      _makeCard(id: '4', label: 'Ver', role: GrammarRole.verb),
-      _makeCard(id: '5', label: 'Böyük', role: GrammarRole.modifier),
-      _makeCard(id: '6', label: 'Salam', role: GrammarRole.social),
-      _makeCard(id: '7', label: 'Nə', role: GrammarRole.question),
-      _makeCard(id: '8', label: 'Alma', role: GrammarRole.directObject),
-    ];
+  _makeCard(id: '1', label: 'Mən', role: GrammarRole.subject),
+  _makeCard(id: '2', label: 'Sən', role: GrammarRole.subject),
+  _makeCard(id: '3', label: 'İstəyirəm', role: GrammarRole.verb),
+  _makeCard(id: '4', label: 'Ver', role: GrammarRole.verb),
+  _makeCard(id: '5', label: 'Böyük', role: GrammarRole.modifier),
+  _makeCard(id: '6', label: 'Salam', role: GrammarRole.social),
+  _makeCard(id: '7', label: 'Nə', role: GrammarRole.question),
+  _makeCard(id: '8', label: 'Alma', role: GrammarRole.directObject),
+];
 
 void main() {
   group('CoreWordGrid', () {
@@ -119,8 +126,9 @@ void main() {
       expect(find.text('Nə'), findsOneWidget);
     });
 
-    testWidgets('tapping a tile calls onWordTapped with correct card',
-        (tester) async {
+    testWidgets('tapping a tile calls onWordTapped with correct card', (
+      tester,
+    ) async {
       AacCard? tappedCard;
       final words = _sampleWords();
 
@@ -198,9 +206,7 @@ void main() {
         _makeCard(id: '4', label: 'Nə', role: GrammarRole.question),
       ];
 
-      await tester.pumpWidget(
-        _buildTestApp(providerValue: AsyncData(words)),
-      );
+      await tester.pumpWidget(_buildTestApp(providerValue: AsyncData(words)));
       await tester.pumpAndSettle();
 
       // Verify that Container decorations use colored borders.
@@ -228,14 +234,21 @@ void main() {
           }
         }
       }
-      expect(foundGoldBorder, isTrue,
-          reason: 'Should have gold border for directObject role');
-      expect(foundGreenBorder, isTrue,
-          reason: 'Should have green border for verb role');
+      expect(
+        foundGoldBorder,
+        isTrue,
+        reason: 'Should have gold border for directObject role',
+      );
+      expect(
+        foundGreenBorder,
+        isTrue,
+        reason: 'Should have green border for verb role',
+      );
     });
 
-    testWidgets('grid has correct number of columns (4 on phone)',
-        (tester) async {
+    testWidgets('grid has correct number of columns (4 on phone)', (
+      tester,
+    ) async {
       // Set phone-sized surface (width < 600)
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -249,10 +262,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final gridView =
-          tester.widget<GridView>(find.byType(GridView));
-      final delegate = gridView.gridDelegate
-          as SliverGridDelegateWithFixedCrossAxisCount;
+      final gridView = tester.widget<GridView>(find.byType(GridView));
+      final delegate =
+          gridView.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
       expect(delegate.crossAxisCount, 4);
     });
 
@@ -270,10 +282,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final gridView =
-          tester.widget<GridView>(find.byType(GridView));
-      final delegate = gridView.gridDelegate
-          as SliverGridDelegateWithFixedCrossAxisCount;
+      final gridView = tester.widget<GridView>(find.byType(GridView));
+      final delegate =
+          gridView.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
       expect(delegate.crossAxisCount, 6);
     });
 
@@ -297,10 +308,7 @@ void main() {
       );
 
       await tester.pumpWidget(
-        _buildTestApp(
-          providerValue: AsyncData(manyWords),
-          maxVisibleRows: 2,
-        ),
+        _buildTestApp(providerValue: AsyncData(manyWords), maxVisibleRows: 2),
       );
       await tester.pumpAndSettle();
 

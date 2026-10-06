@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/card.dart';
-import '../../domain/services/az_word_reorder.dart';
+import '../../domain/entities/category.dart';
+import '../../domain/services/az_predicate_agreement.dart';
 import '../providers/app_providers.dart';
 import '../providers/sentence_provider.dart';
 import '../providers/vocabulary_providers.dart';
@@ -28,36 +29,92 @@ class MainAacScreen extends ConsumerStatefulWidget {
 
 class _MainAacScreenState extends ConsumerState<MainAacScreen> {
   String? _selectedCategoryId;
+  bool _isSpeaking = false;
+  int _tapOperation = 0;
 
-  void _onWordTapped(AacCard card) {
+  Future<void> _onWordTapped(AacCard card) async {
+    final operation = ++_tapOperation;
     // Add to sentence
-    ref.read(sentenceNotifierProvider.notifier).addWord(card);
+    final notifier = ref.read(sentenceNotifierProvider.notifier);
+    final token = notifier.addWord(card);
+    if (token.adjectiveRoot != null || token.verbRoot != null) {
+      // Load recorded/generated whole-word forms without delaying board taps.
+      ref
+          .read(wordVariationsProvider(card.id).future)
+          .then((variations) {
+            if (!mounted) return;
+            notifier.setFormAudio(token, {
+              for (final variation in variations)
+                if (variation.audioUri?.trim().isNotEmpty ?? false)
+                  AzPredicateAgreement.lower(variation.form):
+                      variation.audioUri!,
+            });
+          })
+          .catchError((Object _) {});
+    }
     // Play audio immediately
-    if (card.hasAudio) {
-      ref.read(audioServiceProvider).play(card.audioUri);
+    final audio = ref.read(audioServiceProvider);
+    final files = ref.read(fileServiceProvider);
+    try {
+      await audio.stop();
+      if (!mounted || operation != _tapOperation) return;
+      final available = card.hasAudio && await files.fileExists(card.audioUri!);
+      if (!mounted || operation != _tapOperation) return;
+      if (available) {
+        await audio.play(card.audioUri);
+      } else {
+        _showMessage('Səs yoxdur');
+      }
+    } catch (_) {
+      _showMessage('Səs səsləndirilə bilmədi');
     }
   }
 
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _onSpeak() async {
-    final audioService = ref.read(audioServiceProvider);
-    final notifier = ref.read(sentenceNotifierProvider.notifier);
-
-    final audioSequence = notifier.getAudioSequence();
-    if (audioSequence.isNotEmpty) {
-      await audioService.playSequence(audioSequence);
+    final audio = ref.read(audioServiceProvider);
+    if (_isSpeaking) {
+      await audio.stop();
+      if (mounted) setState(() => _isSpeaking = false);
+      return;
     }
-
     final state = ref.read(sentenceNotifierProvider);
-    if (mounted && state.displayText.isNotEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Danışır: ${state.displayText}')),
-      );
+    if (state.processedResult?.orderedTokens.any(
+          (t) =>
+              t.requiresExactAudio &&
+              (t.audioUri == null || t.audioUri!.isEmpty),
+        ) ??
+        false) {
+      _showMessage('Bu söz formasının səsi hələ yoxdur');
+      return;
+    }
+    final sequence = ref
+        .read(sentenceNotifierProvider.notifier)
+        .getAudioSequence();
+    if (sequence.isEmpty) {
+      _showMessage('Səs yoxdur');
+      return;
+    }
+    if (sequence.length < state.rawTokens.length) {
+      _showMessage('Bəzi sözlərin səsi yoxdur');
+    }
+    setState(() => _isSpeaking = true);
+    try {
+      await audio.playSequence(sequence);
+    } finally {
+      if (mounted) setState(() => _isSpeaking = false);
     }
   }
 
   void _showGrammarPopup(AacCard card) async {
     final variations = await ref.read(wordVariationsProvider(card.id).future);
-    if (variations.isEmpty || !mounted) return;
+    if (!mounted) return;
 
     final selected = await showGrammarPopup(
       context: context,
@@ -72,13 +129,7 @@ class _MainAacScreenState extends ConsumerState<MainAacScreen> {
 
     if (selected != null && mounted) {
       // Add the variation form to sentence as a token
-      ref.read(sentenceNotifierProvider.notifier).addToken(
-        WordToken(
-          text: selected.form,
-          role: card.grammarRole,
-          audioUri: selected.audioUri,
-        ),
-      );
+      ref.read(sentenceNotifierProvider.notifier).addVariation(card, selected);
       if (selected.audioUri != null) {
         ref.read(audioServiceProvider).play(selected.audioUri);
       }
@@ -88,134 +139,126 @@ class _MainAacScreenState extends ConsumerState<MainAacScreen> {
   @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(visibleCategoriesProvider);
-    final settingsAsync = ref.watch(appSettingsProvider);
-
-    // Determine grid columns from settings
-    final gridSize = settingsAsync.whenData((s) => s.gridSize).valueOrNull ?? 3;
-    final responsiveColumns = ResponsiveUtils.getCardGridColumns(context, gridSize);
-
+    final settings = ref.watch(appSettingsProvider).valueOrNull;
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
-                'assets/images/logo.png',
-                width: 36,
-                height: 36,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Icon(
-                  Icons.record_voice_over,
-                  size: 36,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            const Text('Səsim'),
-          ],
-        ),
+        toolbarHeight: 48,
+        title: const Text('Səsim'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings),
-            tooltip: 'Tənzimləmələr',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const AdminDashboard()),
-              );
-            },
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'İdarəetmə',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AdminDashboard()),
+            ),
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // TIER 1: Sentence Bar
-          SentenceBar(
-            onSpeak: _onSpeak,
-            onClear: () => ref.read(sentenceNotifierProvider.notifier).clear(),
-            onBackspace: () => ref.read(sentenceNotifierProvider.notifier).removeLastWord(),
-          ),
-
-          // TIER 2: Core Word Grid (always visible)
-          CoreWordGrid(
-            onWordTapped: _onWordTapped,
-            onWordLongPressed: _showGrammarPopup,
-          ),
-
-          const Divider(height: 1),
-
-          // TIER 3: Category Tabs
-          categoriesAsync.when(
-            data: (categories) {
-              // Filter out the core-words category (already shown in tier 2)
-              final fringeCategories = categories
-                  .where((c) => c.id != 'core-words')
-                  .toList();
-
-              // Auto-select first category if none selected
-              if (_selectedCategoryId == null && fringeCategories.isNotEmpty) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) {
-                    setState(() {
-                      _selectedCategoryId = fringeCategories.first.id;
-                    });
-                  }
-                });
-              }
-
-              return CategoryTabBar(
-                categories: fringeCategories,
-                selectedCategoryId: _selectedCategoryId ?? fringeCategories.firstOrNull?.id,
-                onCategorySelected: (cat) => setState(() => _selectedCategoryId = cat.id),
-              );
-            },
-            loading: () => const SizedBox(
-              height: 48,
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            SentenceBar(
+              isSpeaking: _isSpeaking,
+              onSpeak: _onSpeak,
+              onClear: () {
+                ref.read(audioServiceProvider).stop();
+                ref.read(sentenceNotifierProvider.notifier).clear();
+              },
+              onBackspace: () =>
+                  ref.read(sentenceNotifierProvider.notifier).removeLastWord(),
             ),
-            error: (error, stack) => SizedBox(
-              height: 48,
-              child: Center(
-                child: Text(
-                  'Kateqoriya xətası',
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+            Expanded(
+              child: categoriesAsync.when(
+                data: (categories) => _buildBoard(
+                  context,
+                  categories.where((c) => c.id != 'core-words').toList(),
+                  settings?.gridSize ?? 3,
+                ),
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, __) => Center(
+                  child: TextButton.icon(
+                    onPressed: () => ref.invalidate(visibleCategoriesProvider),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Yenidən cəhd et'),
+                  ),
                 ),
               ),
             ),
-          ),
-
-          // TIER 4: Fringe Word Grid
-          Expanded(
-            child: _selectedCategoryId != null
-                ? FringeWordGrid(
-                    categoryId: _selectedCategoryId!,
-                    crossAxisCount: responsiveColumns,
-                    onWordTapped: _onWordTapped,
-                    onWordLongPressed: _showGrammarPopup,
-                  )
-                : Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.touch_app,
-                          size: 64,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Kateqoriya seçin',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _buildBoard(
+    BuildContext context,
+    List<Category> categories,
+    int gridSize,
+  ) {
+    final selectedId = categories.any((c) => c.id == _selectedCategoryId)
+        ? _selectedCategoryId
+        : categories.firstOrNull?.id;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final sideBySide =
+            constraints.maxWidth >= 700 && constraints.maxHeight < 480;
+        final core = CoreWordGrid(
+          fillAvailableSpace: sideBySide,
+          maxVisibleRows: constraints.maxHeight < 380 ? 1 : 2,
+          onWordTapped: _onWordTapped,
+          onWordLongPressed: _showGrammarPopup,
+        );
+        final vocabulary = Column(
+          children: [
+            CategoryTabBar(
+              categories: categories,
+              selectedCategoryId: selectedId,
+              onCategorySelected: (category) =>
+                  setState(() => _selectedCategoryId = category.id),
+            ),
+            Expanded(
+              child: selectedId == null
+                  ? const Center(child: Text('Kateqoriya yoxdur'))
+                  : LayoutBuilder(
+                      builder: (context, board) {
+                        final desiredColumns =
+                            ResponsiveUtils.getCardGridColumns(
+                              context,
+                              gridSize,
+                            );
+                        final fits = ((board.maxWidth - 24) / 92).floor().clamp(
+                          2,
+                          6,
+                        );
+                        return FringeWordGrid(
+                          categoryId: selectedId,
+                          crossAxisCount: desiredColumns.clamp(2, fits),
+                          onWordTapped: _onWordTapped,
+                          onWordLongPressed: _showGrammarPopup,
+                        );
+                      },
+                    ),
+            ),
+          ],
+        );
+        if (sideBySide) {
+          return Row(
+            children: [
+              SizedBox(width: 232, child: core),
+              const VerticalDivider(width: 1),
+              Expanded(child: vocabulary),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            core,
+            const Divider(height: 1),
+            Expanded(child: vocabulary),
+          ],
+        );
+      },
     );
   }
 }

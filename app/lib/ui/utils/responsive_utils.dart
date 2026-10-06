@@ -23,16 +23,24 @@ class ResponsiveUtils {
   static int getCardGridColumns(BuildContext context, int userGridSize) {
     final width = MediaQuery.of(context).size.width;
     final safeGridSize = userGridSize.clamp(2, 6);
-    
+    final textScale = (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(
+      1,
+      2,
+    );
+    final maxReadableColumns = ((width - 24) / (92 * textScale)).floor().clamp(
+      2,
+      6,
+    );
+
     if (width > 900) {
       // Tablet landscape: add 2 columns
-      return (safeGridSize + 2).clamp(2, 6);
+      return (safeGridSize + 2).clamp(2, maxReadableColumns);
     } else if (width > 600) {
       // Tablet portrait: add 1 column
-      return (safeGridSize + 1).clamp(2, 6);
+      return (safeGridSize + 1).clamp(2, maxReadableColumns);
     }
     // Phone: use setting as-is
-    return safeGridSize;
+    return safeGridSize.clamp(2, maxReadableColumns);
   }
 
   /// Get responsive column count for admin card list

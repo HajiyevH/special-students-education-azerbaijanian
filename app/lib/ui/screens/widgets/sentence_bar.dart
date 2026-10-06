@@ -4,46 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/services/az_word_reorder.dart';
 import '../../providers/sentence_provider.dart';
 import '../../theme/app_theme.dart';
-
-/// Fitzgerald Key colors for word-type color coding on token chips
-class _FitzgeraldKey {
-  static const Color directObject = Color(0xFFFFA000); // Gold - nouns
-  static const Color verb = Color(0xFF4CAF50); // Green
-  static const Color modifier = Color(0xFF2196F3); // Blue
-  static const Color subject = Color(0xFFFBC02D); // Yellow
-  static const Color social = Color(0xFFE91E63); // Pink
-  static const Color question = Color(0xFF9C27B0); // Purple
-  static const Color adverb = Color(0xFF00897B); // Teal
-  static const Color negation = Color(0xFFE57373); // Soft red
-  static const Color indirectObject = Color(0xFFFF8A65); // Light orange
-  static Color forRole(GrammarRole role) {
-    switch (role) {
-      case GrammarRole.directObject:
-        return directObject;
-      case GrammarRole.verb:
-        return verb;
-      case GrammarRole.modifier:
-        return modifier;
-      case GrammarRole.subject:
-        return subject;
-      case GrammarRole.social:
-        return social;
-      case GrammarRole.question:
-        return question;
-      case GrammarRole.adverb:
-        return adverb;
-      case GrammarRole.negation:
-        return negation;
-      case GrammarRole.indirectObject:
-        return indirectObject;
-    }
-  }
-
-  /// Light background tint for a given role
-  static Color backgroundForRole(GrammarRole role) {
-    return forRole(role).withAlpha(30);
-  }
-}
+import '../../theme/grammar_colors.dart';
 
 /// Proloquo2Go-style message window for sentence building.
 ///
@@ -55,68 +16,90 @@ class SentenceBar extends ConsumerWidget {
     this.onSpeak,
     this.onBackspace,
     this.onClear,
+    this.isSpeaking = false,
   });
 
   final VoidCallback? onSpeak;
   final VoidCallback? onBackspace;
   final VoidCallback? onClear;
+  final bool isSpeaking;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sentenceState = ref.watch(sentenceNotifierProvider);
     final isEmpty = sentenceState.isEmpty;
-    final tokens = sentenceState.processedResult?.orderedTokens ??
-        sentenceState.rawTokens;
+    final tokens =
+        sentenceState.processedResult?.orderedTokens ?? sentenceState.rawTokens;
 
-    return Container(
-      constraints: const BoxConstraints(minHeight: 56),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppTheme.sentenceBarBackground,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(26),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Token area (tappable to speak)
-          Expanded(
-            child: GestureDetector(
-              onTap: isEmpty ? null : onSpeak,
-              behavior: HitTestBehavior.opaque,
-              child: isEmpty
-                  ? const _EmptyPlaceholder()
-                  : _TokenList(tokens: tokens),
+    final tokenArea = Semantics(
+      button: !isEmpty,
+      label: isEmpty ? 'Söz seçin' : sentenceState.displayText,
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: isEmpty ? null : onSpeak,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppTheme.cardBorder),
             ),
+            child: isEmpty
+                ? const _EmptyPlaceholder()
+                : _TokenList(tokens: tokens),
           ),
-          const SizedBox(width: 8),
-          // Action buttons
-          _ActionButton(
-            key: const Key('sentence_bar_speak'),
-            icon: Icons.volume_up,
-            tooltip: 'Danış',
-            onPressed: isEmpty ? null : onSpeak,
-            isPrimary: true,
-          ),
-          const SizedBox(width: 4),
-          _ActionButton(
-            key: const Key('sentence_bar_backspace'),
-            icon: Icons.backspace_outlined,
-            tooltip: 'Sil',
-            onPressed: isEmpty ? null : onBackspace,
-          ),
-          const SizedBox(width: 4),
-          _ActionButton(
-            key: const Key('sentence_bar_clear'),
-            icon: Icons.delete_outline,
-            tooltip: 'Təmizlə',
-            onPressed: isEmpty ? null : onClear,
-          ),
-        ],
+        ),
+      ),
+    );
+    final actions = [
+      _ActionButton(
+        key: const Key('sentence_bar_speak'),
+        icon: isSpeaking ? Icons.stop : Icons.volume_up,
+        tooltip: isSpeaking ? 'Dayandır' : 'Səsləndir',
+        onPressed: isEmpty ? null : onSpeak,
+        isPrimary: true,
+      ),
+      const SizedBox(width: 8),
+      _ActionButton(
+        key: const Key('sentence_bar_backspace'),
+        icon: Icons.backspace_outlined,
+        tooltip: 'Son sözü sil',
+        onPressed: isEmpty ? null : onBackspace,
+      ),
+      _ActionButton(
+        key: const Key('sentence_bar_clear'),
+        icon: Icons.delete_outline,
+        tooltip: 'Hamısını sil',
+        onPressed: isEmpty ? null : onClear,
+      ),
+    ];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      color: AppTheme.backgroundColor,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth >= 650) {
+            return Row(
+              children: [
+                Expanded(child: tokenArea),
+                const SizedBox(width: 12),
+                ...actions,
+              ],
+            );
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              tokenArea,
+              const SizedBox(height: 6),
+              Row(children: [...actions]),
+            ],
+          );
+        },
       ),
     );
   }
@@ -129,11 +112,10 @@ class _EmptyPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'Sözləri seçin...',
-      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: AppTheme.textSecondary,
-            fontStyle: FontStyle.italic,
-          ),
+      'Söz seçin',
+      style: Theme.of(
+        context,
+      ).textTheme.bodyLarge?.copyWith(color: AppTheme.textSecondary),
     );
   }
 }
@@ -152,10 +134,7 @@ class _TokenList extends StatelessWidget {
         children: [
           for (var i = 0; i < tokens.length; i++) ...[
             if (i > 0) const SizedBox(width: 6),
-            SentenceTokenChip(
-              text: tokens[i].text,
-              role: tokens[i].role,
-            ),
+            SentenceTokenChip(text: tokens[i].text, role: tokens[i].role),
           ],
         ],
       ),
@@ -166,19 +145,15 @@ class _TokenList extends StatelessWidget {
 /// A single token chip with Fitzgerald Key color coding
 @visibleForTesting
 class SentenceTokenChip extends StatelessWidget {
-  const SentenceTokenChip({
-    super.key,
-    required this.text,
-    required this.role,
-  });
+  const SentenceTokenChip({super.key, required this.text, required this.role});
 
   final String text;
   final GrammarRole role;
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = _FitzgeraldKey.forRole(role);
-    final bgColor = _FitzgeraldKey.backgroundForRole(role);
+    final borderColor = GrammarColors.forRole(role);
+    final bgColor = GrammarColors.forRole(role).withAlpha(24);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -190,9 +165,9 @@ class SentenceTokenChip extends StatelessWidget {
       child: Text(
         text,
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: AppTheme.textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
+          color: AppTheme.textPrimary,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -216,26 +191,41 @@ class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: AppTheme.minTouchTarget,
+      width: isPrimary ? 170 : AppTheme.minTouchTarget,
       height: AppTheme.minTouchTarget,
-      child: IconButton(
-        icon: Icon(icon, size: 24),
-        tooltip: tooltip,
-        onPressed: onPressed,
-        style: IconButton.styleFrom(
-          backgroundColor:
-              isPrimary ? AppTheme.primaryColor : Colors.transparent,
-          foregroundColor: onPressed == null
-              ? AppTheme.textSecondary
-              : isPrimary
-                  ? Colors.white
-                  : AppTheme.textPrimary,
-          disabledForegroundColor: AppTheme.textSecondary.withAlpha(100),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-      ),
+      child: isPrimary
+          ? FilledButton.icon(
+              onPressed: onPressed,
+              icon: Icon(icon),
+              label: Text(
+                tooltip,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.primaryColor,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+            )
+          : IconButton(
+              icon: Icon(icon, size: 24),
+              tooltip: tooltip,
+              onPressed: onPressed,
+              style: IconButton.styleFrom(
+                backgroundColor: isPrimary
+                    ? AppTheme.primaryColor
+                    : Colors.transparent,
+                foregroundColor: onPressed == null
+                    ? AppTheme.textSecondary
+                    : isPrimary
+                    ? Colors.white
+                    : AppTheme.textPrimary,
+                disabledForegroundColor: AppTheme.textSecondary.withAlpha(100),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
     );
   }
 }

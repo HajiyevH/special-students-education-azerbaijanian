@@ -11,6 +11,7 @@ void main() {
       id: 'v1',
       wordId: 'w1',
       form: 'Gedirəm',
+      audioUri: 'asset://audio/gedirem.wav',
       label: 'İndiki',
       type: GrammarType.tense,
       sortOrder: 0,
@@ -84,9 +85,7 @@ void main() {
 
     testWidgets('tapping a variation calls onSelect', (tester) async {
       GrammarVariation? selected;
-      await tester.pumpWidget(buildPopup(
-        onSelect: (v) => selected = v,
-      ));
+      await tester.pumpWidget(buildPopup(onSelect: (v) => selected = v));
 
       await tester.tap(find.text('Getdim'));
       await tester.pump();
@@ -97,9 +96,7 @@ void main() {
 
     testWidgets('tapping preview calls onPreview', (tester) async {
       GrammarVariation? previewed;
-      await tester.pumpWidget(buildPopup(
-        onPreview: (v) => previewed = v,
-      ));
+      await tester.pumpWidget(buildPopup(onPreview: (v) => previewed = v));
 
       // Tap the first play button
       final playButtons = find.byIcon(Icons.play_arrow);
@@ -145,8 +142,9 @@ void main() {
       expect(find.byType(GrammarPopup), findsNothing);
     });
 
-    testWidgets('empty variations shows "no variations" message',
-        (tester) async {
+    testWidgets('empty variations shows "no variations" message', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildPopup(variations: []));
       expect(find.text('Variasiya yoxdur'), findsOneWidget);
     });
@@ -160,10 +158,16 @@ void main() {
       expect(iconButtons, findsWidgets);
       for (var i = 0; i < tester.widgetList(iconButtons).length; i++) {
         final size = tester.getSize(iconButtons.at(i));
-        expect(size.width, greaterThanOrEqualTo(AppTheme.minTouchTarget),
-            reason: 'IconButton $i width should be >= 48dp');
-        expect(size.height, greaterThanOrEqualTo(AppTheme.minTouchTarget),
-            reason: 'IconButton $i height should be >= 48dp');
+        expect(
+          size.width,
+          greaterThanOrEqualTo(AppTheme.minTouchTarget),
+          reason: 'IconButton $i width should be >= 48dp',
+        );
+        expect(
+          size.height,
+          greaterThanOrEqualTo(AppTheme.minTouchTarget),
+          reason: 'IconButton $i height should be >= 48dp',
+        );
       }
 
       // Check variation rows (InkWell) meet minimum height
@@ -173,8 +177,11 @@ void main() {
       );
       for (var i = 0; i < tester.widgetList(inkWells).length; i++) {
         final size = tester.getSize(inkWells.at(i));
-        expect(size.height, greaterThanOrEqualTo(AppTheme.minTouchTarget),
-            reason: 'Variation row $i should be >= 48dp tall');
+        expect(
+          size.height,
+          greaterThanOrEqualTo(AppTheme.minTouchTarget),
+          reason: 'Variation row $i should be >= 48dp tall',
+        );
       }
     });
 
@@ -198,10 +205,9 @@ void main() {
           sortOrder: 0,
         ),
       ];
-      await tester.pumpWidget(buildPopup(
-        wordLabel: 'Alma',
-        variations: singleVariation,
-      ));
+      await tester.pumpWidget(
+        buildPopup(wordLabel: 'Alma', variations: singleVariation),
+      );
 
       expect(find.text('Alma'), findsOneWidget);
       expect(find.text('Almanı'), findsOneWidget);
@@ -304,7 +310,7 @@ void main() {
       expect(grammarTypeLabel(GrammarType.tense), 'Zaman');
       expect(grammarTypeLabel(GrammarType.case_), 'Hal');
       expect(grammarTypeLabel(GrammarType.plural), 'Cəm');
-      expect(grammarTypeLabel(GrammarType.possessive), 'Yiyəlik');
+      expect(grammarTypeLabel(GrammarType.possessive), 'Mənsubiyyət');
       expect(grammarTypeLabel(GrammarType.person), 'Şəxs');
       expect(grammarTypeLabel(GrammarType.negative), 'İnkar');
       expect(grammarTypeLabel(GrammarType.imperative), 'Əmr');

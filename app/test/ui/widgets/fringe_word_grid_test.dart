@@ -1,3 +1,5 @@
+import 'package:aac_app/domain/entities/app_settings.dart';
+import 'package:aac_app/ui/providers/app_providers.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -90,14 +92,17 @@ void main() {
   }) {
     return ProviderScope(
       overrides: [
+        appSettingsProvider.overrideWith(
+          (_) => Stream.value(AppSettings.defaults),
+        ),
         categoryWordsL1Provider(categoryId).overrideWith(
           (ref) => useErrorL1
               ? throw Exception('Test error')
-              : Future.value(overrideL1 ?? l1Cards),
+              : Stream.value(overrideL1 ?? l1Cards),
         ),
-        categoryWordsL2Provider(categoryId).overrideWith(
-          (ref) => Future.value(overrideL2 ?? l2Cards),
-        ),
+        categoryWordsL2Provider(
+          categoryId,
+        ).overrideWith((ref) => Stream.value(overrideL2 ?? l2Cards)),
       ],
       child: MaterialApp(
         theme: AppTheme.lightTheme,
@@ -161,9 +166,9 @@ void main() {
 
     testWidgets('tapping word calls onWordTapped', (tester) async {
       AacCard? tappedCard;
-      await tester.pumpWidget(buildWidget(
-        onWordTapped: (card) => tappedCard = card,
-      ));
+      await tester.pumpWidget(
+        buildWidget(onWordTapped: (card) => tappedCard = card),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Alma'));
@@ -175,9 +180,9 @@ void main() {
 
     testWidgets('long pressing calls onWordLongPressed', (tester) async {
       AacCard? longPressedCard;
-      await tester.pumpWidget(buildWidget(
-        onWordLongPressed: (card) => longPressedCard = card,
-      ));
+      await tester.pumpWidget(
+        buildWidget(onWordLongPressed: (card) => longPressedCard = card),
+      );
       await tester.pumpAndSettle();
 
       await tester.longPress(find.text('Çörək'));
@@ -192,7 +197,8 @@ void main() {
       await tester.pumpAndSettle();
 
       final gridView = tester.widget<GridView>(find.byType(GridView));
-      final delegate = gridView.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+      final delegate =
+          gridView.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
       expect(delegate.crossAxisCount, equals(4));
     });
 
@@ -202,15 +208,23 @@ void main() {
 
       // The "Daha çox" button has explicit minHeight/minWidth constraints
       final moreButtonContainer = tester.widget<Container>(
-        find.ancestor(
-          of: find.text('Daha çox'),
-          matching: find.byType(Container),
-        ).first,
+        find
+            .ancestor(
+              of: find.text('Daha çox'),
+              matching: find.byType(Container),
+            )
+            .first,
       );
       final constraints = moreButtonContainer.constraints;
       if (constraints != null) {
-        expect(constraints.minHeight, greaterThanOrEqualTo(AppTheme.minTouchTarget));
-        expect(constraints.minWidth, greaterThanOrEqualTo(AppTheme.minTouchTarget));
+        expect(
+          constraints.minHeight,
+          greaterThanOrEqualTo(AppTheme.minTouchTarget),
+        );
+        expect(
+          constraints.minWidth,
+          greaterThanOrEqualTo(AppTheme.minTouchTarget),
+        );
       }
     });
 
@@ -221,15 +235,19 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            categoryWordsL1Provider('cat-001').overrideWith(
-              (ref) => completer.future,
+            appSettingsProvider.overrideWith(
+              (_) => Stream.value(AppSettings.defaults),
             ),
+            categoryWordsL2Provider(
+              'cat-001',
+            ).overrideWith((_) => Stream.value([])),
+            categoryWordsL1Provider(
+              'cat-001',
+            ).overrideWith((ref) => Stream.fromFuture(completer.future)),
           ],
           child: MaterialApp(
             theme: AppTheme.lightTheme,
-            home: const Scaffold(
-              body: FringeWordGrid(categoryId: 'cat-001'),
-            ),
+            home: const Scaffold(body: FringeWordGrid(categoryId: 'cat-001')),
           ),
         ),
       );

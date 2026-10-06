@@ -26,7 +26,7 @@ class CategoryTabBar extends ConsumerWidget {
     }
 
     return SizedBox(
-      height: AppTheme.minTouchTarget,
+      height: 56,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -75,7 +75,7 @@ class _CategoryTab extends StatelessWidget {
               minHeight: AppTheme.minTouchTarget,
               minWidth: AppTheme.minTouchTarget,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: isSelected
                   ? AppTheme.primaryColor
@@ -97,7 +97,7 @@ class _CategoryTab extends StatelessWidget {
                 Text(
                   category.nameAz,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: isSelected ? Colors.white : AppTheme.textPrimary,
                   ),
