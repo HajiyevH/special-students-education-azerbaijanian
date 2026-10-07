@@ -24,8 +24,8 @@ void main() {
       container.read(sentenceNotifierProvider.notifier).clear();
       await tester.pumpAndSettle();
 
+      await binding.convertFlutterSurfaceToImage();
       Future<void> screenshot(String name) async {
-        await binding.convertFlutterSurfaceToImage();
         await tester.pumpAndSettle();
         await binding.takeScreenshot(name);
       }
