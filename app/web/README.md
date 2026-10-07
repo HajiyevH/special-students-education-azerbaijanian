@@ -1,6 +1,15 @@
 # Local UI preview
 
-Run `flutter run -d web-server --web-hostname 127.0.0.1 --web-port 8080` from `app/` and open http://127.0.0.1:8080.
+For the stable preview, run from `app/`:
+
+```sh
+flutter build web --release --no-pub --no-web-resources-cdn
+python3 -m http.server 8080 --bind 127.0.0.1 --directory build/web
+```
+
+Open http://127.0.0.1:8080. The Azerbaijani startup panel stays visible while Flutter initializes and offers a retry if loading fails. CanvasKit is served locally. Rebuild after code changes, then refresh the browser.
+
+For development with hot reload, use `flutter run -d web-server --web-hostname 127.0.0.1 --web-port 8080` instead.
 
 This runs the actual Flutter screens and seeds the bundled vocabulary into a temporary in-memory SQL.js database. Refreshing the page resets edits. Native application data is untouched. Browser asset playback is available; custom file media, recording and backup/restore require native device validation and are not supported by this preview.
 
