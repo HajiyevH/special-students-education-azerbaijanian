@@ -93,7 +93,7 @@ class AudioServiceImpl implements AudioService {
       if (operation != _operation) return;
 
       // Small gap between clips for natural speech flow
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
     }
   }
 
