@@ -14,6 +14,7 @@ class FringeWordGrid extends ConsumerStatefulWidget {
   final void Function(AacCard card)? onWordTapped;
   final void Function(AacCard card)? onWordLongPressed;
   final int crossAxisCount;
+  final String Function(AacCard)? labelForCard;
 
   const FringeWordGrid({
     super.key,
@@ -21,6 +22,7 @@ class FringeWordGrid extends ConsumerStatefulWidget {
     this.onWordTapped,
     this.onWordLongPressed,
     this.crossAxisCount = 3,
+    this.labelForCard,
   });
 
   @override
@@ -136,6 +138,7 @@ class _FringeWordGridState extends ConsumerState<FringeWordGrid> {
         final card = words[index];
         return CardTile(
           card: card,
+          displayLabel: widget.labelForCard?.call(card),
           showLabel: settings?.showLabels ?? true,
           animationsEnabled: settings?.animationsEnabled ?? true,
           onTap: () => widget.onWordTapped?.call(card),

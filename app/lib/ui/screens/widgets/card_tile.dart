@@ -17,6 +17,7 @@ import '../../theme/grammar_colors.dart';
 /// - Accessible touch target (min 48dp)
 class CardTile extends StatefulWidget {
   final AacCard card;
+  final String? displayLabel;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final bool isSelected;
@@ -27,6 +28,7 @@ class CardTile extends StatefulWidget {
   const CardTile({
     super.key,
     required this.card,
+    this.displayLabel,
     this.onTap,
     this.onLongPress,
     this.isSelected = false,
@@ -95,7 +97,7 @@ class _CardTileState extends State<CardTile>
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: widget.card.labelAz,
+      label: widget.displayLabel ?? widget.card.labelAz,
       button: true,
       child: Material(
         color: Colors.transparent,
@@ -155,7 +157,7 @@ class _CardTileState extends State<CardTile>
                             if (widget.showLabel || !widget.card.hasImage) ...[
                               const SizedBox(height: 4),
                               Text(
-                                widget.card.labelAz,
+                                widget.displayLabel ?? widget.card.labelAz,
                                 textAlign: TextAlign.center,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,

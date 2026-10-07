@@ -18,6 +18,7 @@ class CoreWordGrid extends ConsumerWidget {
   /// Maximum number of rows to show (before scrolling)
   final int maxVisibleRows;
   final bool fillAvailableSpace;
+  final String Function(AacCard)? labelForCard;
 
   const CoreWordGrid({
     super.key,
@@ -25,6 +26,7 @@ class CoreWordGrid extends ConsumerWidget {
     this.onWordLongPressed,
     this.maxVisibleRows = 2,
     this.fillAvailableSpace = false,
+    this.labelForCard,
   });
 
   @override
@@ -64,6 +66,7 @@ class CoreWordGrid extends ConsumerWidget {
           itemCount: words.length,
           itemBuilder: (context, index) => CardTile(
             card: words[index],
+            displayLabel: labelForCard?.call(words[index]),
             showLabel: settings?.showLabels ?? true,
             animationsEnabled: settings?.animationsEnabled ?? true,
             onTap: () => onWordTapped?.call(words[index]),

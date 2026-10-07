@@ -126,6 +126,8 @@ void main() {
     bool feelings = false,
     List<GrammarVariation> forms = const [],
     bool actions = false,
+    bool destinations = false,
+    List<GrammarVariation> destinationForms = const [],
     List<GrammarVariation> actionForms = const [],
   }) {
     final scope = ProviderScope(
@@ -166,11 +168,24 @@ void main() {
                       audio: 'asset://audio/feelings/angry.wav',
                     ).copyWith(wordType: WordType.adjective),
                   ]
+                : destinations
+                ? [
+                    card(
+                      'home',
+                      'Ev',
+                      GrammarRole.directObject,
+                      'asset://symbols/places/home.png',
+                      audio: 'asset://audio/places/home.wav',
+                    ),
+                  ]
                 : fringe,
           ),
         ),
         wordVariationsProvider('angry').overrideWith((_) async => forms),
         wordVariationsProvider('go').overrideWith((_) async => actionForms),
+        wordVariationsProvider(
+          'home',
+        ).overrideWith((_) async => destinationForms),
         wordVariationsProvider('want').overrideWith(
           (_) async => AzWordForms().generate(
             id: 'want',
@@ -333,7 +348,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mən'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Qəzəbli'));
+    await tester.tap(find.text('qəzəbliyəm'));
     await tester.pumpAndSettle();
     expect(find.text('qəzəbliyəm'), findsOneWidget);
     final context = tester.element(find.byType(MainAacScreen));
@@ -392,7 +407,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mən'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Qəzəbli'));
+    await tester.tap(find.text('qəzəbliyəm'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Səsləndir'));
     await tester.pumpAndSettle();
@@ -507,12 +522,16 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Mən'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Get'));
+      expect(find.text('gedirəm'), findsOneWidget);
+      await tester.tap(find.text('gedirəm'));
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(
         tester.element(find.byType(MainAacScreen)),
       );
-      expect(container.read(sentenceNotifierProvider).displayText, 'Mən gedirəm');
+      expect(
+        container.read(sentenceNotifierProvider).displayText,
+        'Mən gedirəm',
+      );
       await tester.tap(find.text('Səsləndir'));
       await tester.pumpAndSettle();
       verify(
@@ -524,7 +543,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Alma'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('İstəyirəm'));
+      await tester.tap(find.text('istəyirəm'));
       await tester.pumpAndSettle();
       expect(
         container.read(sentenceNotifierProvider).displayText,
@@ -537,6 +556,94 @@ void main() {
             .any((t) => t.text == 'Alma'),
         true,
       );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('destination changes on the board and uses exact case audio', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      screen(
+        actions: true,
+        destinations: true,
+        actionForms: const [
+          GrammarVariation(
+            id: 'go-me',
+            wordId: 'go',
+            form: 'gedirəm',
+            label: 'Mən',
+            type: GrammarType.tense,
+            audioUri: 'gedirem.mp3',
+            sortOrder: 0,
+          ),
+        ],
+        destinationForms: const [
+          GrammarVariation(
+            id: 'home-to',
+            wordId: 'home',
+            form: 'evə',
+            label: 'Hara?',
+            type: GrammarType.case_,
+            audioUri: 'eve.mp3',
+            sortOrder: 0,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final label in ['Mən', 'Ev', 'gedirəm']) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MainAacScreen)),
+    );
+    expect(
+      container.read(sentenceNotifierProvider).displayText,
+      'Mən evə gedirəm',
+    );
+    await tester.tap(find.text('Səsləndir'));
+    await tester.pumpAndSettle();
+    verify(() => audio.playSequence(['eve.mp3', 'gedirem.mp3'])).called(1);
+    await tester.tap(find.byKey(const Key('sentence_bar_backspace')));
+    await tester.pumpAndSettle();
+    expect(container.read(sentenceNotifierProvider).displayText, 'Mən Ev');
+    await tester.tap(find.byKey(const Key('sentence_bar_clear')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mən'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('gedirəm'));
+    await tester.pumpAndSettle();
+    expect(find.text('evə'), findsOneWidget);
+    await tester.tap(find.text('evə'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(sentenceNotifierProvider).displayText,
+      'Mən evə gedirəm',
+    );
+    expect(container.read(sentenceNotifierProvider).rawTokens.last.text, 'Ev');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'sentence playback failures are visible and reset the play button',
+    (tester) async {
+      when(
+        () => audio.playSequence(any()),
+      ).thenThrow(Exception('Audio blocked'));
+      await tester.pumpWidget(screen());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('İstəyirəm'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Səsləndir'));
+      await tester.pumpAndSettle();
+      expect(find.text('Səs səsləndirilə bilmədi'), findsOneWidget);
+      expect(find.text('Səsləndir'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

@@ -36,8 +36,11 @@ class _MainAacScreenState extends ConsumerState<MainAacScreen> {
     final operation = ++_tapOperation;
     // Add to sentence
     final notifier = ref.read(sentenceNotifierProvider.notifier);
+    final tappedForm = notifier.previewCard(card);
     final token = notifier.addWord(card);
-    if (token.adjectiveRoot != null || token.verbRoot != null) {
+    if (token.adjectiveRoot != null ||
+        token.verbRoot != null ||
+        token.nounRoot != null) {
       // Load recorded/generated whole-word forms without delaying board taps.
       ref
           .read(wordVariationsProvider(card.id).future)
@@ -58,10 +61,27 @@ class _MainAacScreenState extends ConsumerState<MainAacScreen> {
     try {
       await audio.stop();
       if (!mounted || operation != _tapOperation) return;
-      final available = card.hasAudio && await files.fileExists(card.audioUri!);
+      String? feedbackAudio = card.audioUri;
+      if (AzPredicateAgreement.lower(tappedForm) !=
+          AzPredicateAgreement.lower(card.labelAz)) {
+        final variations = await ref.read(
+          wordVariationsProvider(card.id).future,
+        );
+        feedbackAudio = null;
+        for (final variation in variations) {
+          if (AzPredicateAgreement.lower(variation.form) ==
+                  AzPredicateAgreement.lower(tappedForm) &&
+              (variation.audioUri?.isNotEmpty ?? false)) {
+            feedbackAudio = variation.audioUri;
+            break;
+          }
+        }
+      }
+      final available =
+          feedbackAudio != null && await files.fileExists(feedbackAudio);
       if (!mounted || operation != _tapOperation) return;
       if (available) {
-        await audio.play(card.audioUri);
+        await audio.play(feedbackAudio);
       } else {
         _showMessage('Səs yoxdur');
       }
@@ -107,6 +127,8 @@ class _MainAacScreenState extends ConsumerState<MainAacScreen> {
     setState(() => _isSpeaking = true);
     try {
       await audio.playSequence(sequence);
+    } catch (_) {
+      _showMessage('Səs səsləndirilə bilmədi');
     } finally {
       if (mounted) setState(() => _isSpeaking = false);
     }
@@ -138,6 +160,7 @@ class _MainAacScreenState extends ConsumerState<MainAacScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(sentenceNotifierProvider);
     final categoriesAsync = ref.watch(visibleCategoriesProvider);
     final settings = ref.watch(appSettingsProvider).valueOrNull;
     return Scaffold(
@@ -204,6 +227,7 @@ class _MainAacScreenState extends ConsumerState<MainAacScreen> {
         final sideBySide =
             constraints.maxWidth >= 700 && constraints.maxHeight < 480;
         final core = CoreWordGrid(
+          labelForCard: ref.read(sentenceNotifierProvider.notifier).previewCard,
           fillAvailableSpace: sideBySide,
           maxVisibleRows: constraints.maxHeight < 380 ? 1 : 2,
           onWordTapped: _onWordTapped,
@@ -232,6 +256,9 @@ class _MainAacScreenState extends ConsumerState<MainAacScreen> {
                           6,
                         );
                         return FringeWordGrid(
+                          labelForCard: ref
+                              .read(sentenceNotifierProvider.notifier)
+                              .previewCard,
                           categoryId: selectedId,
                           crossAxisCount: desiredColumns.clamp(2, fits),
                           onWordTapped: _onWordTapped,
