@@ -2,6 +2,8 @@
 
 ## ElevenLabs workflow
 
+For the small voice MVP, use `--mvp` to restrict generation and application to nine base words and **all their prepared forms**: Mən, Sən, Ev, Get, Alma, İstəyirəm, Su, Ver, Qəzəbli. The current seed supplies 242 distinct texts (including 332 form entries shared across duplicate cards). This covers all prepared noun cases/plurals/possessives/predicates, pronoun cases, verb persons/tenses/negatives/commands and adjective agreement for that selected vocabulary. Inspect the plan with `python3 tools/generate_elevenlabs_audio.py --dry-run --mvp --limit 242`. Generate the selected set with `--generate --mvp --limit 242`; review pronunciation, then install only it with `--apply --mvp`. The default five-clip limit still applies unless explicitly increased. MVP generation writes `mvp.json`, preserving the full vocabulary and sample manifests.
+
 To prepare all applicable vocabulary forms first, run `dart run tool/prepare_word_forms.dart` from `app/`. This uses the runtime grammar rules, preserves matching existing recordings, and updates both seed files without network calls. It currently prepares 2,426 form entries; most still require language/pronunciation review. Generate audio in small reviewed batches rather than treating the full list as approved for paid generation.
 
 `generate_elevenlabs_audio.py` uses Python's standard library; no new dependency is needed. It generates individual Azerbaijani word/form clips with `eleven_v3`, `language_code: az`, and MP3 output. The installed app stays offline.
@@ -63,3 +65,11 @@ Bundled pictograms use ARASAAC. New core-symbol IDs and source URLs are recorded
 python3 -m unittest discover -s tools/tests -v
 python3 tools/generate_elevenlabs_audio.py --dry-run
 ```
+
+## Full vocabulary and smoother word transitions
+
+The full pack contains 2,080 distinct texts across all 104 cards and 2,426 stored form entries. Generate uncached clips only with `python3 tools/generate_elevenlabs_audio.py --generate --limit 2080 --workers 4`. The default remains five clips and one worker. Four bounded requests stay below the [Creator plan's published five-request limit for other TTS models](https://help.elevenlabs.io/hc/en-us/articles/14312733311761-How-many-requests-can-I-make-and-can-i-increase-it). Successful clips are atomically cached; failures stop scheduling, with no automatic paid retries.
+
+Run `python3 tools/prepare_audio.py` on macOS to prepare cached MP3s locally. It uses built-in afconvert (no app dependency), trims boundary silence below −50 dBFS with 35 ms protective margins, matches short-clip RMS toward −20 dBFS, limits gain to 4× and peaks to −1.5 dBFS, and applies 2 ms edge fades. The raw MP3s are preserved. Prepared AAC/M4A clips and their versioned processing statistics stay in the ignored cache. Apply them with `python3 tools/generate_elevenlabs_audio.py --apply --smooth`. Browser playback adds no artificial word gap; native playback adds 10 ms. This improves spacing and volume; separately synthesized words can still differ in prosody and need pronunciation review.
+
+Preparation checks: `python3 -m unittest discover -s tools/tests -v`. Browser playback checks: `node --test app/test/web/audio_preview_test.mjs`.

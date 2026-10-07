@@ -401,7 +401,7 @@ class WordToken {
 ### AzLinguisticEngine
 Main orchestrator that processes tokens into grammatically correct output.
 
-Raw tokens retain verb roots, adjective roots and subject person/number metadata. For a single explicit subject and supported predicate, the engine applies present agreement before SOV ordering. Explicitly selected forms have no automatic root binding and retain their tense/case. Rebuilding from raw tokens on undo restores commands when the subject is removed. Form recordings arrive asynchronously through the provider; changed forms require exact matching audio, and the board blocks playback when that audio is missing.
+Raw tokens retain verb roots, adjective roots and subject person/number metadata. AzVerbGovernment first selects Azerbaijani dative for one bare reviewed place complement of getmək/gəlmək. Noun roots bind only bare cards; explicit cases are protected. Explicit verb forms retain a separate case-government root without enabling reconjugation. For a single explicit subject and supported predicate, the engine then applies present agreement before SOV ordering. Explicitly selected forms have no automatic root binding and retain their tense/case. Rebuilding from raw tokens on undo restores commands when the subject is removed. Form recordings arrive asynchronously through the provider; changed forms require exact matching audio, and the board blocks playback when that audio is missing.
 
 ```dart
 class AzLinguisticEngine {
@@ -654,6 +654,8 @@ jobs:
 ```
 
 ## 11. Security & Privacy
+
+The local browser preview selects a Web Audio-backed AudioService through a conditional import. Its web entry point registers synchronous gesture listeners to resume audio before Flutter's asynchronous work. Only bundled asset URIs are allowed; decoded clips are cached locally and playback operations cancel older sequences. Native builds retain AudioServiceImpl and recording support. The child screen catches sentence playback failures and shows an Azerbaijani message.
 
 ### MVP Guarantees
 - No network calls

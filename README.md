@@ -2,7 +2,7 @@
 
 An offline communication app for Azerbaijani-speaking autistic children, used with teachers, therapists, and families.
 
-Children tap picture cards to hear words and build a sentence. The sentence window orders words as **Subject–Object–Verb**: “Mən alma istəyirəm” and “Su ver.” One explicit subject automatically selects present-tense verb or adjective agreement: “Mən gedirəm”, “Sən qəzəblisən”. Commands without a subject keep their original form. Long-press a word to choose other tenses or noun cases explicitly; arbitrary sentences are not automatically conjugated.
+Children tap picture cards to hear words and build a sentence. The sentence window orders words as **Subject–Object–Verb**: “Mən alma istəyirəm” and “Su ver.” One explicit subject automatically selects present-tense verb or adjective agreement: “Mən gedirəm”, “Sən qəzəblisən”. Commands without a subject keep their original form. Motion verbs also select destination case for reviewed places: “Mən evə gedirəm”. Long-press a word to choose other tenses or noun cases explicitly; arbitrary sentences are not automatically conjugated.
 
 The child board has a sentence window, core words, category tabs, and a picture grid. Additional category words appear under “Daha çox” only when available. Core words remain accessible while browsing categories. The layout adapts to phones and tablets, including landscape.
 
@@ -48,7 +48,7 @@ Automated tests cover sentence order, persistence, backup rollback, playback seq
 Pictograms are by Sergio Palao for ARASAAC, Government of Aragón, under CC BY-NC-SA. Additional core-symbol sources are recorded in `app/assets/symbols/CORE_SOURCES.json`. Consult [the symbol license](assets/SYMBOLS_LICENSE.md) before distribution.
 # Live browser preview
 
-Vocabulary forms now cover verbs, nouns, pronouns and adjectives. **Long-press a card** to choose a form. See [word-form behavior and examples](docs/WORD_FORMS.md). Most generated forms still need reviewed ElevenLabs audio.
+Vocabulary forms now cover verbs, nouns, pronouns and adjectives. **Long-press a card** to choose a form. See [word-form behavior and examples](docs/WORD_FORMS.md). All starter labels and stored forms now have bundled ElevenLabs recordings with locally trimmed boundary silence and matched volume levels. Pronunciation and grammar-candidate review remain ongoing.
 
 To review the UI without Xcode, run from `app/`:
 
