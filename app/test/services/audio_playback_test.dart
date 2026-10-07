@@ -42,6 +42,16 @@ void main() {
     await root.delete(recursive: true);
   });
 
+  test('finished clips are not reported as audible playback', () {
+    when(() => player.playing).thenReturn(true);
+    when(() => player.processingState).thenReturn(ProcessingState.ready);
+    expect(service.isPlaying, isTrue);
+    when(() => player.processingState).thenReturn(ProcessingState.completed);
+    expect(service.isPlaying, isFalse);
+    when(() => player.playing).thenReturn(false);
+    expect(service.isPlaying, isFalse);
+  });
+
   test(
     'relative, absolute and standard file URIs load local recordings',
     () async {

@@ -35,7 +35,8 @@ class AudioServiceImpl implements AudioService {
   bool get isRecording => _isRecording;
 
   @override
-  bool get isPlaying => _player.playing;
+  bool get isPlaying =>
+      _player.playing && _player.processingState != ProcessingState.completed;
 
   @override
   Future<void> play(String? uri) async {
