@@ -1,172 +1,147 @@
-// ignore_for_file: avoid_print
-
+import 'package:aac_app/main.dart' as app;
+import 'package:aac_app/ui/providers/app_providers.dart';
+import 'package:aac_app/ui/providers/sentence_provider.dart';
+import 'package:aac_app/ui/screens/main_aac_screen.dart';
+import 'package:aac_app/ui/screens/widgets/card_tile.dart';
+import 'package:aac_app/ui/screens/widgets/grammar_popup.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
-import 'package:aac_app/main.dart' as app;
-
-/// Integration tests for the Səsim AAC app.
-///
-/// Run with:
-///   flutter test integration_test/app_flow_test.dart -d <device-id>
-///
-/// Tests cover the 6 core user flows:
-///   1. App launches and reaches the main screen
-///   2. Category tabs are visible
-///   3. Selecting a category loads cards
-///   4. Tapping a card adds a token to the sentence bar
-///   5. Backspace removes the last token
-///   6. Clear empties the sentence bar
-///   7. Settings button opens the admin dashboard
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  // Helper: launch app and wait for splash → main screen transition.
-  // The splash screen seeds the DB on first run (~1-2 s) then navigates away.
-  Future<void> launchApp(WidgetTester tester) async {
+  testWidgets('Android phone: vocabulary, SOV, forms, sound, undo and settings', (
+    tester,
+  ) async {
     app.main();
-    // Give splash screen enough time to seed DB and transition.
-    await tester.pumpAndSettle(const Duration(seconds: 5));
-  }
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    expect(find.byType(MainAacScreen), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MainAacScreen)),
+    );
+    container.read(sentenceNotifierProvider.notifier).clear();
+    await tester.pumpAndSettle();
 
-  group('Flow 1 – App launch', () {
-    testWidgets('App reaches main screen and shows Səsim title',
-        (tester) async {
-      await launchApp(tester);
-
-      expect(find.text('Səsim'), findsOneWidget,
-          reason: 'App title should be visible after launch');
-    });
-  });
-
-  group('Flow 2 – Category tabs', () {
-    testWidgets('All 7 seed categories are shown as tabs', (tester) async {
-      await launchApp(tester);
-
-      const expectedCategories = [
-        'Yemək',
-        'İçkilər',
-        'Oyuncaqlar',
-        'Hərəkətlər',
-        'Hisslər',
-        'İnsanlar',
-        'Yerlər',
-      ];
-
-      for (final name in expectedCategories) {
-        expect(find.text(name), findsAtLeastNWidgets(1),
-            reason: 'Category tab "$name" should be visible');
-      }
-    });
-  });
-
-  group('Flow 3 – Selecting a category loads cards', () {
-    testWidgets('Tapping Yemək tab shows food cards in the grid',
-        (tester) async {
-      await launchApp(tester);
-
-      // Yemək is auto-selected on load; verify at least one food card exists.
-      expect(find.text('Alma'), findsAtLeastNWidgets(1),
-          reason: 'Card "Alma" should appear in the Yemək category');
-    });
-
-    testWidgets('Switching to İçkilər tab loads drink cards', (tester) async {
-      await launchApp(tester);
-
-      await tester.tap(find.text('İçkilər'));
-      await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      // Grid should have updated – no food card "Alma" should be in view,
-      // and at least one drink card should appear.
-      expect(find.byType(GridView), findsOneWidget,
-          reason: 'Card grid should be visible after switching category');
-    });
-  });
-
-  group('Flow 4 – Building a sentence (SOV order)', () {
-    testWidgets('Tapping a card adds its label to the sentence bar',
-        (tester) async {
-      await launchApp(tester);
-
-      // Sentence bar starts empty – the base phrase dropdown is visible.
-      expect(find.text('Danış'), findsOneWidget,
-          reason: '"Danış" (Speak) button should always be visible');
-
-      // Tap the Alma card.
-      await tester.tap(find.text('Alma').first);
+    Future<void> screenshot(String name) async {
+      await binding.convertFlutterSurfaceToImage();
       await tester.pumpAndSettle();
+      await binding.takeScreenshot(name);
+    }
 
-      // Token 'Alma' should now appear in the sentence bar token list.
-      expect(find.text('Alma'), findsAtLeastNWidgets(1),
-          reason: 'Tapped card label should appear as a token in sentence bar');
-    });
-
-    testWidgets('Tapping multiple cards builds a multi-word sentence',
-        (tester) async {
-      await launchApp(tester);
-
-      await tester.tap(find.text('Alma').first);
+    Finder card(String label) => find.byWidgetPredicate(
+      (widget) =>
+          widget is CardTile &&
+          (widget.displayLabel ?? widget.card.labelAz) == label,
+    );
+    Future<void> tapCard(String label) async {
+      final tile = card(label);
+      expect(tile, findsOneWidget);
+      await tester.ensureVisible(tile);
+      await tester.tap(tile);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Çörək').first);
-      await tester.pumpAndSettle();
+    }
 
-      // Both tokens should now appear in the sentence bar.
-      expect(find.text('Alma'), findsAtLeastNWidgets(1));
-      expect(find.text('Çörək'), findsAtLeastNWidgets(1));
-    });
-  });
+    await screenshot('01-board');
+    await tapCard('Mən');
+    expect(card('gedirəm'), findsOneWidget);
+    await tapCard('gedirəm');
+    await tester.tap(find.byTooltip('Bütün kateqoriyalar'));
+    await tester.pumpAndSettle();
+    for (final name in [
+      'Yemək',
+      'İçkilər',
+      'Oyuncaqlar',
+      'Hərəkətlər',
+      'Hisslər',
+      'İnsanlar',
+      'Yerlər',
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byType(SimpleDialog),
+          matching: find.text(name),
+        ),
+        findsOneWidget,
+      );
+    }
+    await screenshot('02-categories');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SimpleDialog),
+        matching: find.text('Yerlər'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapCard('evə');
+    expect(
+      container.read(sentenceNotifierProvider).displayText,
+      'Mən evə gedirəm',
+    );
+    final sequence = container
+        .read(sentenceNotifierProvider.notifier)
+        .getAudioSequence();
+    expect(sequence, hasLength(3));
+    expect(sequence.every((uri) => uri.isNotEmpty), isTrue);
+    await screenshot('03-sentence');
 
-  group('Flow 5 – Backspace removes last token', () {
-    testWidgets('Backspace icon removes the last tapped card', (tester) async {
-      await launchApp(tester);
+    // Exercise the actual button and native player, not a mocked audio service.
+    await tester.tap(find.byKey(const Key('sentence_bar_speak')));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byTooltip('Dayandır'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    final audio = container.read(audioServiceProvider);
+    for (
+      var i = 0;
+      i < 150 && find.byTooltip('Dayandır').evaluate().isNotEmpty;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byTooltip('Səsləndir'), findsOneWidget);
+    expect(find.text('Səs səsləndirilə bilmədi'), findsNothing);
+    expect(find.text('Səs yoxdur'), findsNothing);
+    expect(find.text('Bu söz formasının səsi hələ yoxdur'), findsNothing);
+    expect(audio.isPlaying, isFalse);
 
-      await tester.tap(find.text('Alma').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Çörək').first);
-      await tester.pumpAndSettle();
+    await tester.longPress(card('Ev'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GrammarPopup), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(GrammarPopup),
+        matching: find.text('evə'),
+      ),
+      findsOneWidget,
+    );
+    await screenshot('04-noun-forms');
+    await tester.tap(find.byTooltip('Bağla'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sentence_bar_backspace')));
+    await tester.pumpAndSettle();
+    expect(container.read(sentenceNotifierProvider).displayText, 'Mən gedirəm');
+    expect(card('evə'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sentence_bar_clear')));
+    await tester.pumpAndSettle();
+    expect(container.read(sentenceNotifierProvider).isEmpty, isTrue);
+    expect(card('Get'), findsOneWidget);
 
-      // Tap the backspace (backspace) button in the sentence bar.
-      await tester.tap(find.byIcon(Icons.backspace));
-      await tester.pumpAndSettle();
-
-      // After backspace, 'Çörək' token should be gone from the token list.
-      // 'Alma' may still show in the card grid so we just verify the widget
-      // tree state by checking the sentence bar area has fewer tokens
-      // (indirect: 'Danış' button still visible = sentence bar still rendered).
-      expect(find.text('Danış'), findsOneWidget);
-    });
-  });
-
-  group('Flow 6 – Clear empties the sentence bar', () {
-    testWidgets('Tapping Sil removes all tokens', (tester) async {
-      await launchApp(tester);
-
-      await tester.tap(find.text('Alma').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Çörək').first);
-      await tester.pumpAndSettle();
-
-      // Tap the clear (clear_all) button.
-      await tester.tap(find.byIcon(Icons.clear_all));
-      await tester.pumpAndSettle();
-
-      // Sentence bar should be empty – speak button still visible.
-      expect(find.text('Danış'), findsOneWidget,
-          reason: 'Speak button should remain visible after clear');
-    });
-  });
-
-  group('Flow 7 – Admin dashboard navigation', () {
-    testWidgets('Settings icon opens AdminDashboard', (tester) async {
-      await launchApp(tester);
-
-      await tester.tap(find.byIcon(Icons.settings));
-      await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      // Admin dashboard header should be visible.
-      expect(find.text('Admin Panel'), findsOneWidget,
-          reason: 'Admin dashboard should open after tapping settings');
-    });
+    await tester.longPress(card('Get'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(GrammarPopup),
+        matching: find.text('gedirəm'),
+      ),
+      findsOneWidget,
+    );
+    await screenshot('05-verb-forms');
+    await tester.tap(find.byTooltip('Bağla'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+    expect(find.text('İdarəetmə'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
