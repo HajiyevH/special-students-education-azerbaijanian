@@ -10,9 +10,30 @@ void main() {
   final now = DateTime.now();
 
   final testCategories = [
-    Category(id: 'cat-001-food', nameAz: 'Yemək', sortOrder: 1, isHidden: false, createdAt: now, updatedAt: now),
-    Category(id: 'cat-002-drinks', nameAz: 'İçkilər', sortOrder: 2, isHidden: false, createdAt: now, updatedAt: now),
-    Category(id: 'cat-003-toys', nameAz: 'Oyuncaqlar', sortOrder: 3, isHidden: false, createdAt: now, updatedAt: now),
+    Category(
+      id: 'cat-001-food',
+      nameAz: 'Yemək',
+      sortOrder: 1,
+      isHidden: false,
+      createdAt: now,
+      updatedAt: now,
+    ),
+    Category(
+      id: 'cat-002-drinks',
+      nameAz: 'İçkilər',
+      sortOrder: 2,
+      isHidden: false,
+      createdAt: now,
+      updatedAt: now,
+    ),
+    Category(
+      id: 'cat-003-toys',
+      nameAz: 'Oyuncaqlar',
+      sortOrder: 3,
+      isHidden: false,
+      createdAt: now,
+      updatedAt: now,
+    ),
   ];
 
   Widget buildWidget({
@@ -43,15 +64,52 @@ void main() {
       expect(find.text('Oyuncaqlar'), findsOneWidget);
     });
 
-    testWidgets('selected tab is highlighted with primary color', (tester) async {
+    testWidgets('category menu reaches offscreen places on a phone', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final places = Category(
+        id: 'cat-007-places',
+        nameAz: 'Yerlər',
+        sortOrder: 7,
+        isHidden: false,
+        createdAt: now,
+        updatedAt: now,
+      );
+      Category? selected;
+      await tester.pumpWidget(
+        buildWidget(
+          categories: [...testCategories, places],
+          onCategorySelected: (category) => selected = category,
+        ),
+      );
+      await tester.tap(find.byTooltip('Bütün kateqoriyalar'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SimpleDialog),
+          matching: find.text('Yerlər'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(selected, places);
+      expect(find.byType(SimpleDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('selected tab is highlighted with primary color', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildWidget(selectedCategoryId: 'cat-001-food'));
 
       // Find the selected tab container with primary color background
       final selectedContainer = tester.widget<Container>(
-        find.ancestor(
-          of: find.text('Yemək'),
-          matching: find.byType(Container),
-        ).first,
+        find
+            .ancestor(of: find.text('Yemək'), matching: find.byType(Container))
+            .first,
       );
       final decoration = selectedContainer.decoration as BoxDecoration;
       expect(decoration.color, equals(AppTheme.primaryColor));
@@ -59,9 +117,9 @@ void main() {
 
     testWidgets('tapping tab calls onCategorySelected', (tester) async {
       Category? tappedCategory;
-      await tester.pumpWidget(buildWidget(
-        onCategorySelected: (cat) => tappedCategory = cat,
-      ));
+      await tester.pumpWidget(
+        buildWidget(onCategorySelected: (cat) => tappedCategory = cat),
+      );
 
       await tester.tap(find.text('İçkilər'));
       await tester.pump();
@@ -116,17 +174,18 @@ void main() {
     testWidgets('tab switching works correctly', (tester) async {
       Category? selectedCategory;
 
-      await tester.pumpWidget(buildWidget(
-        selectedCategoryId: 'cat-001-food',
-        onCategorySelected: (cat) => selectedCategory = cat,
-      ));
+      await tester.pumpWidget(
+        buildWidget(
+          selectedCategoryId: 'cat-001-food',
+          onCategorySelected: (cat) => selectedCategory = cat,
+        ),
+      );
 
       // Initially first tab is selected
       final firstContainer = tester.widget<Container>(
-        find.ancestor(
-          of: find.text('Yemək'),
-          matching: find.byType(Container),
-        ).first,
+        find
+            .ancestor(of: find.text('Yemək'), matching: find.byType(Container))
+            .first,
       );
       final firstDecoration = firstContainer.decoration as BoxDecoration;
       expect(firstDecoration.color, equals(AppTheme.primaryColor));
@@ -143,7 +202,7 @@ void main() {
       await tester.pumpWidget(buildWidget());
 
       // Each tab should have an Icon widget
-      expect(find.byType(Icon), findsNWidgets(testCategories.length));
+      expect(find.byType(Icon), findsNWidgets(testCategories.length + 1));
     });
   });
 }

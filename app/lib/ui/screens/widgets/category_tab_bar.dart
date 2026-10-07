@@ -25,23 +25,79 @@ class CategoryTabBar extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    return SizedBox(
-      height: 56,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        itemCount: categories.length,
-        itemBuilder: (context, index) {
-          final category = categories[index];
-          final isSelected = category.id == selectedCategoryId;
-          return _CategoryTab(
-            category: category,
-            isSelected: isSelected,
-            onTap: () => onCategorySelected?.call(category),
-          );
-        },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 56,
+          child: Row(
+            children: [
+              Expanded(
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  itemCount: categories.length,
+                  itemBuilder: (context, index) {
+                    final category = categories[index];
+                    return _CategoryTab(
+                      category: category,
+                      isSelected: category.id == selectedCategoryId,
+                      onTap: () => onCategorySelected?.call(category),
+                    );
+                  },
+                ),
+              ),
+              IconButton(
+                tooltip: 'Bütün kateqoriyalar',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: const Icon(Icons.grid_view_rounded),
+                onPressed: () => _showCategories(context),
+              ),
+            ],
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
+          child: Text(
+            'Başqa forma üçün kartı basılı saxlayın.',
+            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _showCategories(BuildContext context) async {
+    final selected = await showDialog<Category>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Kateqoriyalar'),
+        children: [
+          for (final category in categories)
+            SimpleDialogOption(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              onPressed: () => Navigator.pop(context, category),
+              child: Row(
+                children: [
+                  Icon(
+                    CategoryIcons.getIcon(category.id),
+                    color: CategoryIcons.getColor(category.id),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(category.nameAz)),
+                  if (category.id == selectedCategoryId)
+                    const Icon(Icons.check, color: AppTheme.primaryColor),
+                ],
+              ),
+            ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Bağla'),
+          ),
+        ],
       ),
     );
+    if (selected != null) onCategorySelected?.call(selected);
   }
 }
 

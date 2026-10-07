@@ -99,6 +99,9 @@ class _CardTileState extends State<CardTile>
     return Semantics(
       label: widget.displayLabel ?? widget.card.labelAz,
       button: true,
+      hint: widget.onLongPress == null
+          ? null
+          : 'Başqa forma üçün basılı saxlayın',
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -156,17 +159,7 @@ class _CardTileState extends State<CardTile>
                             Expanded(flex: 3, child: _buildImage()),
                             if (widget.showLabel || !widget.card.hasImage) ...[
                               const SizedBox(height: 4),
-                              Text(
-                                widget.displayLabel ?? widget.card.labelAz,
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.textPrimary,
-                                ),
-                              ),
+                              _buildLabel(),
                             ],
                           ],
                         ),
@@ -191,6 +184,23 @@ class _CardTileState extends State<CardTile>
         ),
       ),
     );
+  }
+
+  Widget _buildLabel() {
+    final label = widget.displayLabel ?? widget.card.labelAz;
+    final singleWord = !label.contains(' ');
+    final text = Text(
+      label,
+      textAlign: TextAlign.center,
+      maxLines: singleWord ? 1 : 2,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: AppTheme.textPrimary,
+      ),
+    );
+    return singleWord ? FittedBox(fit: BoxFit.scaleDown, child: text) : text;
   }
 
   Widget _buildImage() {

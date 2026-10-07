@@ -146,7 +146,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(buildPopup(variations: []));
-      expect(find.text('Variasiya yoxdur'), findsOneWidget);
+      expect(find.text('Bu sözün əlavə forması yoxdur.'), findsOneWidget);
     });
 
     testWidgets('all touch targets are at least 48dp', (tester) async {

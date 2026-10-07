@@ -91,7 +91,7 @@ class _GrammarPopupState extends State<GrammarPopup> {
               const Padding(
                 padding: EdgeInsets.all(24.0),
                 child: Text(
-                  'Variasiya yoxdur',
+                  'Bu sözün əlavə forması yoxdur.',
                   style: TextStyle(fontSize: 16, color: AppTheme.textSecondary),
                 ),
               )
