@@ -142,7 +142,7 @@ void main() {
       await screenshot('05-verb-forms');
       await tester.tap(find.byTooltip('Bağla'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.settings));
+      await tester.tap(find.byTooltip('İdarəetmə'));
       await tester.pumpAndSettle();
       expect(find.text('İdarəetmə'), findsOneWidget);
       expect(tester.takeException(), isNull);
