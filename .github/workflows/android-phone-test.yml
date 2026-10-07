@@ -42,6 +42,13 @@ jobs:
       - name: Build phone test APK
         working-directory: app
         run: flutter build apk --debug --target=integration_test/app_flow_test.dart --target-platform=android-x64
+      - name: Release build tools before emulator startup
+        run: |
+          (cd app/android && ./gradlew --stop)
+          cp app/build/app/outputs/flutter-apk/app-debug.apk /tmp/sesim-phone-test.apk
+          rm -rf app/build
+          sudo rm -rf "${ANDROID_HOME:?}/ndk" "${ANDROID_HOME:?}/cmake"
+          df -h .
       - name: Enable Android hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -62,7 +69,7 @@ jobs:
           script: |
             adb shell wm size 1080x2400
             adb shell wm density 440
-            bash tools/test_android_phone.sh
+            ANDROID_PHONE_TEST_APK=/tmp/sesim-phone-test.apk bash tools/test_android_phone.sh
       - name: Upload Android screenshots and test log
         if: always()
         uses: actions/upload-artifact@v4
