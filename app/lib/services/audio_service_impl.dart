@@ -86,14 +86,20 @@ class AudioServiceImpl implements AudioService {
   @override
   Future<void> playSequence(List<String?> uris) async {
     final operation = ++_operation;
-    for (final uri in uris) {
+    final clips = uris
+        .whereType<String>()
+        .where((uri) => uri.trim().isNotEmpty)
+        .toList();
+    for (var index = 0; index < clips.length; index++) {
+      final uri = clips[index];
       if (operation != _operation) return;
-      if (uri == null || uri.trim().isEmpty) continue;
       await _playClip(uri, operation);
       if (operation != _operation) return;
 
-      // Small gap between clips for natural speech flow
-      await Future<void>.delayed(const Duration(milliseconds: 10));
+      // Give each word a short, readable boundary without slowing the voice.
+      if (index < clips.length - 1) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
     }
   }
 

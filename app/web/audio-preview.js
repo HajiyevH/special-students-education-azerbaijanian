@@ -5,6 +5,7 @@
   let operation = 0;
   let current;
   let playing = false;
+  let pause;
   const cache = new Map();
   const getContext = () => {
     const Constructor = window.AudioContext || window.webkitAudioContext;
@@ -23,6 +24,11 @@
   const stop = () => {
     ++operation;
     playing = false;
+    if (pause) {
+      clearTimeout(pause.timer);
+      pause.finish();
+      pause = undefined;
+    }
     if (current) {
       const active = current;
       current = undefined;
@@ -60,7 +66,7 @@
       try {
         // Start all loads together so subsequent clips have no fetch pauses.
         const buffers = await Promise.all(uris.map(load));
-        for (const buffer of buffers) {
+        for (const [index, buffer] of buffers.entries()) {
           if (id !== operation) return;
           await new Promise(resolve => {
             const node = audio.createBufferSource();
@@ -74,6 +80,15 @@
             };
             node.start();
           });
+          if (id !== operation) return;
+          if (index < buffers.length - 1) {
+            await new Promise(resolve => {
+              pause = { finish: resolve, timer: setTimeout(() => {
+                pause = undefined;
+                resolve();
+              }, 100) };
+            });
+          }
         }
       } finally {
         if (id === operation) playing = false;

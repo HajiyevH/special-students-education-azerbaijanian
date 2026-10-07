@@ -24,7 +24,7 @@ function harness({ hold = false, fail = false } = {}) {
   }
   const window = { AudioContext: Context };
   vm.runInNewContext(source, {
-    window, URL, console,
+    window, URL, console, setTimeout, clearTimeout,
     document: { baseURI: 'http://localhost:8080/', addEventListener: (type, handler) => listeners.set(type, handler) },
     fetch: async url => { requests++; return { ok: !fail, status: fail ? 404 : 200, arrayBuffer: async () => url }; },
   });
@@ -65,4 +65,15 @@ test('missing audio is reported and does not poison the cache', async () => {
   await h.audio.playSequence(['asset://audio/me.mp3']);
   assert.equal(h.requests, 2);
   await assert.rejects(h.audio.playSequence(['file://audio/private.mp3']), /Only bundled/);
+});
+
+test('stopping during the word pause prevents the next clip', async () => {
+  const h = harness();
+  const sequence = h.audio.playSequence(['asset://audio/first.mp3', 'asset://audio/second.mp3']);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.started.length, 1);
+  h.audio.stop();
+  await sequence;
+  assert.equal(h.started.length, 1);
+  assert.equal(h.audio.isPlaying, false);
 });
