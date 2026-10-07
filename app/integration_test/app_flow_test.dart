@@ -89,17 +89,17 @@ void main() {
       // Exercise the actual button and native player, not a mocked audio service.
       await tester.tap(find.byKey(const Key('sentence_bar_speak')));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byTooltip('Dayandır'), findsOneWidget);
+      expect(find.text('Dayandır'), findsOneWidget);
       await tester.pumpAndSettle(const Duration(milliseconds: 100));
       final audio = container.read(audioServiceProvider);
       for (
         var i = 0;
-        i < 150 && find.byTooltip('Dayandır').evaluate().isNotEmpty;
+        i < 150 && find.text('Dayandır').evaluate().isNotEmpty;
         i++
       ) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.byTooltip('Səsləndir'), findsOneWidget);
+      expect(find.text('Səsləndir'), findsOneWidget);
       expect(find.text('Səs səsləndirilə bilmədi'), findsNothing);
       expect(find.text('Səs yoxdur'), findsNothing);
       expect(find.text('Bu söz formasının səsi hələ yoxdur'), findsNothing);
