@@ -2,6 +2,7 @@ import 'az_predicate_agreement.dart';
 import 'az_word_reorder.dart';
 import 'az_verb_morphology.dart';
 import 'az_suffix_engine.dart';
+import 'az_verb_government.dart';
 import '../entities/grammar_variation.dart';
 
 /// Result of processing a list of word tokens through the linguistic engine
@@ -72,7 +73,7 @@ class AzLinguisticEngine {
     }
 
     // Step 1: Apply agreement and reorder into SOV
-    final ordered = _reorder.reorder(_agreeVerbs(_agreePredicate(tokens)));
+    final ordered = _reorder.reorder(_inflect(tokens));
 
     // Step 2: Build display text
     final displayText = ordered.map((t) => t.text).join(' ');
@@ -98,6 +99,13 @@ class AzLinguisticEngine {
   String preview(List<WordToken> tokens) {
     return process(tokens).displayText;
   }
+
+  /// Preview the candidate's form without reordering or changing raw words.
+  WordToken previewWord(List<WordToken> tokens, WordToken candidate) =>
+      _inflect([...tokens, candidate]).last;
+
+  List<WordToken> _inflect(List<WordToken> tokens) =>
+      _agreeVerbs(_agreePredicate(AzVerbGovernment().apply(tokens)));
 
   List<WordToken> _agreePredicate(List<WordToken> tokens) {
     final subjects = tokens
@@ -169,6 +177,7 @@ class AzLinguisticEngine {
                   text: form,
                   role: GrammarRole.verb,
                   verbRoot: verb.verbRoot,
+                  verbCaseRoot: verb.verbCaseRoot,
                   audioUri:
                       verb.formAudioUris[form] ??
                       (sameWord ? verb.audioUri : null),

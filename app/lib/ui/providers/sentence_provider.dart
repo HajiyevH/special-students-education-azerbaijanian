@@ -8,6 +8,7 @@ import '../../domain/services/sentence_builder.dart';
 import '../../domain/services/az_verb_morphology.dart';
 import '../../domain/services/az_suffix_engine.dart';
 import '../../domain/services/az_word_forms.dart';
+import '../../domain/services/az_noun_morphology.dart';
 import '../../domain/entities/grammar_variation.dart';
 
 part 'sentence_provider.g.dart';
@@ -56,28 +57,37 @@ class SentenceNotifier extends _$SentenceNotifier {
 
   /// Add a word from an AacCard to the sentence
   WordToken addWord(AacCard card) {
-    final token = WordToken(
-      text: card.labelAz,
-      role: card.grammarRole,
-      audioUri: card.audioUri,
-      adjectiveRoot: card.wordType == WordType.adjective
-          ? (card.rootForm ?? card.labelAz)
-          : null,
-      verbRoot: card.wordType == WordType.verb
-          ? AzVerbMorphology().resolveRoot(card.labelAz, card.rootForm)
-          : null,
-      subjectPerson:
-          card.wordType == WordType.noun &&
-              card.grammarRole == GrammarRole.subject
-          ? (card.labelAz.endsWith('lar') || card.labelAz.endsWith('lər')
-                ? PersonType.onlar
-                : PersonType.o)
-          : null,
-    );
+    final token = _tokenForCard(card);
     _builder.addWord(token);
     _updateState();
     return token;
   }
+
+  String previewCard(AacCard card) => AzLinguisticEngine()
+      .previewWord(_builder.rawTokens, _tokenForCard(card))
+      .text;
+
+  WordToken _tokenForCard(AacCard card) => WordToken(
+    text: card.labelAz,
+    role: card.grammarRole,
+    audioUri: card.audioUri,
+    adjectiveRoot: card.wordType == WordType.adjective
+        ? (card.rootForm ?? card.labelAz)
+        : null,
+    verbRoot: card.wordType == WordType.verb
+        ? AzVerbMorphology().resolveRoot(card.labelAz, card.rootForm)
+        : null,
+    nounRoot: card.wordType == WordType.noun
+        ? AzNounMorphology().root(card.labelAz, card.rootForm)
+        : null,
+    subjectPerson:
+        card.wordType == WordType.noun &&
+            card.grammarRole == GrammarRole.subject
+        ? (card.labelAz.endsWith('lar') || card.labelAz.endsWith('lər')
+              ? PersonType.onlar
+              : PersonType.o)
+        : null,
+  );
 
   void setFormAudio(WordToken token, Map<String, String> audio) {
     _builder.setFormAudio(token, audio);
@@ -97,6 +107,9 @@ class SentenceNotifier extends _$SentenceNotifier {
         role: role,
         audioUri: form.audioUri,
         requiresExactAudio: true,
+        verbCaseRoot: card.wordType == WordType.verb && role == GrammarRole.verb
+            ? AzVerbMorphology().resolveRoot(card.labelAz, card.rootForm)
+            : null,
         subjectPerson:
             role == GrammarRole.subject && card.wordType == WordType.noun
             ? (form.type == GrammarType.plural

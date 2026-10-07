@@ -10,6 +10,10 @@ class WordToken {
   final String? modifies; // for adjectives: ID/text of the noun they modify
   final String? adjectiveRoot;
   final String? verbRoot;
+  // Case government also applies to explicitly selected verb tenses.
+  final String? verbCaseRoot;
+  // Only bare noun cards carry this; explicit case choices stay untouched.
+  final String? nounRoot;
   final PersonType? subjectPerson;
   final Map<String, String> formAudioUris;
   final bool requiresExactAudio;
@@ -21,6 +25,8 @@ class WordToken {
     this.modifies,
     this.adjectiveRoot,
     this.verbRoot,
+    this.verbCaseRoot,
+    this.nounRoot,
     this.subjectPerson,
     this.formAudioUris = const {},
     this.requiresExactAudio = false,
@@ -37,6 +43,8 @@ class WordToken {
           modifies == other.modifies &&
           adjectiveRoot == other.adjectiveRoot &&
           verbRoot == other.verbRoot &&
+          verbCaseRoot == other.verbCaseRoot &&
+          nounRoot == other.nounRoot &&
           subjectPerson == other.subjectPerson &&
           requiresExactAudio == other.requiresExactAudio &&
           identical(formAudioUris, other.formAudioUris);
@@ -49,6 +57,8 @@ class WordToken {
     modifies,
     adjectiveRoot,
     verbRoot,
+    verbCaseRoot,
+    nounRoot,
     subjectPerson,
     requiresExactAudio,
     formAudioUris,

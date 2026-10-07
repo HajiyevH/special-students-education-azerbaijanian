@@ -32,6 +32,8 @@ class SentenceBuilder {
       modifies: token.modifies,
       adjectiveRoot: token.adjectiveRoot,
       verbRoot: token.verbRoot,
+      verbCaseRoot: token.verbCaseRoot,
+      nounRoot: token.nounRoot,
       subjectPerson: token.subjectPerson,
       requiresExactAudio: token.requiresExactAudio,
       formAudioUris: Map.unmodifiable(audio),
