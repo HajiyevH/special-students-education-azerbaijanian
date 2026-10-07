@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
@@ -17,12 +18,16 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / 'app/assets/data/seed.json'
 SAMPLES = ['Mən', 'Alma', 'İstəyirəm', 'Mən alma istəyirəm', 'Su ver']
+MVP_WORDS = ['Mən', 'Sən', 'Ev', 'Get', 'Alma', 'İstəyirəm', 'Su', 'Ver', 'Qəzəbli']
 
 
-def jobs(seed, voice, model, sample=False):
+def jobs(seed, voice, model, sample=False, mvp=False):
+    cards = [c for c in seed['cards'] if not mvp or c['label_az'] in MVP_WORDS]
+    ids = {c['id'] for c in cards}
     texts = SAMPLES if sample else list(dict.fromkeys(
-        [c['label_az'] for c in seed['cards']]
-        + [v['form'] for v in seed.get('grammar_variations', [])]
+        [c['label_az'] for c in cards]
+        + [v['form'] for v in seed.get('grammar_variations', [])
+           if not mvp or v['word_id'] in ids]
     ))
     return [dict(text=text, filename=hashlib.sha256(
         json.dumps([text, voice, model, 'az', 1.0], ensure_ascii=False).encode()
@@ -49,10 +54,47 @@ def request_audio(text, key, voice, model):
     return audio
 
 
-def apply_audio(seed, plan, output):
+def generate_audio(selected, output, key, voice, model, workers=1):
+    """Bound in-flight requests; preserve successes and never retry paid calls."""
+    def generate(job):
+        audio = request_audio(job['text'], key, voice, model)
+        target = output / job['filename']
+        staging = target.with_suffix('.mp3.tmp')
+        staging.write_bytes(audio)
+        staging.replace(target)
+        return job
+
+    remaining = iter(selected)
+    completed = 0
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        pending = {pool.submit(generate, job) for job in list(selected)[:workers]}
+        for _ in range(min(workers, len(selected))):
+            next(remaining)
+        while pending:
+            done, pending = wait(pending, return_when=FIRST_COMPLETED)
+            try:
+                for future in done:
+                    job = future.result()
+                    completed += 1
+                    print(f'Generated {completed}/{len(selected)}: {job["text"]}', flush=True)
+            except BaseException:
+                for future in pending:
+                    future.cancel()
+                raise
+            for _ in done:
+                job = next(remaining, None)
+                if job is not None:
+                    pending.add(pool.submit(generate, job))
+
+
+def apply_audio(seed, plan, output, smooth=False):
     """Only install clips which have been generated for the current text/voice/model."""
-    available = {job['text']: job['filename'] for job in plan
-                 if (output / job['filename']).is_file()}
+    if smooth:
+        output = output / 'smooth'
+    available = {job['text']: Path(job['filename']).with_suffix('.m4a').name
+                 if smooth else job['filename'] for job in plan
+                 if (output / (Path(job['filename']).with_suffix('.m4a').name
+                               if smooth else job['filename'])).is_file()}
     if not available:
         raise ValueError('No generated clips are available to apply')
     target = ROOT / 'app/assets/audio/elevenlabs'
@@ -79,8 +121,12 @@ def main():
     mode.add_argument('--generate', action='store_true', help='Use account credits to generate clips')
     mode.add_argument('--apply', action='store_true', help='Bundle previously generated, reviewed clips')
     mode.add_argument('--dry-run', action='store_true', help='Print the plan without using credits (default)')
-    parser.add_argument('--sample', action='store_true', help='Five pronunciation samples, including SOV phrases')
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument('--sample', action='store_true', help='Five pronunciation samples, including SOV phrases')
+    selection.add_argument('--mvp', action='store_true', help='Only the nine MVP words and all their prepared forms')
     parser.add_argument('--limit', type=int, default=5, help='Maximum clips per generation call; default 5')
+    parser.add_argument('--workers', type=int, default=1, help='Concurrent requests (1–4); no automatic retries')
+    parser.add_argument('--smooth', action='store_true', help='Apply locally prepared AAC clips instead of raw MP3s')
     parser.add_argument('--voice-id', default=os.environ.get('ELEVENLABS_VOICE_ID', ''))
     parser.add_argument('--model', default='eleven_v3', choices=['eleven_v3'])
     parser.add_argument('--output', type=Path, default=ROOT / 'tools/.elevenlabs-output')
@@ -95,14 +141,18 @@ def main():
     args.voice_id = args.voice_id or local.get('ELEVENLABS_VOICE_ID', '')
     if args.limit < 1:
         parser.error('--limit must be positive')
+    if not 1 <= args.workers <= 4:
+        parser.error('--workers must be between 1 and 4')
     if args.sample and args.apply:
         parser.error('Samples are for review; generate vocabulary before applying it')
+    if args.smooth and not args.apply:
+        parser.error('--smooth is used with --apply after tools/prepare_audio.py')
     if (args.generate or args.apply) and not args.voice_id:
         parser.error('Set ELEVENLABS_VOICE_ID or pass --voice-id')
     seed = json.loads(SEED.read_text(encoding='utf-8'))
-    plan = jobs(seed, args.voice_id, args.model, args.sample)
+    plan = jobs(seed, args.voice_id, args.model, args.sample, args.mvp)
     if args.apply:
-        print(f'Updated {apply_audio(seed, plan, args.output)} audio references. Rebuild the app to bundle them.')
+        print(f'Updated {apply_audio(seed, plan, args.output, args.smooth)} audio references. Rebuild the app to bundle them.')
         return
     pending = [job for job in plan if not (args.output / job['filename']).is_file()]
     selected = pending[:args.limit]
@@ -117,14 +167,9 @@ def main():
     if not key:
         parser.error('Set ELEVENLABS_API_KEY locally; do not paste it into chat')
     args.output.mkdir(parents=True, exist_ok=True)
-    for job in selected:
-        audio = request_audio(job['text'], key, args.voice_id, args.model)
-        target = args.output / job['filename']
-        staging = target.with_suffix('.mp3.tmp')
-        staging.write_bytes(audio)
-        staging.replace(target)
+    generate_audio(selected, args.output, key, args.voice_id, args.model, args.workers)
     manifest = {'voice_id': args.voice_id, 'model': args.model, 'language': 'az', 'clips': plan}
-    (args.output / ('samples.json' if args.sample else 'manifest.json')).write_text(
+    (args.output / ('mvp.json' if args.mvp else 'samples.json' if args.sample else 'manifest.json')).write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print('Clips generated. Listen and review pronunciation before --apply.')
 
