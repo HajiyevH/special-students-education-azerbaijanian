@@ -12,7 +12,8 @@ import '../../domain/repositories/card_repository.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../services/audio_service.dart';
-import '../../services/audio_service_impl.dart';
+import '../../services/audio_service_factory.dart'
+    if (dart.library.js_interop) '../../services/audio_service_web.dart';
 import '../../services/backup_service.dart';
 import '../../services/backup_service_impl.dart';
 import '../../services/file_service.dart';
@@ -57,7 +58,7 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
 
 /// Audio service provider
 final audioServiceProvider = Provider<AudioService>((ref) {
-  final service = AudioServiceImpl();
+  final service = createAudioService();
   ref.onDispose(() => service.dispose());
   return service;
 });
@@ -74,7 +75,7 @@ final backupServiceProvider = Provider<BackupService>((ref) {
   final cardRepo = ref.watch(cardRepositoryProvider);
   final settingsRepo = ref.watch(settingsRepositoryProvider);
   final fileService = ref.watch(fileServiceProvider) as FileServiceImpl;
-  
+
   return BackupServiceImpl(
     database: db,
     categoryRepository: categoryRepo,
@@ -101,10 +102,10 @@ final seedImporterProvider = Provider<SeedImporter>((ref) {
 /// Initialize app data (seed on first run)
 final appInitializerProvider = FutureProvider<bool>((ref) async {
   final seedImporter = ref.watch(seedImporterProvider);
-  
+
   // Check if this is first run and import seed data if needed
   final imported = await seedImporter.importIfNeeded();
-  
+
   return imported;
 });
 
@@ -125,7 +126,10 @@ final visibleCategoriesProvider = StreamProvider<List<domain.Category>>((ref) {
 });
 
 /// Watch cards for a specific category
-final categoryCardsProvider = StreamProvider.family<List<AacCard>, String>((ref, categoryId) {
+final categoryCardsProvider = StreamProvider.family<List<AacCard>, String>((
+  ref,
+  categoryId,
+) {
   final repo = ref.watch(cardRepositoryProvider);
   return repo.watchByCategory(categoryId, visibleOnly: true);
 });
