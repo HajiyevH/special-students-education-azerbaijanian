@@ -32,7 +32,7 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /opt/ghc
       - name: Build installable APK
         working-directory: app
-        run: flutter build apk --release --no-pub
+        run: flutter build apk --release
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -41,7 +41,7 @@ jobs:
           retention-days: 30
       - name: Build phone test APK
         working-directory: app
-        run: flutter build apk --debug --no-pub --target=integration_test/app_flow_test.dart --target-platform=android-x64
+        run: flutter build apk --debug --target=integration_test/app_flow_test.dart --target-platform=android-x64
       - name: Enable Android hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
